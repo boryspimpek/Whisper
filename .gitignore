@@ -1,0 +1,18 @@
+# models (~670 MB) - download separately, see README
+models/
+
+# generated / cache
+__pycache__/
+*.pyc
+*_vocals.wav
+*.mp4
+engine/baseline/**/DIFF_*.png
+
+# local Claude Code settings
+.claude/settings.local.json
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/

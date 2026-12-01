@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Future Built — kinetic typography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;500;600;900&family=JetBrains+Mono:wght@500&family=Source+Serif+4:ital,wght@0,700;1,700&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../engine/kinetic.css">
+<style>
+/* ---- style of this song: the whole video happens on a phone screen (dark mode feed) ---- */
+:root{--bg:#0d0e12;--card:#1b1d24;--line:#2a2d36;--txt:#f4f5f8;--dim:#8e94a3;--acc:#ff2d6f;}
+html,body{font-family:'Inter',system-ui,sans-serif}
+#start span{font-family:'Inter';font-weight:900;background:var(--acc);color:#fff;box-shadow:none;border-radius:60px;transform:none}
+#controls button{background:var(--acc);color:#fff}
+#seek{accent-color:var(--acc)}
+/* desk around the phone (visible only at the start and the end) */
+#stage{background:radial-gradient(ellipse at 50% 38%,#2a2b31 0%,#141518 55%,#08080a 100%)}
+#scr{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:540px 960px;background:#000;
+  box-shadow:0 0 0 22px #121317,0 0 0 26px #4a4c54,0 0 0 30px #1a1b1f,0 60px 140px 30px rgba(0,0,0,.75)}
+#island{position:absolute;left:50%;top:34px;width:230px;height:64px;margin-left:-115px;background:#000;border-radius:32px;z-index:41}
+#sbar{position:absolute;left:0;top:0;width:1080px;height:130px;display:flex;justify-content:space-between;align-items:center;
+  padding:22px 78px 0 92px;font:600 40px 'Inter';color:#fff;z-index:40;font-variant-numeric:tabular-nums}
+#sbar .r{display:flex;align-items:center;gap:16px}
+#sbar .sig{display:flex;align-items:flex-end;gap:5px;height:30px}
+#sbar .sig i{display:block;width:8px;background:currentColor;border-radius:2px}
+#sbar .bat{display:inline-block;width:62px;height:30px;border:3px solid currentColor;border-radius:9px;padding:3px;opacity:.95}
+#sbar .bat b{display:block;height:100%;background:currentColor;border-radius:4px}
+#sbar .pc{font-size:32px}
+/* fonts */
+.in{font-family:'Inter',sans-serif;font-weight:900;letter-spacing:-.035em;text-transform:uppercase;color:var(--txt)}
+.sm{font-family:'Inter',sans-serif;font-weight:500;color:var(--dim);letter-spacing:-.01em}
+.sf{font-family:'Source Serif 4',serif;font-weight:700;font-style:italic;color:var(--txt)}
+.sfn{font-family:'Source Serif 4',serif;font-weight:700;color:var(--txt)}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:500;color:var(--txt)}
+.thin{font-family:'Inter',sans-serif;font-weight:300;color:#fff;letter-spacing:-.04em}
+.sq{display:inline-block}
+.acc{color:var(--acc)}
+/* backgrounds (one per kind of post; all variations of the same dark UI) */
+.bg.lock{background:radial-gradient(ellipse at 30% 20%,#4a1f45 0%,transparent 55%),radial-gradient(ellipse at 80% 85%,#1f2a5a 0%,transparent 55%),#0b0b12}
+.bg.feed{background:linear-gradient(180deg,#111218 0%,#0d0e12 100%)}
+.bg.sea{background:linear-gradient(180deg,#0d0e12 0%,#0b1626 55%,#06223d 100%)}
+.bg.light{background:linear-gradient(180deg,#f6f7fa 0%,#e9edf3 100%)}
+.bg.soft{background:linear-gradient(180deg,#2a2140 0%,#4b2d52 50%,#7a4a57 100%)}
+.bg.off{background:#030304}
+/* feed chrome */
+.phead{position:absolute;left:64px;top:150px;display:flex;align-items:center;gap:22px;font:600 38px 'Inter';color:#fff;z-index:1}
+.phead .av{display:block;width:78px;height:78px;border-radius:50%}
+.phead em{font-style:normal;background:#3d8bff;color:#fff;font-size:22px;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-left:-10px}
+.phead .fol{border:2px solid rgba(255,255,255,.45);border-radius:30px;padding:6px 24px;font-size:30px;font-weight:500}
+.pbar{position:absolute;left:0;top:1912px;width:1080px;height:8px;background:rgba(255,255,255,.14);z-index:1}
+.pbar i{display:block;height:100%;width:0;background:#fff}
+.lightpost .phead{color:#0d0e12}.lightpost .phead .fol{border-color:rgba(0,0,0,.3)}
+.lightpost .pbar{background:rgba(0,0,0,.1)}.lightpost .pbar i{background:#0d0e12}
+.lightpost .in{color:#0d0e12}.lightpost .sm{color:#6a7080}
+/* lock screen */
+.notif{width:920px;border-radius:46px;background:rgba(48,46,60,.78);border:1px solid rgba(255,255,255,.08)}
+.nh{display:flex;align-items:center;gap:18px;padding:30px 36px 0;font:500 30px 'Inter';color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:.04em}
+.nh i{display:block;width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,#ff2d6f,#ff8a3d)}
+.nh span{margin-left:auto;text-transform:none;letter-spacing:0}
+.ring{width:560px;height:560px;border-radius:50%;border:10px dashed rgba(255,255,255,.35)}
+/* search post */
+.sbox{width:940px;height:132px;border-radius:66px;background:var(--card);border:2px solid var(--line)}
+.sicon{font:500 54px 'Inter';color:var(--dim)}
+.sug{width:860px;text-align:left;font:500 40px 'Inter';color:var(--dim)}
+.sug b{color:#c9ccd6;font-weight:500}
+.caret{display:inline-block;width:5px;height:.95em;background:var(--acc);vertical-align:-.12em;margin-left:4px}
+.eq{display:flex;align-items:flex-end;gap:12px;height:130px}
+.eq i{display:block;width:22px;border-radius:6px;background:var(--acc)}
+/* other posts */
+.video{width:920px;height:560px;border-radius:36px;background:linear-gradient(180deg,#232633,#191b23);overflow:hidden;position:absolute}
+.chipv{position:absolute;left:28px;top:24px;font:600 28px 'Inter';color:#fff;background:rgba(0,0,0,.45);padding:6px 16px;border-radius:20px}
+.spin{width:440px;height:440px;border-radius:50%;border:24px solid var(--line);border-top-color:var(--acc)}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:.3em;padding:.12em .35em .08em}
+.ripple{width:200px;height:200px;border-radius:50%;border:8px solid var(--acc)}
+.shine{background:linear-gradient(100deg,#0d0e12 35%,#7fd8ff 47%,#ffffff 50%,#ff2d6f 53%,#0d0e12 65%);background-size:320% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.pastel{background:linear-gradient(90deg,#ffd6a5,#ffadc7,#cdb4ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.blob{border-radius:50%;filter:blur(70px)}
+</style>
+<script src="timings.js"></script>
+<script src="../../engine/kinetic.js"></script>
+</head>
+<body>
+<script>
+kinetic({
+  audio: 'Future%20Built.mp3',
+  fonts: ['900 100px "Inter"','500 100px "Inter"','300 100px "Inter"','600 100px "Inter"','500 100px "JetBrains Mono"',
+          'italic 700 100px "Source Serif 4"','700 100px "Source Serif 4"'],
+  overlays: [],
+  cam: {on:false},          // the only big movement is the feed scroll
+  sceneExit: .3,            // length of one swipe
+});
+
+/* =========================== the phone: screen wrapper + status bar + island */
+const SCR = div(''); SCR.id='scr';
+camera.parentNode.insertBefore(SCR,camera); SCR.appendChild(camera);
+SCR.insertAdjacentHTML('beforeend',`<div id="island"></div>
+<div id="sbar"><span id="sbT">23:59</span><span class="r"><span class="sig"><i style="height:30%"></i><i style="height:52%"></i><i style="height:76%"></i><i style="height:100%"></i></span>5G<span class="pc" id="sbP">100%</span><span class="bat"><b id="sbB"></b></span></span></div>`);
+const sbar=document.getElementById('sbar'), island=document.getElementById('island');
+
+/* time helpers */
+const B = i => LS(i)+0.1;                       // feed swipe finishes just after line i starts
+const Z0 = 0.8;                                  // phone size when it is visible as an object
+const LAST = LN.length-1;
+const ECHO = !!LN[LAST].extra;                   // echoed "that we hear" after the lyrics (only in some versions)
+const MAIN = ECHO ? LAST-1 : LAST;               // last sung lyric line
+const OFF = ECHO ? LS(LAST) : E(MAIN,LN[MAIN].words.length-1)+0.5;   // screen goes off
+const future = T(0,6);                           // clock flips 23:59 → 00:00 on "future"
+
+/* =========================== small builders */
+const W = (s,l,w,txt,y,size,o={}) => wd(s,l,w,txt,{font:'in',y,size,...o});
+// a run of small words in one line; each word shows up on its own start
+function seq(s,l,w0,w1,y,o={}){
+  const ws = LN[l].words.slice(w0,w1+1);
+  const html = ws.map(w=>`<span class="sq">${w.word}</span>`).join(' ');
+  return word(s,T(l,w0),html,{font:'sm',size:62,y,enter:'none',...o,update:(it,lt,t)=>{
+    [...it.el.children].forEach((sp,i)=>{ const d=t-T(l,w0+i);
+      sp.style.opacity = d<0?0:1; sp.style.transform=`translateY(${d<0?0:18*(1-eOutCubic(clamp(d/.16)))}px)`; });
+    if(o.update) o.update(it,lt,t); }});
+}
+const deco = (s,t0,cls,o={}) => word(s,t0,'',{el:div(cls,o.html||''),enter:'pop',maxw:9999,...o});
+// post header + playback bar of the post
+function post(s,handle,o={}){
+  const h = div('phead',`<i class="av" style="background:${o.av||'linear-gradient(135deg,#ff2d6f,#7a5cff)'}"></i><b>${handle}</b>${o.verified?'<em>✓</em>':''}<span class="fol">Follow</span>`);
+  const pb = div('pbar','<i></i>');
+  s.content.append(h,pb);
+  fx.push(t=>{ pb.firstChild.style.width = (clamp((t-s.start)/(s.end-s.start))*100).toFixed(2)+'%'; });
+}
+// appends an extra transform after the engine's one (for word-specific motion)
+const addTf = (it,tf) => { it.el.style.transform += ' '+tf; };
+// gradually blurs a word once it has been sung (the "comforting" ending)
+const blurAfter = (l,w,max=6) => (it,lt,t) => { it.el.style.filter = `blur(${(clamp((t-E(l,w)-0.15)/1.4)*max).toFixed(2)}px)`; };
+
+/* =========================== SCENE 0 — lock screen: notifications, dim wait, "LOOK" unlocks */
+{
+  const s = scene(0,B(2),'lock','feed');
+  const date = word(s,0,'Thursday, 31 December',{font:'sm',size:44,y:300,enter:'none',color:'rgba(255,255,255,.75)',update:it=>{}});
+  const clock = word(s,0,'23:59',{font:'thin',size:270,y:450,enter:'none'});
+  fx.push(t=>{ const nu = t>=future;
+    clock.el.textContent = nu?'00:00':'23:59';
+    date.el.textContent = nu?'Friday, 1 January':'Thursday, 31 December';
+    if(nu) addTf(clock,`scale(${1+0.06*Math.exp(-(t-future)*7)})`); });
+
+  const NH = (app,when) => `<div class="nh"><i></i>${app}<span>${when}</span></div>`;
+  const away = undefined;                            // notifications are swiped sideways instead (see NOTIF below)
+  // lock-screen bottom: torch + camera buttons and the home bar (swipe up = the first feed swipe)
+  deco(s,0,'',{x:190,y:1690,enter:'none',html:'⚡',css:{width:'130px',height:'130px',borderRadius:'50%',background:'rgba(255,255,255,.12)',font:"500 56px 'Inter'",color:'#fff',display:'flex',alignItems:'center',justifyContent:'center'}});
+  deco(s,0,'',{x:890,y:1690,enter:'none',html:'◉',css:{width:'130px',height:'130px',borderRadius:'50%',background:'rgba(255,255,255,.12)',font:"500 56px 'Inter'",color:'#fff',display:'flex',alignItems:'center',justifyContent:'center'}});
+  deco(s,0,'',{y:1860,enter:'none',css:{width:'300px',height:'12px',borderRadius:'6px',background:'rgba(255,255,255,.8)'}});
+  // notification 1: "Yeah"
+  deco(s,T(0,0)-0.06,'notif',{html:NH('Messages','now'),y:790,css:{height:'220px'},exit:away});
+  W(s,0,0,'Yeah',836,96,{x:285,enter:'pop',css:{textTransform:'none'},exit:away});
+  // notification 2: funny how we built the FUTURE, right?
+  deco(s,T(0,1)-0.06,'notif',{html:NH('Messages','now'),y:1180,css:{height:'430px'},exit:away});
+  seq(s,0,1,5,1090,{size:60,color:'rgba(255,255,255,.8)',exit:away});
+  W(s,0,6,'FUTURE,',1225,190,{cls:'acc',exit:away});
+  W(s,0,7,'right?',1350,86,{css:{textTransform:'none'},exit:away});
+  // the notifications get swiped off to the left while the screen is dimmed
+  const NOTIF = items.filter(it=>it.s===s && it.y>=780 && it.y<=1400 && it.t0<T(1,0)-1);
+  const tA = T(1,0)-1.3;
+  fx.push(t=>{ if(t<tA) return; const p=eInOut(clamp((t-tA)/.45));
+    NOTIF.forEach(it=>{ if(it.el.style.visibility!=='hidden'){ addTf(it,`translateX(${(-1300*p).toFixed(1)}px)`); } }); });
+
+  // Face-ID style ring around LOOK; turns accent when "recognised"
+  const ring = deco(s,T(1,0)-0.2,'ring',{y:1010,enter:'pop',update:(it,lt,t)=>{
+    const ok = t>=T(1,0)+0.25;
+    it.el.style.borderColor = ok ? 'var(--acc)' : 'rgba(255,255,255,.35)';
+    it.el.style.borderStyle = ok ? 'solid' : 'dashed';
+    addTf(it,`rotate(${lt*140}deg)`); }});
+  W(s,1,0,'LOOK',1010,150);
+
+  // dim screen while the beat plays alone; small pulse on every beat
+  const dim = fxEl(s,''); Object.assign(dim.style,{left:'-160px',top:'-160px',width:'1400px',height:'2240px',background:'#000',zIndex:20});
+  fx.push(t=>{
+    const down = clamp((t-E(0,7)-0.4)/0.8), up = clamp((t-(T(1,0)-0.35))/0.3);
+    let lb=-9, bs=0; BEATS.forEach((b,i)=>{ if(b<=t){ lb=b; bs=BSTR[i]??.4; } });
+    const pulse = 0.14*bs*Math.exp(-(t-lb)*5);
+    dim.style.opacity = Math.max(0, down*(1-up)*(0.55-pulse)).toFixed(3);
+  });
+}
+
+/* =========================== SCENE 1 (line 2) — encyclopedia: centuries of wisdom in a pocket-sized machine */
+{
+  const s = scene(B(2),B(3),'feed','feed');
+  post(s,'@encyclopedia',{av:'linear-gradient(135deg,#e8e2d0,#9c8f6e)',verified:true});
+  seq(s,2,0,0,340,{size:70});
+  W(s,2,1,'Centuries',510,180,{font:'sfn'});
+  seq(s,2,2,2,650,{size:70});
+  W(s,2,3,'Wisdom',800,220,{font:'sf'});
+  deco(s,T(2,3)+0.08,'',{y:935,enter:'growX',grow:Math.max(.2,D(2,3)),css:{width:'640px',height:'10px',background:'var(--acc)',borderRadius:'5px'}});
+  deco(s,E(2,3),'',{font:'sm',y:1010,html:'⏱ reading time: 3000 years',css:{font:"500 38px 'Inter'",color:'var(--dim)'}});
+  seq(s,2,4,5,1140,{size:70});
+  // pocket-sized shrinks while it is sung
+  W(s,2,6,'POCKET-SIZED',1290,160,{maxw:960,update:(it,lt)=>addTf(it,`scale(${lerp(1.12,.78,eOutCubic(clamp(lt/Math.max(.3,D(2,6)))))})`)});
+  W(s,2,7,'MACHINE,',1470,210,{enter:'slam'});
+}
+
+/* =========================== SCENE 2 (line 3) — search: still asking algo-rhythms why I'm sad */
+{
+  const s = scene(B(3),B(4),'feed','feed');
+  post(s,'@search',{av:'linear-gradient(135deg,#3d8bff,#7a5cff)'});
+  seq(s,3,0,1,330,{size:76,color:'#c9ccd6'});
+  W(s,3,2,'ALGO-RHYTHMS',480,150,{cls:'acc',maxw:960});
+  // equalizer: the algorithm dances to the beat
+  const eq = fxEl(s,'<div class="eq">'+'<i></i>'.repeat(24)+'</div>');
+  const bars = [...eq.firstChild.children];
+  fx.push(t=>{
+    const vis = t>=T(3,2); eq.style.display = vis?'block':'none'; if(!vis) return;
+    let lb=-9, bi=0; BEATS.forEach((b,i)=>{ if(b<=t){ lb=b; bi=i; } });
+    const env = Math.exp(-(t-lb)*4.5);
+    bars.forEach((b,i)=>{ b.style.height = (14+ (30+90*rnd(i*3.7+bi*1.3))*(0.35+0.65*env)*clamp((t-T(3,2))/0.25)).toFixed(1)+'px'; });
+    place(eq,540,620);
+  });
+  // search box with the query typed letter by letter on the sung words
+  deco(s,T(3,2),'sbox',{y:830,enter:'pop'});
+  deco(s,T(3,2),'',{x:150,y:830,html:'⌕',css:{font:"500 64px 'Inter'",color:'var(--dim)'},maxw:9999});
+  const parts=[];
+  for(let w=3; w<=5; w++){ const txt=LN[3].words[w].word.toLowerCase();
+    [...txt].forEach((c,j)=>parts.push({c,t:T(3,w)+j/txt.length*D(3,w)*0.9}));
+    if(w<5) parts.push({c:' ',t:E(3,w)}); }
+  word(s,T(3,2),parts.map(p=>`<span>${p.c===' '?'&nbsp;':p.c}</span>`).join('')+'<span class="caret"></span>',
+    {font:'mono',size:72,x:575,y:832,enter:'none',maxw:9999,css:{width:'700px',textAlign:'left'},update:(it,lt,t)=>{
+      const ch=it.el.children; parts.forEach((p,i)=>ch[i].style.display = t>=p.t?'inline':'none');
+      ch[parts.length].style.opacity = (Math.floor(t*2.6)%2)?.15:1; }});
+  // autocomplete under the box
+  ['all the time','after scrolling','at 3am'].forEach((x,i)=>
+    deco(s,E(3,5)+0.05+i*0.07,'sug',{x:560,y:970+i*70,enter:'none',html:`⌕ &nbsp;why i’m sad <b>${x}</b>`}));
+  seq(s,3,6,8,1300,{size:66});
+  // the screen runs away while you chase it
+  W(s,3,9,'SCREEN.',1470,220,{update:(it,lt)=>addTf(it,`translateX(${Math.min(70,lt*90).toFixed(1)}px)`)});
+}
+
+/* =========================== SCENE 3 (line 4) — sea: cables on the seabed, bandwidth to the max */
+{
+  const s = scene(B(4),B(5),'sea','feed');
+  post(s,'@deepsea.net',{av:'linear-gradient(135deg,#7fd8ff,#1f4fa0)'});
+  W(s,4,0,'Yeah,',330,86,{css:{textTransform:'none',color:'#c9ccd6'}});
+  W(s,4,1,'CABLES',480,200);
+  seq(s,4,2,3,620,{size:64});
+  W(s,4,4,'SEABED',770,200,{color:'#7fd8ff',update:(it,lt)=>addTf(it,`translateY(${(Math.sin(lt*3.2)*10).toFixed(1)}px)`)});
+  W(s,4,5,'PUMPIN’',950,150,{update:(it,lt,t)=>{ let lb=-9; BEATS.forEach(b=>{ if(b<=t) lb=b; }); addTf(it,`scale(${1+0.08*Math.exp(-(t-lb)*7)})`); }});
+  W(s,4,6,'BANDWIDTH',1115,170);
+  // bandwidth meter fills from "bandwidth" to "max"
+  deco(s,T(4,6),'',{y:1235,enter:'none',html:'<i style="display:block;height:100%;width:0;background:var(--acc);border-radius:9px"></i>',
+    css:{width:'800px',height:'18px',background:'var(--line)',borderRadius:'9px'},update:(it,lt,t)=>{
+      it.el.firstChild.style.width = (100*eOutCubic(clamp((t-T(4,6))/Math.max(.2,T(4,9)-T(4,6)))))+'%'; }});
+  seq(s,4,7,8,1340,{size:64});
+  W(s,4,9,'MAX,',1520,320,{cls:'acc'});
+  // the cable on the sea floor with data packets running along it
+  const cab = fxEl(s,'<svg width="1400" height="120" viewBox="0 0 1400 120"><path d="M0 60 Q175 10 350 60 T700 60 T1050 60 T1400 60" stroke="#2a4a6a" stroke-width="10" fill="none"/></svg>');
+  const pk = [0,1,2,3,4,5].map(()=>{ const d=fxEl(s,''); Object.assign(d.style,{width:'26px',height:'26px',borderRadius:'50%',background:'#7fd8ff',boxShadow:'0 0 24px #7fd8ff'}); return d; });
+  fx.push(t=>{ place(cab,540,1760);
+    pk.forEach((d,i)=>{ const x = ((t*520 + i*240) % 1440) - 180, y = 1760 + Math.sin((x+160)/350*Math.PI)*-25;
+      d.style.display = t>=T(4,1)?'block':'none'; place(d,x,y); }); });
+}
+
+/* =========================== SCENE 4 (line 5) — video post: a kitten misses a jump; we turn our backs on facts */
+const CAT = `<svg viewBox="0 0 150 110" width="150" height="110"><path d="M120 70 Q150 40 140 12" stroke="#d6d9e2" stroke-width="12" fill="none" stroke-linecap="round"/><ellipse cx="78" cy="74" rx="50" ry="30" fill="#d6d9e2"/><circle cx="36" cy="46" r="26" fill="#d6d9e2"/><path d="M16 34 L18 8 L34 24Z M40 22 L54 4 L58 30Z" fill="#d6d9e2"/><circle cx="28" cy="44" r="4" fill="#191b23"/><circle cx="44" cy="44" r="4" fill="#191b23"/></svg>`;
+{
+  const s = scene(B(5),B(6),'feed','feed');
+  post(s,'@kittyclips',{av:'linear-gradient(135deg,#ffb36b,#ff2d6f)'});
+  seq(s,5,0,3,330,{size:62});
+  // the "video": two shelves; the kitten jumps on "miss", misses on "jump" and drops out of the frame
+  const vid = fxEl(s,`<div class="video" style="left:-460px;top:-280px"><span class="chipv">▶ 0:07</span>
+    <i style="position:absolute;left:60px;top:400px;width:300px;height:22px;background:#3a3e4c;border-radius:6px"></i>
+    <i style="position:absolute;left:640px;top:300px;width:240px;height:22px;background:#3a3e4c;border-radius:6px"></i>
+    <div class="cat" style="position:absolute;left:0;top:0">${CAT}</div></div>`);
+  const cat = vid.querySelector('.cat');
+  const j0 = T(5,5), j1 = T(5,7)+0.05;
+  fx.push(t=>{ place(vid,540,700);
+    let x=210, y=345, r=0;
+    if(t>=j0){ const p=clamp((t-j0)/(j1-j0)); x=lerp(210,610,p); y=lerp(345,265,p)-170*Math.sin(Math.PI*Math.min(p,1)*.8); r=-12*p; }
+    if(t>j1){ const f=t-j1; x=610+40*f; y=265-170*Math.sin(Math.PI*.8)+(-120*f+1900*f*f); r=-12+260*f; }
+    cat.style.transform = `translate(${x-75}px,${y-55}px) rotate(${r}deg) scaleX(-1)`;   // mirrored: faces the jump
+    cat.style.opacity = t>=T(5,4)-0.3 ? 1 : 0; });
+  // hearts float up while the clip plays
+  for(let k=0;k<12;k++){
+    const h = fxEl(s,'♥'); Object.assign(h.style,{font:"900 64px 'Inter'",color:'var(--acc)'});
+    const t0 = T(5,4)+k*0.16;
+    fx.push(t=>{ const d=t-t0, vis=d>=0&&d<1.5; h.style.display=vis?'block':'none'; if(!vis) return;
+      place(h, 930+Math.sin(d*5+k)*26, 950-d*420, (rnd(k)-.5)*30, .7+rnd(k+.3)*.6); h.style.opacity=(1-d/1.5).toFixed(2); });
+  }
+  W(s,5,4,'KITTEN',1080,200);
+  W(s,5,5,'MISS',1285,120,{x:260});
+  seq(s,5,6,6,1290,{size:66,x:478});
+  // JUMP hops up and lands
+  W(s,5,7,'JUMP',1285,140,{x:735,enter:'pop',update:(it,lt)=>addTf(it,`translateY(${(-50*Math.sin(Math.PI*clamp(lt/.36))).toFixed(1)}px)`)});
+  seq(s,5,8,12,1445,{size:60});
+  // FACTS turns its back (flips to its mirrored back side) and gets swiped away
+  const flip = T(5,13)+0.2;
+  W(s,5,13,'FACTS.',1610,200,{cls:'pill',exit:{type:'float',at:flip+0.35},update:(it,lt,t)=>{
+    const c = Math.cos(Math.PI*eInOut(clamp((t-flip)/0.4)));
+    addTf(it,`scaleX(${c.toFixed(3)})`); it.el.style.color = c<0 ? '#4a4f5c' : ''; }});
+}
+
+/* =========================== SCENE 5 (line 6) — loading: a tool for reason, the wheel spins */
+{
+  const s = scene(B(6),B(7),'feed','feed');
+  post(s,'@progress',{av:'linear-gradient(135deg,#9aa0ad,#3a3e4c)'});
+  seq(s,6,0,2,330,{size:66});
+  W(s,6,3,'TOOL',500,240);
+  seq(s,6,4,4,655,{size:66});
+  W(s,6,5,'REASON,',790,170);
+  seq(s,6,6,7,925,{size:66});
+  const t0 = T(6,6);
+  deco(s,t0,'spin',{y:1195,css:{width:'400px',height:'400px'},update:(it,lt,t)=>addTf(it,`rotate(${(lt*420 + 900*eOutCubic(clamp((t-T(6,11))/0.7))).toFixed(1)}deg)`)});
+  W(s,6,8,'WHEEL',1195,100);
+  seq(s,6,9,10,1430,{size:66});
+  W(s,6,11,'SPIN,',1580,230,{cls:'acc',update:(it,lt)=>addTf(it,`rotate(${(360*eOutCubic(clamp(lt/0.55))).toFixed(1)}deg)`)});
+}
+
+/* =========================== SCENE 6 (line 7) — mood: clips decide what mood I'm in */
+{
+  const s = scene(B(7),B(8),'feed','feed');
+  post(s,'@for.you',{av:'linear-gradient(135deg,#ff2d6f,#ffd23d)'});
+  W(s,7,0,'Now',330,86,{css:{textTransform:'none',color:'#c9ccd6'}});
+  W(s,7,1,'TIKTOKS',480,200);
+  seq(s,7,2,2,610,{size:66});
+  W(s,7,3,'KITTY',750,125,{x:315});
+  W(s,7,4,'CLIPS',750,125,{x:765});
+  W(s,7,5,'DECIDE',935,190,{enter:'stamp',css:{background:'var(--acc)',padding:'.06em .25em 0',borderRadius:'.12em'}});
+  seq(s,7,6,6,1090,{size:66});
+  // the mood face changes on every word from "decide" on
+  const FACES = ['🙂','😂','😢','😡','🥰','😶'];
+  word(s,T(7,5),FACES[0],{size:230,y:1280,enter:'pop',maxw:9999,update:(it,lt,t)=>{
+    let k=0; for(let w=5; w<LN[7].words.length; w++) if(t>=T(7,w)) k=w-5;
+    if(it.el.textContent!==FACES[k]) it.el.textContent = FACES[k];
+    const d = t-T(7,5+k); addTf(it,`scale(${1+0.12*Math.exp(-Math.max(0,d)*9)})`); }});
+  W(s,7,7,'MOOD',1490,210);
+  seq(s,7,8,9,1640,{size:72,color:'#c9ccd6'});
+}
+
+/* =========================== SCENE 7 (line 8) — light mode: facts at our fingertips, crystal clear */
+{
+  const s = scene(B(8),B(9),'light','feed');
+  s.el.classList.add('lightpost');
+  post(s,'@facts.daily',{av:'linear-gradient(135deg,#3d8bff,#7fd8ff)',verified:true});
+  seq(s,8,0,0,330,{size:70});
+  W(s,8,1,'FACTS',490,250,{enter:'slam'});
+  seq(s,8,2,4,650,{size:66});
+  W(s,8,5,'FINGERTIPS,',800,165,{cls:'acc',maxw:960,css:{color:'var(--acc)'}});
+  // touch ripple where the finger taps the word
+  [0,0.22].forEach(k=>{
+    const r = fxEl(s,'<div class="ripple"></div>');
+    fx.push(t=>{ const d=t-(T(8,5)+k), vis=d>=0&&d<.7; r.style.display=vis?'block':'none'; if(!vis) return;
+      place(r,540,800,0,.3+d*3.2); r.style.opacity=(1-d/.7).toFixed(2); });
+  });
+  seq(s,8,6,6,965,{size:66});
+  W(s,8,7,'TRUTH',1110,230);
+  seq(s,8,8,8,1265,{size:66});
+  W(s,8,9,'CRYSTAL',1410,200,{cls:'shine',update:(it,lt)=>{ it.el.style.backgroundPosition = `${(100-((lt*90)%140)).toFixed(1)}% 0`; }});
+  W(s,8,10,'CLEAR,',1590,230);
+}
+
+/* =========================== SCENE 8 (line 9) — soft focus: we choose comforting illusions */
+{
+  const s = scene(B(9),OFF,'soft',null);
+  post(s,'@comfort.zone',{av:'linear-gradient(135deg,#ffd6a5,#cdb4ff)'});
+  // slow, blurred colour blobs (the comfortable haze)
+  [['#ffadc7',300,1300],['#cdb4ff',800,1500],['#ffd6a5',520,1750]].forEach(([c,x,y],i)=>{
+    const b = fxEl(s,''); b.className='fxl blob'; Object.assign(b.style,{width:'560px',height:'560px',background:c,opacity:.45});
+    fx.push(t=>place(b, x+Math.sin(t*.7+i*2)*80, y+Math.cos(t*.5+i)*60));
+  });
+  seq(s,9,0,4,400,{size:62,color:'rgba(255,255,255,.75)',update:blurAfter(9,4,5)});
+  W(s,9,5,'COMFORTING',640,165,{cls:'pastel',maxw:960,update:blurAfter(9,5,7)});
+  W(s,9,6,'ILLUSIONS',920,200,{css:{textShadow:'0 0 40px rgba(255,214,165,.8)'},update:(it,lt,t)=>{
+    addTf(it,`scale(${(1+0.03*Math.sin(lt*4)).toFixed(3)},${(1-0.03*Math.sin(lt*4)).toFixed(3)})`); blurAfter(9,6,6)(it,lt,t); }});
+  seq(s,9,7,9,1180,{size:76,color:'#fff'});
+}
+
+/* =========================== SCENE 9 (echo) — screen off: a faint reflection of "that we hear" */
+{
+  const s = scene(OFF,DUR,'off',null);
+  const glare = fxEl(s,''); Object.assign(glare.style,{left:'-160px',top:'-160px',width:'1400px',height:'2240px',
+    background:'linear-gradient(125deg,transparent 30%,rgba(255,255,255,.05) 42%,transparent 55%)'});
+  const LONG = !ECHO && DUR-OFF > 4.5;     // enough outro for author + title
+  const ghost = {size:92,color:'rgba(255,255,255,.2)',css:{filter:'blur(1.5px)'}};
+  if(ECHO) seq(s,LAST,0,LN[LAST].words.length-1,960,ghost);
+  else {  // no echo: the last three sung words stay on the dark glass like a reflection
+    const n = LN[MAIN].words.length, txt = LN[MAIN].words.slice(n-3).map(w=>w.word.replace(/[.,!?]$/,''));
+    word(s,OFF+0.3,txt.map(w=>`<span class="sq">${w}</span>`).join(' '),{font:'sm',y:960,enter:'none',...ghost,update:(it,lt)=>{
+      const out = LONG ? 1-clamp((lt-2.2)/0.8) : 1;          // long outro: the reflection fades away
+      [...it.el.children].forEach((sp,i)=>{ sp.style.opacity = (clamp((lt-i*0.4)/0.6)*out).toFixed(3); }); }});
+  }
+  // long outro: author + song title on the dark glass, after the reflection is gone
+  if(LONG){
+    const tT = OFF+3.2, fade = (it,lt) => { it.el.style.opacity = clamp(lt/1.2).toFixed(2); };
+    word(s,tT,'AUTOR',{font:'sm',size:46,y:880,enter:'none',color:'rgba(255,255,255,.5)',css:{letterSpacing:'.3em'},update:fade});
+    word(s,tT+0.4,'Future Built',{font:'thin',size:130,y:1000,enter:'none',color:'rgba(255,255,255,.75)',update:fade});
+  }
+}
+
+/* =========================== phone zoom, status bar */
+fx.push(t=>{
+  let P = 1;
+  if(t < T(1,0)+0.1) P = Z0;
+  else if(t < LS(2)) P = lerp(Z0,1,eInOut(clamp((t-T(1,0)-0.1)/Math.max(.2,LS(2)-0.3-T(1,0)))));
+  if(t >= OFF) P = lerp(1,Z0,eInOut(clamp((t-OFF)/0.7)));
+  const k = (1-P)/(1-Z0);
+  SCR.style.transform = `scale(${P.toFixed(4)})`;
+  SCR.style.borderRadius = (130*k).toFixed(1)+'px';
+  island.style.opacity = k.toFixed(3);
+  // status bar: clock, battery draining through the song, dark on the light post, off with the screen
+  document.getElementById('sbT').textContent = t>=future ? '00:00' : '23:59';
+  const bat = Math.round(lerp(100,4,t/DUR));
+  document.getElementById('sbP').textContent = bat+'%';
+  const bb = document.getElementById('sbB'); bb.style.width = bat+'%'; bb.style.background = bat<20 ? 'var(--acc)' : '';
+  sbar.style.color = (t>=B(8)-0.15 && t<B(9)-0.15) ? '#0d0e12' : '#fff';
+  sbar.style.opacity = t>=OFF ? 0 : 1;
+});
+
+kineticStart({
+  beatAmp: () => 0,              // the screen does not shake; only a few hard hits
+  hits: [[T(2,7),7],[T(4,9),10],[T(5,7),6],[T(7,5),7],[T(8,1),7]],
+});
+</script>
+</body>
+</html>

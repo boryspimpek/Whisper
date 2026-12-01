@@ -1,0 +1,25 @@
+# Future Built — scenariusz (koncepcja: teledysk dzieje się na ekranie smartfona)
+
+Ogólnie:
+- Ekran telefonu = cały kadr 9:16. Ramka telefonu widoczna tylko na początku i na końcu.
+- Jeden własny, ogólny wygląd aplikacji (dark mode, jeden kolor akcentu). Żadnych prawdziwych logo/marek.
+- Kamera spokojna; jedyny duży ruch to przewijanie feedu w górę, na początku taktu.
+- Każda linijka zwrotki = osobny ekran feedu (ok. 1 takt).
+
+Intro 1.2–9.4 s, "Yeah funny how we built the future, right?":
+  Ciemny ekran blokady z zegarem, słowa wpadają jako dymki powiadomień.
+  Przerwa instrumentalna do 9.4 s: ekran przygaszony, lekko pulsuje do beatu.
+
+"Look" (9.4 s): odblokowanie, ekran się rozjaśnia, start feedu.
+
+Zwrotka 10–32 s, jeden ekran na linijkę:
+  1. centuries of wisdom / pocket-sized machine  -> artykuł jak z encyklopedii
+  2. algo-rhythms why I'm sad / chase a screen   -> pasek wyszukiwania, tekst wpisywany literka po literce
+  3. cables on the seabed / bandwidth to the max -> pasek ładowania, wskaźnik zasięgu
+  4. kitten miss a jump / backs on facts         -> post z filmikiem i serduszkami; "facts" odjeżdża w górę
+  5. tool for reason / brand-new spin            -> kręcące się kółko ładowania
+  6. TikToks and kitty clips / what mood I'm in  -> reakcje i emoji zmieniają się co słowo
+  7. facts at our fingertips / crystal clear     -> krąg po dotknięciu palcem, tekst idealnie ostry
+  8. comforting illusions that we hear           -> obraz robi się miękki i rozmyty
+
+Koniec 32–33 s, "that we hear": ekran gaśnie, na ciemnej szybce słaby odblask ostatnich słów.

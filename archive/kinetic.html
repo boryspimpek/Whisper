@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carbon-Based Debts — kinetic typography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Permanent+Marker&family=Playfair+Display:ital,wght@0,900;1,900&family=Rubik+Mono+One&family=Special+Elite&display=block" rel="stylesheet">
+<style>
+:root{--paper:#ebe3cf;--ink:#141210;--yellow:#f2c311;--red:#d7261e;--gold:#d9b44a;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0b0b;overflow:hidden;font-family:'Special Elite',monospace;color:#eee}
+#viewport{position:absolute;left:0;right:0;top:0;bottom:64px;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#111;flex:none;transform-origin:center center}
+body.render #viewport{bottom:0;display:block}
+body.render #stage{transform:none!important}
+body.render #controls,body.render #start{display:none}
+
+#camera{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 960px}
+.scene{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 960px}
+.scene>.bg{position:absolute;inset:-160px}
+.content{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 960px}
+
+/* backgrounds */
+.bg.paper{background:
+  linear-gradient(90deg,transparent 49.7%,rgba(0,0,0,.07) 50%,transparent 50.3%),
+  linear-gradient(0deg,transparent 33.2%,rgba(0,0,0,.05) 33.4%,transparent 33.6%),
+  radial-gradient(ellipse at 50% 45%,#f1ead8 0%,#e6dcc4 70%,#d8cbab 100%)}
+.bg.chalk{background:radial-gradient(ellipse at 50% 40%,#2f4d3e 0%,#1c2e25 75%,#142019 100%)}
+.bg.yellow{background:radial-gradient(ellipse at 50% 45%,#f7cf2a 0%,#eab90c 75%,#d29f05 100%)}
+.bg.black{background:radial-gradient(ellipse at 50% 50%,#1d1a16 0%,#0c0b0a 80%)}
+.bg.dark{background:radial-gradient(ellipse at 50% 45%,#2a2825 0%,#151412 80%)}
+.dots{position:absolute;width:700px;height:700px;pointer-events:none;
+  background:radial-gradient(circle,rgba(0,0,0,.22) 2.2px,transparent 2.8px) 0 0/16px 16px;
+  -webkit-mask-image:radial-gradient(circle at 100% 0%,#000 0%,transparent 70%);mask-image:radial-gradient(circle at 100% 0%,#000 0%,transparent 70%)}
+.bg.chalk .dots,.bg.black .dots,.bg.dark .dots{background:radial-gradient(circle,rgba(255,255,255,.08) 2.2px,transparent 2.8px) 0 0/16px 16px}
+
+/* words */
+.w{position:absolute;left:0;top:0;white-space:nowrap;line-height:.92;z-index:5;transform-origin:center center;visibility:hidden}
+.fxl{position:absolute;left:0;top:0;z-index:2;pointer-events:none}
+.anton{font-family:'Anton',Impact,sans-serif;text-transform:uppercase}
+.bb{font-family:'Bebas Neue',Impact,sans-serif}
+.ab{font-family:'Archivo Black',sans-serif;text-transform:uppercase}
+.pf{font-family:'Playfair Display',serif;font-weight:900;font-style:italic}
+.pfn{font-family:'Playfair Display',serif;font-weight:900}
+.mk{font-family:'Permanent Marker',cursive}
+.te{font-family:'Special Elite',monospace}
+.rm{font-family:'Rubik Mono One',sans-serif}
+.ink{color:var(--ink)}
+.rl{display:inline-block;padding:.04em .07em .02em;margin:0 .015em;line-height:1;vertical-align:middle;box-shadow:.04em .05em 0 rgba(0,0,0,.35)}
+.rl.sp{background:none!important;box-shadow:none;width:.25em}
+.pl{display:inline-block}
+.tape{background:rgba(242,195,17,.93);color:var(--ink);padding:.18em .7em .12em;
+  clip-path:polygon(0 8%,3% 0,7% 9%,12% 1%,20% 7%,30% 0,42% 8%,55% 1%,68% 8%,80% 0,90% 7%,97% 0,100% 9%,98% 50%,100% 92%,95% 100%,86% 93%,74% 100%,60% 92%,47% 100%,33% 93%,20% 100%,9% 92%,2% 100%,0 90%,2% 50%)}
+.stamp{color:var(--red);border:.07em solid var(--red);border-radius:.08em;padding:.02em .2em 0;opacity:.93}
+.grunge{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.08' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 0 0 2.9'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.08' numOctaves='3' seed='7'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -4 0 0 0 2.9'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>")}
+.gold{background:linear-gradient(180deg,#fff5c2 0%,#ecc75c 32%,#a8761b 62%,#f3d679 85%,#c99a34 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fire{background:linear-gradient(0deg,#9e120c 0%,#d7261e 30%,#ff7a00 60%,#ffd400 85%,#fff2a0 100%);background-size:100% 170%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(8px 8px 0 #141210)}
+.shine{background:linear-gradient(100deg,#141210 38%,#fffbe8 48%,#f2c311 52%,#141210 62%);background-size:320% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.chalkt{color:#f1efe4;text-shadow:0 0 2px rgba(255,255,255,.35)}
+
+#grain{position:absolute;inset:-300px;pointer-events:none;z-index:50;mix-blend-mode:multiply;opacity:.28;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.1 -.15'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#grain2{position:absolute;inset:-300px;pointer-events:none;z-index:51;mix-blend-mode:screen;opacity:.10;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='1' seed='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.3 -.45'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#vignette{position:absolute;inset:0;pointer-events:none;z-index:52;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.38) 100%)}
+#flash{position:absolute;inset:0;pointer-events:none;z-index:53;background:#fff;opacity:0}
+
+#hud{position:absolute;left:0;top:0;width:1080px;z-index:60;pointer-events:none;font-family:'Special Elite',monospace;font-size:30px}
+.chip{position:absolute;top:70px;background:#141210;color:#ebe3cf;padding:8px 16px 6px;letter-spacing:.06em}
+#hudL{left:56px}
+#hudR{right:56px}
+#dot{display:inline-block;width:18px;height:18px;border-radius:50%;background:var(--red);margin-left:10px;vertical-align:-1px}
+
+#controls{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;gap:14px;align-items:center;padding:0 18px;background:#161616;border-top:1px solid #2a2a2a;font-size:15px}
+#controls button{background:#f2c311;color:#141210;border:0;font:inherit;font-weight:bold;padding:8px 16px;cursor:pointer;min-width:96px}
+#seek{flex:1;accent-color:#f2c311}
+#tc{min-width:120px;text-align:right;font-variant-numeric:tabular-nums}
+#start{position:absolute;inset:0;bottom:64px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:100;cursor:pointer}
+#start span{font-family:'Anton',Impact,sans-serif;font-size:64px;color:#141210;background:#f2c311;padding:14px 40px;transform:rotate(-3deg);box-shadow:10px 10px 0 #000}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="camera"></div>
+    <div id="grain"></div><div id="grain2"></div><div id="vignette"></div><div id="flash"></div>
+    <div id="hud"><div class="chip" id="hudL">▶ SIDE A&nbsp;&nbsp;<span id="hudT">00:00</span></div><div class="chip" id="hudR">92 BPM<span id="dot"></span></div></div>
+  </div>
+</div>
+<div id="start"><span>▶ PLAY</span></div>
+<div id="controls">
+  <button id="play">PLAY</button>
+  <input id="seek" type="range" min="0" max="37.08" step="0.01" value="0">
+  <span id="tc">0.00 s</span>
+</div>
+<audio id="audio" src="Carbon-Based%20Debts.mp3" preload="auto"></audio>
+
+<script src="timings.js"></script>
+<script>
+/* =========================== timing data: timings.js (written by editor.html on save) */
+const TM = window.TIMINGS;
+if(!TM) document.body.innerHTML = '<p style="padding:40px;font:20px sans-serif;color:#fff">Brak pliku timings.js obok kinetic.html - zapisz czasy w edytorze (editor.html).</p>';
+const LN = TM.lines;
+const T  = (l,w) => LN[l].words[w].start;              // start of word w in line l
+const E  = (l,w) => LN[l].words[w].end ?? (T(l,w)+0.3); // end of that word
+const D  = (l,w) => Math.max(0.05, E(l,w)-T(l,w));     // sung length
+const LS = l => LN[l].words[0].start;                  // line start
+const HAS_TAIL = LN.length > 6;                        // echoed "down down down..." after the lyrics
+const DOWNS  = HAS_TAIL ? LN[6].words.map(w=>w.start) : [];
+const DOWN_E = HAS_TAIL ? LN[6].words.map(w=>w.end ?? w.start+0.4) : [];
+const BEATS = TM.beats, BSTR = TM.beat_strength || [];
+const lastWord = LN[LN.length-1].words.slice(-1)[0];
+const DUR = TM.duration;
+const TITLE_T = Math.min(DUR-0.9, Math.max(lastWord.start+0.35, (lastWord.end ?? lastWord.start+0.4)-0.6));
+const spread = (dur,n) => i => i*Math.min(0.09, Math.max(0.035, dur*0.85/n));   // letter delays across a word
+
+/* =========================== helpers */
+const rnd = s => { const x = Math.sin(s*12.9898+78.233)*43758.5453; return x-Math.floor(x); };
+const clamp = (v,a=0,b=1) => Math.max(a,Math.min(b,v));
+const lerp = (a,b,p) => a+(b-a)*p;
+const eOutCubic = p => 1-Math.pow(1-p,3);
+const eOutExpo = p => p>=1 ? 1 : 1-Math.pow(2,-10*p);
+const eOutBack = p => { const c1=1.9, c3=c1+1; return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2); };
+const eOutBounce = p => { const n=7.5625,d=2.75;
+  if(p<1/d) return n*p*p; if(p<2/d) return n*(p-=1.5/d)*p+.75;
+  if(p<2.5/d) return n*(p-=2.25/d)*p+.9375; return n*(p-=2.625/d)*p+.984375; };
+const div = (cls,html='') => { const e=document.createElement('div'); e.className=cls; e.innerHTML=html; return e; };
+
+const stage = document.getElementById('stage');
+const camera = document.getElementById('camera');
+const scenes = [], items = [], fx = [];
+
+function scene(start,end,bg,exit){
+  const el = div('scene'), b = div('bg '+bg), c = div('content');
+  const dots = div('dots'); dots.style.right='0'; dots.style.top='0'; b.appendChild(dots);
+  el.append(b,c); camera.appendChild(el);
+  const s = {start,end,el,content:c,exit,idx:scenes.length};
+  el.style.zIndex = 100-s.idx;
+  scenes.push(s); return s;
+}
+
+/* a positioned, animated element. o: x,y,size,font,cls,color,css,rot,enter,maxw,z,update,t1,el */
+function word(s,t0,html,o={}){
+  const el = o.el || div('w '+(o.font??'anton')+' '+(o.cls||''), html);
+  if(o.el) el.classList.add('w');
+  if(o.size) el.style.fontSize = o.size+'px';
+  if(o.color) el.style.color = o.color;
+  if(o.css) Object.assign(el.style,o.css);
+  const x = o.x??540;
+  if(o.z!=null) el.style.zIndex = o.z;
+  s.content.appendChild(el);
+  const it = {s,t0,el,x,y:o.y,rot:o.rot||0,enter:o.enter||'slam',maxw:o.maxw??920,fit:1,update:o.update,t1:o.t1,e:o.e,grow:o.grow||.28};
+  items.push(it); return it;
+}
+
+/* word made of individually animated letters. ransom = random cut-out newspaper letters */
+const R_FONTS = ['anton','pfn','ab','te','rm','bb','mk','pf'];
+const R_PAL = [['#141210','#ebe3cf'],['#f2c311','#141210'],['#fbf8ef','#141210'],['#d7261e','#fbf8ef'],['#bdb6a5','#141210'],['#141210','#f2c311'],['#fbf8ef','#d7261e']];
+function letters(s,t0,text,o={}){
+  const seed = o.seed ?? Math.round(t0*100);
+  const delay = o.delay || (i => i*(o.stagger??0.05));
+  let html = '';
+  [...text].forEach((ch,i)=>{
+    if(o.ransom){
+      if(ch===' '){ html += '<span class="rl sp">&nbsp;</span>'; return; }
+      const r = k => rnd(seed+i*7.13+k*1.7);
+      const f = R_FONTS[Math.floor(r(1)*R_FONTS.length)];
+      const p = R_PAL[Math.floor(r(2)*R_PAL.length)];
+      html += `<span class="rl ${f}" style="background:${p[0]};color:${p[1]};font-size:${(0.82+r(4)*0.32).toFixed(2)}em" data-r="${((r(3)-.5)*16).toFixed(1)}" data-dy="${((r(5)-.5)*0.14).toFixed(2)}">${ch}</span>`;
+    } else {
+      html += `<span class="pl ${o.lcls||''}" data-r="0" data-dy="0">${ch===' '?'&nbsp;':ch}</span>`;
+    }
+  });
+  const anim = o.lanim || 'slam';
+  const it = word(s,t0,html,{...o,enter:o.enter||'none',update:(it,lt,t)=>{
+    it.letters.forEach((L,i)=>{
+      const d = lt-delay(i);
+      L.style.opacity = d>=0 ? 1 : 0;
+      if(d<0) return;
+      let sc=1, dy=0;
+      if(anim==='slam'){ const p=clamp(d/.08); sc=lerp(1.9,1,eOutCubic(p)); }
+      else if(anim==='pour'){ const p=clamp(d/.32); dy=-420*(1-eOutBounce(p)); }
+      else if(anim==='pop'){ sc=eOutBack(clamp(d/.16)); }
+      L.style.transform = `translateY(${(+L.dataset.dy)}em) translateY(${dy}px) rotate(${L.dataset.r}deg) scale(${sc})`;
+    });
+    if(o.update) o.update(it,lt,t);
+  }});
+  it.letters = [...it.el.children];
+  return it;
+}
+
+/* word bound to the lyrics: starts and ends with word w of line l */
+const wd = (s,l,w,html,o={}) => word(s,T(l,w),html,{...o,e:E(l,w)});
+
+function fxEl(s,html,cls='fxl'){ const e=div(cls,html); s.content.appendChild(e); return e; }
+const place = (e,x,y,rot=0,sc=1,extra='') => { e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${rot}deg) scale(${sc}) ${extra}`; };
+
+/* =========================== SVG shapes */
+const PLANE = `<svg viewBox="0 0 200 80" width="260" height="104"><path d="M10 40 Q10 33 22 33 L80 33 L118 2 L136 2 L112 33 L170 33 Q196 36 198 40 Q196 44 170 47 L112 47 L136 78 L118 78 L80 47 L22 47 Q10 47 10 40Z M20 40 L4 18 L17 18 L36 34Z M20 40 L4 62 L17 62 L36 46Z" fill="#141210"/></svg>`;
+const BUG = `<svg viewBox="0 0 60 80" width="66" height="88"><g stroke="#141210" stroke-width="4" stroke-linecap="round"><line x1="14" y1="32" x2="2" y2="22"/><line x1="13" y1="44" x2="0" y2="46"/><line x1="14" y1="56" x2="3" y2="68"/><line x1="46" y1="32" x2="58" y2="22"/><line x1="47" y1="44" x2="60" y2="46"/><line x1="46" y1="56" x2="57" y2="68"/><line x1="26" y1="10" x2="18" y2="1"/><line x1="34" y1="10" x2="42" y2="1"/></g><ellipse cx="30" cy="46" rx="17" ry="24" fill="#141210"/><circle cx="30" cy="16" r="9" fill="#141210"/><line x1="30" y1="28" x2="30" y2="68" stroke="#5a554c" stroke-width="2"/></svg>`;
+const CAR = c => `<svg viewBox="0 0 120 56" width="230" height="107"><path d="M4 40 Q4 30 14 29 L28 14 Q32 9 40 9 L82 9 Q90 9 94 16 L104 29 Q116 30 116 40 L116 45 L4 45Z" fill="${c}" stroke="#141210" stroke-width="4" stroke-linejoin="round"/><path d="M33 15 L45 15 L45 28 L22 28Z M51 15 L84 15 L93 28 L51 28Z" fill="#cfe0e4" stroke="#141210" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="45" r="10" fill="#141210"/><circle cx="92" cy="45" r="10" fill="#141210"/><circle cx="30" cy="45" r="4" fill="#bdb6a5"/><circle cx="92" cy="45" r="4" fill="#bdb6a5"/></svg>`;
+
+/* =========================== SCENE 0 — billionaires / jets */
+{
+  const s = scene(0,LS(1),'paper','up');
+  word(s,0,'★ PUBLIC NOTICE ★',{font:'te',cls:'tape',size:54,y:300,rot:-3,enter:'pop'});
+  wd(s,0,0,'THE',{size:84,y:470,cls:'ink',enter:'slam'});
+  letters(s,T(0,1),'BILLIONAIRES',{ransom:true,size:132,y:625,maxw:960,delay:spread(D(0,1),12)});
+  wd(s,0,2,'FLY',{size:230,y:855,rot:-4,css:{background:'#f2c311',color:'#141210',padding:'0 .22em',boxShadow:'14px 14px 0 #141210'}});
+  wd(s,0,3,'IN',{size:100,x:360,y:1050,cls:'ink'});
+  wd(s,0,4,'THEIR',{size:100,x:640,y:1050,cls:'ink'});
+  wd(s,0,5,'Shiny',{font:'pf',cls:'shine',size:200,y:1215,enter:'slam',update:(it,lt)=>{
+    it.el.style.backgroundPosition = `${100-((lt*80)%140)}% 0`; }});
+  wd(s,0,6,'NEW!',{font:'ab',cls:'stamp grunge',size:72,x:880,y:1090,rot:14,enter:'stamp'});
+  wd(s,0,7,'JETS,',{size:290,y:1450,cls:'ink',enter:'slideR',css:{textShadow:'10px 10px 0 #d7261e'}});
+
+  // plane + dashed contrail: takes off on "fly", leaves the frame as the scene ends
+  const trail = fxEl(s,'');
+  Object.assign(trail.style,{height:'8px',transformOrigin:'0 50%',left:'-250px',top:'1010px',
+    background:'repeating-linear-gradient(90deg,#141210 0 34px,transparent 34px 56px)'});
+  const plane = fxEl(s,PLANE);
+  const P0=[-250,1010], P1=[1380,720], ang=Math.atan2(P1[1]-P0[1],P1[0]-P0[0]), FT=LS(1)-T(0,2);
+  fx.push(t=>{
+    const lt=t-T(0,2), vis = lt>=0;
+    plane.style.display = trail.style.display = vis?'block':'none';
+    if(!vis) return;
+    const p = lt/FT;
+    const x=lerp(P0[0],P1[0],p), y=lerp(P0[1],P1[1],p) + Math.sin(lt*3)*6;
+    place(plane,x,y,ang*180/Math.PI);
+    trail.style.width = Math.max(0,Math.hypot(x-P0[0],y-P0[1])-120)+'px';
+    trail.style.transform = `rotate(${ang*180/Math.PI}deg)`;
+  });
+}
+
+/* =========================== SCENE 1 — lecture on a chalkboard */
+{
+  const s = scene(LS(1),LS(2),'chalk','left');
+  wd(s,1,0,'to',{font:'mk',cls:'chalkt',size:110,x:250,y:360,rot:-6});
+  wd(s,1,1,'LECTURE',{cls:'chalkt',size:230,y:510});
+  // underline is drawn while "lecture" is being sung
+  word(s,T(1,1)+0.1,'',{el:div(''),y:640,rot:-2,enter:'growX',grow:Math.max(0.2,D(1,1)),maxw:9999,css:{width:'700px',height:'16px',background:'#f1efe4',borderRadius:'8px',opacity:.85}});
+  wd(s,1,2,'the',{font:'mk',cls:'chalkt',size:90,x:270,y:745,rot:-4});
+  wd(s,1,3,'MASSES',{cls:'chalkt',size:210,y:880,update:(it,lt)=>{
+    const n = Math.floor(clamp(lt/Math.max(.3,D(1,3)))*7); let sh=[];
+    for(let k=1;k<=n;k++) sh.push(`${-k*16}px ${k*11}px 0 rgba(241,239,228,${(0.42-k*0.05).toFixed(2)})`);
+    it.el.style.textShadow = sh.join(',') || 'none'; }});
+  wd(s,1,4,'on',{font:'mk',cls:'chalkt',size:96,y:1040,rot:3});
+  letters(s,T(1,5),'CARBON-BASED',{ransom:true,size:118,y:1200,maxw:980,seed:51,delay:spread(D(1,5),12)});
+  wd(s,1,6,'DEBTS.',{font:'ab',cls:'stamp grunge',size:200,y:1460,rot:-8,enter:'stamp',css:{borderWidth:'.06em',color:'#ff3b2f',borderColor:'#ff3b2f'}});
+}
+
+/* =========================== SCENE 2 — the "official statement" */
+{
+  const s = scene(LS(2),LS(3),'yellow','up');
+  word(s,LS(2)-0.12,'OFFICIAL STATEMENT',{font:'rm',size:46,y:300,enter:'cut',css:{background:'#141210',color:'#f2c311',padding:'.3em .6em .25em'}});
+  word(s,T(2,0),'“',{font:'pfn',size:380,x:140,y:560,cls:'ink',enter:'pop',maxw:9999});
+  wd(s,2,0,'GIVE',{size:200,x:580,y:480,cls:'ink',css:{textShadow:'9px 9px 0 #fbf8ef'}});
+  wd(s,2,1,'UP',{size:140,x:390,y:665,cls:'ink'});
+  wd(s,2,2,'YOUR',{size:140,x:700,y:665,cls:'ink'});
+  wd(s,2,3,'ENGINES,',{size:200,y:840,cls:'ink'});
+  // strike-through drawn across the sung length of "engines"
+  word(s,T(2,3)+0.08,'',{el:div(''),y:845,rot:-7,enter:'growX',grow:Math.max(0.2,D(2,3)),maxw:9999,css:{width:'860px',height:'30px',background:'#d7261e',borderRadius:'15px',opacity:.92}});
+  wd(s,2,4,'EAT',{font:'ab',size:120,y:975,cls:'ink'});
+  // plate
+  word(s,T(2,5),'',{el:div(''),y:1330,enter:'pop',maxw:9999,z:1,css:{width:'600px',height:'600px',borderRadius:'50%',border:'8px solid #141210',
+    background:'radial-gradient(circle,#fbf8ef 0 54%,#141210 54.4% 55.2%,#ece6d4 55.6% 100%)',boxShadow:'18px 18px 0 rgba(20,18,16,.85)'}});
+  wd(s,2,5,'BUGS',{size:220,y:1330,cls:'ink',maxw:520,css:{color:'#d7261e'}});
+  const bugs=[];
+  for(let i=0;i<7;i++) bugs.push(fxEl(s,BUG));
+  bugs.forEach(b=>b.style.zIndex=4);
+  fx.push(t=>{
+    bugs.forEach((b,i)=>{
+      const lt=t-(T(2,5)+0.05+i*0.07);
+      b.style.display = (lt>=0 && t<LS(3))?'block':'none';
+      if(lt<0) return;
+      const th = i/7*Math.PI*2 + lt*(1.3+rnd(i)*0.5);
+      const R = 245 + Math.sin(lt*9+i)*6;
+      place(b,540+Math.cos(th)*R,1330+Math.sin(th)*R,th*180/Math.PI+180,eOutBack(clamp(lt/.15)));
+    });
+  });
+  wd(s,2,6,'ON',{font:'te',size:86,x:200,y:1680,cls:'ink'});
+  wd(s,2,7,'YOUR',{font:'te',size:86,x:430,y:1680,cls:'ink'});
+  wd(s,2,8,'PLATE,',{font:'ab',size:104,x:790,y:1680,maxw:430,cls:'ink',rot:-3});
+}
+
+/* =========================== SCENE 3 — champagne, black & gold */
+{
+  const s = scene(LS(3),LS(4),'black','left');
+  wd(s,3,0,'WHILE',{size:120,y:360,color:'#ebe3cf'});
+  wd(s,3,1,'WE',{font:'pfn',cls:'gold',size:340,y:580});
+  wd(s,3,2,'sip',{font:'pf',size:160,y:800,color:'#ebe3cf',rot:-5});
+  // letters keep pouring for as long as "champagne" is sung
+  letters(s,T(3,3),'Champagne',{font:'pf',lcls:'gold',size:190,y:985,maxw:980,lanim:'pour',delay:spread(D(3,3),9)});
+  wd(s,3,4,'AT',{font:'te',size:90,y:1150,color:'#ebe3cf'});
+  wd(s,3,5,'THIRTY',{size:200,y:1300,color:'#ebe3cf'});
+  wd(s,3,6,'EIGHT',{font:'pfn',cls:'gold',size:150,x:300,y:1490,rot:-3,maxw:430});
+  wd(s,3,7,'EIGHT!',{font:'pfn',cls:'gold',size:150,x:775,y:1490,rot:3,maxw:450});
+  word(s,T(3,7)+0.11,'”',{font:'pfn',size:300,x:960,y:1690,color:'#d9b44a',enter:'pop',maxw:9999});
+  // bubbles
+  const bub=[];
+  for(let i=0;i<38;i++){ const b=fxEl(s,''); const sz=10+rnd(i+.3)*30;
+    Object.assign(b.style,{width:sz+'px',height:sz+'px',borderRadius:'50%',border:'3px solid rgba(217,180,74,.75)',zIndex:1}); bub.push(b); }
+  fx.push(t=>{
+    const lt=t-T(3,3), vis = lt>=0 && t<LS(4);
+    bub.forEach((b,i)=>{
+      b.style.display = vis?'block':'none'; if(!vis) return;
+      const sp = 260+rnd(i+.7)*520, off = rnd(i+.9)*2300;
+      const y = 2050 - ((lt*sp + off*clamp(lt*2)) % 2300);
+      place(b,rnd(i+.1)*1080 + Math.sin(lt*2.4+i)*22,y);
+    });
+  });
+}
+
+/* =========================== SCENE 4 — glue down their hands */
+{
+  const s = scene(LS(4),LS(5),'paper','up');
+  wd(s,4,0,'THEY',{size:140,y:360,cls:'ink',css:{textShadow:'7px 7px 0 #d7261e'}});
+  wd(s,4,1,'GLUE',{font:'ab',size:230,y:540,cls:'ink'});
+  const drips=[];
+  for(let i=0;i<6;i++){ const d=fxEl(s,''); Object.assign(d.style,{width:(26+rnd(i)*16)+'px',background:'#fbf8ef',border:'5px solid #141210',borderTop:'none',borderRadius:'0 0 22px 22px',zIndex:6}); drips.push(d); }
+  fx.push(t=>{
+    drips.forEach((d,i)=>{
+      const lt=t-(T(4,1)+0.08+i*0.05);
+      d.style.display = (lt>=0 && t<LS(5))?'block':'none'; if(lt<0) return;
+      d.style.height = (40+rnd(i+2)*90)*eOutCubic(clamp(lt/1.4))+'px';
+      d.style.transform = `translate(${300+i*92+rnd(i+5)*30}px,640px) translateX(-50%)`;
+    });
+  });
+  wd(s,4,2,'DOWN',{size:200,y:810,cls:'ink',enter:'drop'});
+  wd(s,4,3,'THEIR',{size:100,x:300,y:975,cls:'ink'});
+  wd(s,4,4,'HANDS',{size:240,y:1120,cls:'ink'});
+  const tapeCss = {width:'880px',height:'62px',opacity:.85,
+    background:'repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 3px,transparent 3px 8px),linear-gradient(180deg,#c2c1ba,#9e9d96)',
+    clipPath:'polygon(0 6%,3% 0,6% 10%,9% 2%,91% 0,94% 9%,97% 1%,100% 8%,100% 92%,97% 100%,94% 90%,91% 99%,9% 100%,6% 91%,3% 99%,0 93%)'};
+  const th = Math.min(0.3, D(4,4)/3);
+  word(s,T(4,4)+th,'',{el:div(''),y:1120,rot:16,maxw:9999,z:7,css:tapeCss});
+  word(s,T(4,4)+th*2,'',{el:div(''),y:1120,rot:-14,maxw:9999,z:7,css:tapeCss});
+  wd(s,4,5,'IN',{font:'te',size:90,x:380,y:1300,cls:'ink'});
+  wd(s,4,6,'THE',{font:'te',size:90,x:660,y:1300,cls:'ink'});
+  // crosshair target
+  word(s,T(4,7),'',{el:div(''),y:1440,enter:'growX',maxw:9999,z:3,css:{width:'1000px',height:'6px',background:'#d7261e'}});
+  word(s,T(4,7),'',{el:div(''),y:1440,enter:'growY',maxw:9999,z:3,css:{width:'6px',height:'420px',background:'#d7261e'}});
+  word(s,T(4,7)+0.07,'',{el:div(''),y:1440,enter:'pop',maxw:9999,z:3,css:{width:'400px',height:'400px',borderRadius:'50%',border:'7px solid #d7261e'}});
+  wd(s,4,7,'MIDDLE',{size:200,y:1440,cls:'ink',css:{background:'rgba(235,227,207,.9)',padding:'0 .1em'}});
+  wd(s,4,8,'OF',{font:'te',size:90,x:290,y:1640,cls:'ink'});
+  wd(s,4,9,'TOWN,',{size:180,x:650,y:1640,cls:'ink',rot:-2,css:{textShadow:'7px 7px 0 #f2c311'}});
+}
+
+/* =========================== SCENE 5 — traffic jam */
+{
+  const s = scene(LS(5),HAS_TAIL?LS(6):DUR,'paper',HAS_TAIL?'down':null);
+  wd(s,5,0,'SO',{size:120,y:340,cls:'ink'});
+  wd(s,5,1,'THOUSANDS',{size:200,y:510,cls:'ink',update:(it,lt)=>{
+    const n=Math.floor(clamp(lt/Math.max(.3,D(5,1)))*6), sh=[];
+    for(let k=1;k<=n;k++) sh.push(`${k*12}px ${k*12}px 0 ${k%2?'#d7261e':'#141210'}`);
+    it.el.style.textShadow = sh.join(',')||'none'; }});
+  wd(s,5,2,'OF',{font:'te',size:90,x:200,y:690,cls:'ink'});
+  wd(s,5,3,'CARS',{font:'ab',size:170,x:640,y:690,maxw:600,cls:'ink',css:{background:'#f2c311',padding:'0 .12em'}});
+  wd(s,5,4,'BURN',{size:260,y:900,cls:'fire',update:(it,lt,t)=>{
+    it.el.style.backgroundPosition = `0 ${50+Math.sin(t*23)*22+Math.sin(t*41)*12}%`; }});
+  wd(s,5,5,'MORE',{size:150,x:290,y:1110,cls:'ink'});
+  wd(s,5,6,'FUEL',{font:'ab',size:170,x:760,y:1110,maxw:480,color:'#d7261e',css:{textShadow:'7px 7px 0 #141210'}});
+  // "slowing": each letter arrives later than the one before, stretched over the sung length
+  const slowD=[0,.07,.16,.27,.40,.56,.74].map(v=>v/.74*Math.max(.4,D(5,7))*0.9);
+  letters(s,T(5,7),'SLOWING',{size:200,y:1290,cls:'ink',lcls:'anton',lanim:'pop',delay:i=>slowD[i]});
+  wd(s,5,8,'DOWN.',{size:280,y:1490,cls:'ink',enter:'drop',css:{textShadow:'10px 10px 0 #d7261e'}});
+  const smog = fxEl(s,''); Object.assign(smog.style,{left:'-160px',top:'-160px',width:'1400px',height:'2240px',zIndex:8,
+    background:'linear-gradient(0deg,rgba(70,64,56,.72) 0%,rgba(70,64,56,.25) 45%,transparent 75%)'});
+  const COLORS=['#d7261e','#f2c311','#2b2a28','#fbf8ef','#d7261e','#f2c311'];
+  const cars=COLORS.map(c=>{const e=fxEl(s,CAR(c)); e.style.zIndex=9; return e;});
+  const puffs=[]; for(let i=0;i<cars.length*3;i++){const p=fxEl(s,''); Object.assign(p.style,{borderRadius:'50%',background:'#6d665c',zIndex:8}); puffs.push(p);}
+  // cars roll in on "cars" and come to a full stop on the final "down"
+  const V0=720, TT=Math.max(1,T(5,8)-T(5,3));
+  fx.push(t=>{
+    smog.style.opacity = clamp((t-T(5,4))/Math.max(1,T(5,8)+0.5-T(5,4)));
+    const lt=t-T(5,3), vis=lt>=0;
+    const tau=Math.max(0,lt), d = tau<TT ? V0*(tau-tau*tau/(2*TT)) : V0*TT/2;
+    const speed = tau<TT ? 1-tau/TT : 0;
+    cars.forEach((c,i)=>{
+      c.style.display = vis?'block':'none';
+      for(let k=0;k<3;k++) puffs[i*3+k].style.display = vis?'block':'none';
+      if(!vis) return;
+      const x = 1260+i*250-d*(1120/(V0*TT/2)) - (i*i*6)*clamp(lt/TT);
+      place(c,x,1700+Math.sin(t*34+i*2)*3*speed + Math.sin(t*9+i)*1.5);
+      for(let k=0;k<3;k++){
+        const p=puffs[i*3+k], ph=((t*1.3+i*.37+k/3)%1+1)%1, sz=22+ph*70;
+        p.style.width=p.style.height=sz+'px'; p.style.opacity=((1-ph)*.55).toFixed(2);
+        place(p,x+120+ph*60,1720-ph*150);
+      }
+    });
+  });
+}
+
+/* =========================== SCENE 6 — down, down, down… + title */
+if(HAS_TAIL){
+  const s = scene(LS(6),DUR,'dark',null);
+  const n = DOWNS.length;
+  DOWNS.forEach((tt,i)=>{
+    const k = n>1 ? i/(n-1) : 0, g = Math.round(lerp(242,90,k)), col = k<0.3 ? '#f2c311' : `rgb(${g},${g},${Math.round(g*.9)})`;
+    word(s,tt,'DOWN',{size:Math.round(230-k*120),x:i%2?680:400,y:330+i*(1330/Math.max(1,n-1)),rot:i%2?4:-4,enter:'drop',color:col,e:DOWN_E[i]});
+  });
+}
+// title card after the last sung word
+{
+  const s = scenes[scenes.length-1];
+  const title = div('w');
+  title.innerHTML = `<div class="anton" style="font-size:128px;color:#141210;line-height:1">CARBON-BASED DEBTS</div>`;
+  Object.assign(title.style,{background:'#f2c311',padding:'.22em .6em .18em',boxShadow:'0 14px 0 #141210'});
+  word(s,TITLE_T,'',{el:title,y:960,rot:-6,enter:'slideR',maxw:9999,z:10});
+  word(s,TITLE_T+0.25,'— side A —',{font:'mk',size:70,y:1170,rot:-6,color:'#ebe3cf',enter:'pop',z:10});
+}
+
+/* =========================== camera shake impulses (beats scaled by their strength) */
+const HITS = [
+  ...BEATS.map((b,i)=>[b, 3+7*(BSTR[i]??0.4)]),
+  [T(0,2),20],[T(0,7),26],[T(1,6),32],[T(2,5),24],[T(3,7),20],[T(4,2),22],[T(4,4),18],
+  [T(5,4),22],[T(5,8),30],[TITLE_T,26], ...DOWNS.map(d=>[d,15])
+];
+function shake(t){
+  let x=0,y=0,r=0,z=0;
+  HITS.forEach(([h,a],i)=>{
+    const d=t-h; if(d<0||d>.45) return;
+    const k=a*Math.exp(-d*12), ang=rnd(i*3.3)*Math.PI*2, w=Math.cos(d*48);
+    x+=Math.cos(ang)*k*w; y+=Math.sin(ang)*k*w; r+=(rnd(i*5.1)-.5)*k*.05*w;
+    z+=(a>11?.018:.008)*Math.exp(-d*10);
+  });
+  return {x,y,r,z};
+}
+const FLASHES = [T(1,6),T(2,5),T(5,8),TITLE_T];
+
+/* =========================== render (pure function of t) */
+const hudT = document.getElementById('hudT'), dot = document.getElementById('dot');
+const grain = document.getElementById('grain'), grain2 = document.getElementById('grain2'), flash = document.getElementById('flash');
+
+function renderAt(t){
+  t = clamp(t,0,DUR);
+  // scenes
+  scenes.forEach(s=>{
+    const last = s.idx===scenes.length-1;
+    const vis = t>=s.start-0.17 && (last || t<s.end);
+    s.el.style.display = vis?'block':'none';
+    if(!vis) return;
+    let e = last ? 0 : clamp((t-(s.end-0.16))/0.16), ee=e*e, tr='none';
+    if(e>0){
+      if(s.exit==='up') tr=`translateY(${-2150*ee}px) rotate(${-5*e}deg)`;
+      else if(s.exit==='left') tr=`translateX(${-1350*ee}px) rotate(${4*e}deg)`;
+      else if(s.exit==='down') tr=`translateY(${2150*ee}px) rotate(${4*e}deg)`;
+    }
+    s.el.style.transform = tr;
+    s.content.style.transform = `scale(${1+0.009*Math.max(0,t-s.start)})`;
+  });
+
+  // items
+  for(const it of items){
+    const lt = t-it.t0;
+    const vis = lt>=0 && (it.t1==null || t<it.t1);
+    if(!vis){ it.el.style.visibility='hidden'; continue; }
+    it.el.style.visibility='visible';
+    let sx=1, sy=1, dx=0, dy=0, rot=it.rot, op=1, skew=0;
+    switch(it.enter){
+      case 'slam': { const p=clamp(lt/.09); const s=lerp(1.9,1,eOutCubic(p)) + (p>=1 ? .05*Math.exp(-(lt-.09)*16) : 0); sx=sy=s; break; }
+      case 'pop':  { sx=sy=eOutBack(clamp(lt/.16)); break; }
+      case 'drop': { dy=-900*(1-eOutBounce(clamp(lt/.38))); break; }
+      case 'slideR': { const p=clamp(lt/.22); dx=1400*(1-eOutExpo(p)); skew=-28*(1-p); break; }
+      case 'stamp': { const p=clamp(lt/.1); sx=sy=lerp(3.2,1,p*p); op=lerp(0,1,p); break; }
+      case 'growX': { sx=eOutCubic(clamp(lt/it.grow)); break; }
+      case 'growY': { sy=eOutCubic(clamp(lt/it.grow)); break; }
+      case 'cut':  { op = lt<.07 ? (Math.floor(lt*60)%2) : 1; break; }
+    }
+    // while the word is being sung it stays slightly 'pumped', then settles
+    if(it.e!=null && lt>.12){ const on = t<it.e ? 1 : clamp(1-(t-it.e)/.18); const k=1+0.035*on*(0.6+0.4*Math.cos((t-it.t0)*9)); sx*=k; sy*=k; }
+    it.el.style.opacity = op;
+    it.el.style.transform = `translate(${it.x+dx}px,${it.y+dy}px) translate(-50%,-50%) rotate(${rot}deg) skewX(${skew}deg) scale(${sx*it.fit},${sy*it.fit})`;
+    if(it.update) it.update(it,lt,t);
+  }
+  fx.forEach(f=>f(t));
+
+  // camera
+  const sh = shake(t);
+  camera.style.transform = `translate(${sh.x}px,${sh.y}px) rotate(${sh.r}deg) scale(${1+sh.z})`;
+
+  // overlays
+  const f = Math.floor(t*15);
+  grain.style.transform = `translate(${Math.floor(rnd(f)*300)-150}px,${Math.floor(rnd(f+.5)*300)-150}px)`;
+  grain2.style.transform = `translate(${Math.floor(rnd(f+.2)*240)-120}px,${Math.floor(rnd(f+.7)*240)-120}px)`;
+  let fl=0; FLASHES.forEach(h=>{const d=t-h; if(d>=0&&d<.12) fl=Math.max(fl,.55*(1-d/.12));});
+  flash.style.opacity = fl;
+
+  // hud
+  const sec = Math.floor(t);
+  hudT.textContent = `00:${String(sec).padStart(2,'0')}`;
+  let lb=-9; for(const b of BEATS){ if(b<=t) lb=b; else break; }
+  dot.style.opacity = (0.25+0.75*Math.exp(-(t-lb)*6)).toFixed(2);
+}
+
+/* =========================== boot: fonts → fit widths */
+function fitAll(){
+  scenes.forEach(s=>s.el.style.display='block');
+  items.forEach(it=>{ const w=it.el.offsetWidth; it.fit = w>it.maxw ? it.maxw/w : 1; });
+}
+window.ready = (async()=>{
+  await document.fonts.ready;
+  await Promise.all(['Anton','Archivo Black','Bebas Neue','Permanent Marker','Rubik Mono One','Special Elite'].map(f=>document.fonts.load(`100px "${f}"`)));
+  await document.fonts.load('italic 900 100px "Playfair Display"'); await document.fonts.load('900 100px "Playfair Display"');
+  fitAll(); renderAt(+(new URLSearchParams(location.search).get('t')||0)); return true;
+})();
+window.renderAt = renderAt;
+
+/* =========================== preview player */
+const params = new URLSearchParams(location.search);
+const audio = document.getElementById('audio'), seek = document.getElementById('seek'), tc = document.getElementById('tc'), playBtn = document.getElementById('play'), startEl = document.getElementById('start');
+let PT = +(params.get('t')||0);
+
+if(params.has('render')){
+  document.body.classList.add('render');
+} else {
+  seek.max = DUR;
+  const resize = () => { const v=document.getElementById('viewport'); const k=Math.min(v.clientWidth/1080, v.clientHeight/1920); stage.style.transform=`scale(${k})`; };
+  addEventListener('resize',resize); resize();
+  // playback clock: follows the audio when it plays, otherwise runs on its own (silent) clock
+  let playing=false, useAudio=true, clock0=0, t0=0, msg='';
+  const setAudioTime = v => { try{ audio.currentTime=v; }catch(e){} };
+  const start = () => {
+    if(PT>=DUR-.05) PT=0;
+    playing=true; playBtn.textContent='PAUSE'; startEl.style.display='none';
+    clock0=performance.now(); t0=PT;
+    if(useAudio){
+      setAudioTime(PT);
+      const p = audio.play();
+      if(p && p.catch) p.catch(err=>{ useAudio=false; msg=' · no audio: '+err.name; clock0=performance.now(); t0=PT; });
+    }
+  };
+  const stop = () => { playing=false; playBtn.textContent='PLAY'; audio.pause(); };
+  const toggle = () => playing ? stop() : start();
+  audio.onerror = () => { useAudio=false; msg=' · mp3 not loaded'; };
+  audio.onended = () => stop();
+  startEl.onclick = toggle; playBtn.onclick = toggle;
+  const jump = v => { PT=clamp(v,0,DUR); clock0=performance.now(); t0=PT; if(useAudio) setAudioTime(PT); };
+  seek.oninput = () => jump(+seek.value);
+  addEventListener('keydown',e=>{
+    if(e.code==='Space'){ e.preventDefault(); toggle(); }
+    if(e.code==='ArrowRight') jump(PT+2);
+    if(e.code==='ArrowLeft') jump(PT-2);
+  });
+  window.ready.then(()=>{
+    const loop = () => {
+      if(playing){
+        if(useAudio && !audio.paused && audio.readyState>=2) PT = audio.currentTime;
+        else if(!useAudio || audio.readyState<2) PT = t0 + (performance.now()-clock0)/1000;
+        if(PT>=DUR){ PT=DUR; stop(); }
+      }
+      seek.value = PT; tc.textContent = PT.toFixed(2)+' s'+msg;
+      renderAt(PT); requestAnimationFrame(loop);
+    };
+    loop();
+  });
+}
+</script>
+</body>
+</html>
