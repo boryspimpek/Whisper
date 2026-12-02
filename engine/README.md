@@ -86,6 +86,30 @@ kineticStart({ hits:[[T(0,0),20]], flashes:[T(0,0)] });
 `fall` (odpada jak naklejka) · `float` (odpływa w górę i znika) · `erase` (ścierane od lewej) ·
 `crumple` (zgniecione i wyrzucone) · `scatter` (tylko `letters`: litery się rozsypują). `dir`: ±1, kierunek.
 
+### Wiersze słów: `row(y, [elementy], gap=30, maxw=960, cx=K.rowCx)`
+
+Układa elementy obok siebie na wysokości `y`. Szerokości są mierzone po wczytaniu fontów, a cały wiersz jest
+wyśrodkowany na `cx` i zmniejszany, gdy jest szerszy niż `maxw`. Elementom w wierszu nie podajesz `x` ani `y`.
+Przykład: `row(860, [M(s,3,2,'IN'), A(s,3,4,'MIRROR',{size:150})], 26)`. `kinetic({rowCx:530})` zmienia domyślny środek.
+`addT(it,'rotate(5deg)')` w `update` dokleja transformację do elementu.
+
+### Beaty jako funkcja czasu
+
+`beatIdx(t)`: numer ostatniego beatu ≤ t (−1 przed pierwszym). `beatPulse(t, dec=7)`: 1 na beacie, potem wygasa do 0
+(skalowane przez `beat_strength`).
+
+### Neonowy rysunek (ilustrowane sceny)
+
+- `neonSvg(s, markup, {z, blur})`: warstwa SVG 1080×1920 w scenie (rusza się z kamerą). `filter="GLOW"` w markupie
+  = świecenie neonu. `byId(svg,'id')` szuka elementu w tej warstwie (id mogą się powtarzać w różnych scenach).
+- Postać z kresek: `const f = stick(svgLubGrupa, {h:320, color, width})`, potem w `fx` co klatkę
+  `stickPose(f, poza, x, ziemiaY)`. Kąty w stopniach, 0 = w dół, + = w prawo ekranu.
+  Klucze pozy: `lean`, `head`, `la1/la2`, `ra1/ra2` (ramię/przedramię), `ll1/ll2`, `rl1/rl2` (udo/łydka),
+  `mouth` 0..1, `dy` (skok, ujemne = w górę), `face` (−1/0/+1: strona ust). Gotowe pozy: `POSE.stand`, `hips`, `armsUp`,
+  `hail`, `dance1`, `dance2`, `step`. `mixPose(a,b,p)` = przejście między pozami, `walkPose(faza)` = krok.
+  Po `stickPose` w `f.pts` są punkty (`head`, `lh`/`rh` dłonie, `lf`/`rf` stopy, `hip`, `sh`) do doczepiania rekwizytów.
+- Przykład: `songs/no plan/kinetic_story.html`.
+
 ## `kineticStart({hits, flashes, beatAmp})`: na końcu
 
 - `hits`: `[[czas, siła], ...]`: dodatkowe wstrząsy kamery (beaty są dodawane automatycznie),

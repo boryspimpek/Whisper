@@ -51,6 +51,7 @@ const K = {
     palette: [['#141210','#ebe3cf'],['#f2c311','#141210']],
   },
   cam: { on:true, zmax:1.07, fx:.4, fy:.22, move:1.1, reveal:.9, focusSize:180, revealBefore:.95 },
+  rowCx: 540,                  // default horizontal centre of row(...)
   sceneExit: .16,              // seconds of the scene exit transition
   flashAlpha: .55,
 };
@@ -147,6 +148,84 @@ function letters(s,t0,text,o={}){
 /* free decoration element inside a scene (moved by an fx function) */
 function fxEl(s,html,cls='fxl'){ const e=div(cls,html); s.content.appendChild(e); return e; }
 const place = (e,x,y,rot=0,sc=1,extra='') => { e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${rot}deg) scale(${sc}) ${extra}`; };
+
+/* =========================== rows: words laid out side by side after fonts load (measured widths)
+   row(y, [items], gap=30, maxw=960, cx=K.rowCx) → sets y now, x of each item in kineticStart */
+const ROWS = [];
+function row(y, its, gap=30, maxw=960, cx){ its.forEach(it=>it.y=y); ROWS.push({its,gap,maxw,cx}); return its; }
+function layoutRows(){
+  ROWS.forEach(r=>{
+    const ws = r.its.map(it=>it.el.offsetWidth*it.fit), cx = r.cx ?? K.rowCx;
+    const tot = ws.reduce((a,b)=>a+b,0) + r.gap*(ws.length-1), k = tot>r.maxw ? r.maxw/tot : 1;
+    let x = cx - tot*k/2;
+    r.its.forEach((it,i)=>{ it.fit*=k; it.x = x + ws[i]*k/2; x += (ws[i]+r.gap)*k; });
+  });
+}
+/* append a transform to an item inside its update(): addT(it,'rotate(5deg)') */
+const addT = (it,str) => { it.el.style.transform += ' '+str; };
+
+/* =========================== beats as a function of time */
+const beatIdx = t => { let lo=0,hi=BEATS.length-1,k=-1; while(lo<=hi){ const m=(lo+hi)>>1; if(BEATS[m]<=t){k=m;lo=m+1;} else hi=m-1; } return k; };
+const beatPulse = (t,dec=7) => { const k=beatIdx(t); return k<0 ? 0 : Math.exp(-(t-BEATS[k])*dec)*(0.55+0.45*(BSTR[k]??.5)); };   // 1 on a beat → 0
+
+/* =========================== neon line drawing: a full-frame SVG layer inside a scene
+   neonSvg(s, markup, {z, blur}) → <svg> 1080x1920; write filter="GLOW" on groups that should glow.
+   byId(svg,'id') finds an element inside it (ids may repeat between scenes). */
+let _neonN = 0;
+function neonSvg(s, inner, o={}){
+  const id = 'ngl'+(_neonN++), b = o.blur ?? 7;
+  const e = fxEl(s, `<svg width="1080" height="1920" viewBox="0 0 1080 1920" fill="none" stroke-linecap="round" stroke-linejoin="round" style="overflow:visible"><defs><filter id="${id}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${b}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>${inner.split('"GLOW"').join(`"url(#${id})"`)}</svg>`);
+  e.style.zIndex = o.z ?? 1;
+  return e.firstChild;
+}
+const byId = (root,id) => root.querySelector('#'+id);
+
+/* =========================== stick figure (neon line character)
+   const f = stick(svgOrGroup, {h:320, color:'#c6ff3a', width:9});
+   stickPose(f, pose, x, groundY)   pose = POSE.stand | mixPose(a,b,p) | walkPose(phase) | {...}
+   angles in degrees, 0 = hanging straight down, + = towards the right of the screen.
+   pose keys: lean (torso), head (tilt), la1/la2 ra1/ra2 (upper/fore arm), ll1/ll2 rl1/rl2 (thigh/shin),
+              mouth 0..1, dy (jump, px, negative = up), face (+1 right / -1 left: mouth side)
+   After posing: f.pts = {hip, sh, head, lh, rh (hands), lf, rf (feet)} for attaching props. */
+const POSE = {
+  stand:  {lean:0, head:0, la1:-10, la2:-4, ra1:10, ra2:4, ll1:-5, ll2:0, rl1:5, rl2:0},
+  hips:   {lean:0, head:0, la1:-40, la2:75, ra1:40, ra2:-75, ll1:-7, ll2:0, rl1:7, rl2:0},
+  armsUp: {lean:0, head:0, la1:-155, la2:-10, ra1:155, ra2:10, ll1:-8, ll2:0, rl1:8, rl2:0},
+  hail:   {lean:-3, head:0, la1:-10, la2:-4, ra1:150, ra2:15, ll1:-5, ll2:0, rl1:5, rl2:0},
+  dance1: {lean:-7, head:-12, la1:-140, la2:-30, ra1:40, ra2:70, ll1:-18, ll2:0, rl1:22, rl2:-35},
+  dance2: {lean:7, head:12, la1:-40, la2:-70, ra1:140, ra2:30, ll1:-22, ll2:35, rl1:18, rl2:0},
+  step:   {lean:4, head:0, la1:-20, la2:-10, ra1:22, ra2:10, ll1:-14, ll2:0, rl1:28, rl2:-30},
+};
+const mixPose = (a,b,p) => { const o={}; new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>o[k]=lerp(a[k]??0,b[k]??0,p)); return o; };
+// walk cycle, ph in radians (advance ph = 2π per two steps)
+const walkPose = (ph,amp=1) => { const s=Math.sin(ph);
+  return {lean:3*amp, head:0, la1:-8-22*s*amp, la2:-15*amp, ra1:8-22*s*amp, ra2:15*amp,
+          ll1:26*s*amp, ll2:-28*amp*Math.max(0,Math.sin(ph-1.2)), rl1:-26*s*amp, rl2:-28*amp*Math.max(0,Math.sin(ph+Math.PI-1.2)),
+          dy:-6*amp*Math.abs(Math.cos(ph))}; };
+function stick(parent, o={}){
+  const NS='http://www.w3.org/2000/svg', mk=(n,a)=>{ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); return e; };
+  const c=o.color||'#c6ff3a', w=o.width||Math.max(4,(o.h||320)/34);
+  const g=mk('g',{}), body=mk('path',{stroke:c,'stroke-width':w,fill:'none'}), head=mk('circle',{stroke:c,'stroke-width':w,fill:o.fill||'#0d0f14'}), mouth=mk('ellipse',{fill:c,stroke:'none'});
+  g.append(body,head,mouth); parent.appendChild(g);
+  return {g,body,head,mouth,h:o.h||320,pts:{}};
+}
+function stickPose(f,P,x,ground){
+  const h=f.h, TH=.24*h, SH=.24*h, TO=.30*h, NE=.05*h, R=.085*h, UA=.16*h, FA=.15*h, r=Math.PI/180;
+  const v=(p,len,a)=>[p[0]+len*Math.sin(a*r), p[1]+len*Math.cos(a*r)];
+  const leg=(a1,a2)=>({ext:TH*Math.cos(a1*r)+SH*Math.cos((a1+a2)*r)});
+  const ext=Math.max(leg(P.ll1||0,P.ll2||0).ext, leg(P.rl1||0,P.rl2||0).ext);
+  const hip=[x+(P.dx||0), ground-ext+(P.dy||0)];
+  const lk=v(hip,TH,P.ll1||0), lf=v(lk,SH,(P.ll1||0)+(P.ll2||0)), rk=v(hip,TH,P.rl1||0), rf=v(rk,SH,(P.rl1||0)+(P.rl2||0));
+  const sh=v(hip,TO,180+(P.lean||0)), hc=v(sh,NE+R,180+(P.lean||0)+(P.head||0));
+  const le=v(sh,UA,P.la1||0), lh=v(le,FA,(P.la1||0)+(P.la2||0)), re=v(sh,UA,P.ra1||0), rh=v(re,FA,(P.ra1||0)+(P.ra2||0));
+  const p=q=>q[0].toFixed(1)+' '+q[1].toFixed(1);
+  f.body.setAttribute('d',`M${p(lf)} L${p(lk)} L${p(hip)} L${p(rk)} L${p(rf)} M${p(hip)} L${p(sh)} M${p(lh)} L${p(le)} L${p(sh)} L${p(re)} L${p(rh)}`);
+  f.head.setAttribute('cx',hc[0].toFixed(1)); f.head.setAttribute('cy',hc[1].toFixed(1)); f.head.setAttribute('r',R.toFixed(1));
+  const face=P.face??1, m=clamp(P.mouth||0);
+  f.mouth.setAttribute('cx',(hc[0]+face*R*.38).toFixed(1)); f.mouth.setAttribute('cy',(hc[1]+R*.35).toFixed(1));
+  f.mouth.setAttribute('rx',(R*.22).toFixed(1)); f.mouth.setAttribute('ry',(R*.06+m*R*.26).toFixed(1));
+  f.pts={hip,sh,head:hc,lh,rh,lf,rf,R};
+}
 
 /* =========================== camera: shake on beats/hits + 2D follow inside scenes */
 let HITS = [], FLASHES = [];
@@ -274,6 +353,7 @@ function kineticStart(opts={}){
   const fitAll = () => {
     scenes.forEach(s=>s.el.style.display='block');
     items.forEach(it=>{ const w=it.el.offsetWidth; it.fit = w>it.maxw ? it.maxw/w : 1; it.usesClip = it.enter==='wipe' || (it.exit && it.exit.type==='erase'); });
+    if(ROWS.length) layoutRows();
     buildCams();
   };
   const params = new URLSearchParams(location.search);

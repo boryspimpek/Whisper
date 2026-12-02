@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>No Plan, No Brakes — teledysk (neonowy rysunek)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Monoton&family=Space+Mono:wght@400;700&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../engine/kinetic.css">
+<style>
+/* ---- style: neon line drawing (the whole world drawn with neon tubes), see scenario.txt ---- */
+:root{--asph:#0d0f14;--pink:#ff2e88;--lime:#c6ff3a;--amber:#ffb347;--white:#f4f1ea;--ice:#9fc7ff;--violet:#7b5cff}
+html,body{font-family:'Space Mono',monospace}
+#start span{font-family:'Anton',Impact,sans-serif;background:var(--pink);color:var(--asph)}
+#controls button{background:var(--pink)}
+#seek{accent-color:var(--pink)}
+
+.bg.street{background:linear-gradient(180deg,#0b0a14 0%,#171127 50%,#120f1c 72%,#0a0b0f 100%)}
+.bg.close{background:radial-gradient(ellipse at 50% 40%,#1d1630 0%,#0e0b17 70%,#07060b 100%)}
+.bg.cabin{background:radial-gradient(ellipse at 50% 35%,#161a26 0%,#0b0c11 70%,#060709 100%)}
+.bg.black{background:#07070a}
+
+.anton{font-family:'Anton',Impact,sans-serif;text-transform:uppercase;color:var(--white)}
+.sm{font-family:'Space Mono',monospace;font-weight:700;text-transform:uppercase;color:#b9b3c4;letter-spacing:.04em}
+.sp{text-shadow:9px 9px 0 var(--pink)}
+.sa{color:var(--amber);text-shadow:9px 9px 0 #7a3d00}
+.tag{background:var(--pink);color:var(--asph);padding:.1em .32em .02em}
+.tag.tl{background:var(--lime)}
+.tag.ta{background:var(--amber)}
+.hollow{color:transparent;-webkit-text-stroke:5px var(--white)}
+.neonP{color:#ffe6f2;text-shadow:0 0 6px var(--pink),0 0 18px var(--pink),0 0 44px var(--pink),0 0 90px rgba(255,46,136,.6)}
+.neonL{color:#f4ffdc;text-shadow:0 0 6px var(--lime),0 0 18px var(--lime),0 0 44px #8fcf00}
+.neonA{color:#fff1dc;text-shadow:0 0 6px var(--amber),0 0 18px var(--amber),0 0 44px #ff8a00}
+.neonW{color:#fff;text-shadow:0 0 8px #fff,0 0 24px #cfe6ff,0 0 60px #9fc7ff}
+.reflect{-webkit-box-reflect:below -6px linear-gradient(transparent 52%,rgba(255,255,255,.26))}
+.etched{color:#8d8799;text-shadow:0 2px 0 #000,0 -2px 0 rgba(255,255,255,.12)}
+.board{border:7px solid var(--pink);padding:.06em .22em 0;border-radius:.08em;
+  box-shadow:0 0 18px var(--pink),inset 0 0 18px rgba(255,46,136,.5);background:rgba(13,15,20,.82)}
+.roof{font-size:64px;border:6px solid #4a4652;border-radius:14px;padding:.04em .35em 0;color:#4a4652;background:#0d0f14}
+.roof.on{border-color:var(--pink);color:#fff;box-shadow:0 0 16px var(--pink),0 0 40px rgba(255,46,136,.6);text-shadow:0 0 10px var(--pink)}
+.unlit{color:transparent;-webkit-text-stroke:3px rgba(244,241,234,.16)}
+.mt{font-family:'Monoton',cursive;text-transform:uppercase;line-height:1.1}
+.boxed{border:9px solid var(--white);padding:.02em .16em 0}
+.bubble{background:var(--white);color:var(--asph);padding:.06em .3em 0;border-radius:.28em}
+.glass{color:transparent;-webkit-text-stroke:4px #d8f3ff;background:linear-gradient(100deg,rgba(216,243,255,.06) 40%,rgba(255,255,255,.85) 48%,rgba(216,243,255,.06) 56%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text}
+.paper{background:#f4f1ea;color:#0d0f14;padding:.08em .3em 0;box-shadow:10px 10px 0 rgba(0,0,0,.5)}
+.note{font-family:'Space Mono',monospace;font-weight:700;font-size:70px;color:var(--lime);text-shadow:0 0 12px var(--lime)}
+.lbar{width:720px;height:64px;border:6px solid var(--lime);padding:6px;position:relative;box-shadow:0 0 14px rgba(198,255,58,.5)}
+.lbar i{display:block;height:100%;background:var(--lime);box-shadow:0 0 18px var(--lime)}
+.lbar b{position:absolute;right:-150px;top:2px;font:700 44px 'Space Mono',monospace;color:var(--lime)}
+</style>
+<script src="timings.js"></script>
+<script src="../../engine/kinetic.js"></script>
+</head>
+<body>
+<script>
+kinetic({
+  audio: 'No%20Plan,%20No%20Brakes.mp3',
+  fonts: ['100px "Anton"','400 100px "Monoton"','700 100px "Space Mono"'],
+  overlays: ['grain','vignette'],
+  cam: {on:false},          // illustrated scenes: the world itself moves, the camera stays calm
+  rowCx: 530,
+});
+
+/* =========================== helpers */
+const CX = 530;
+const A   = (s,l,w,h,o={}) => wd(s,l,w,h,{size:200,...o});
+const M   = (s,l,w,h,o={}) => wd(s,l,w,h,{font:'sm',size:74,enter:'pop',...o});
+const TAG = (s,l,w,h,o={}) => wd(s,l,w,h,{font:'sm',cls:'tag '+(o.c||''),size:64,enter:'pop',...o});
+const pulse = beatPulse;
+const FL = [1,0,1,.25,0,1,1,0,.7,1,0,1,1,1];
+const flick = (it,lt,dur=.42) => { if(lt<dur) it.el.style.opacity = FL[Math.floor(lt*30)%FL.length]; };
+const DECO = {maxw:9999, focus:false};
+const live = (s,t) => t>=s.start-.3 && t<s.end;                  // skip fx work for hidden scenes
+const singing = (t,l) => LN[l].words.some(w=>t>=w.start && t<(w.end??w.start+.3));
+const mouthAt = (t,l) => singing(t,l) ? .45+.55*Math.abs(Math.sin(t*14)) : 0;
+const wonky = (it,rot,dy,seed=1) => { it.letters.forEach((L,i)=>{ L.dataset.r=((rnd(seed+i*3.7)-.5)*rot).toFixed(1); L.dataset.dy=((rnd(seed+i*5.3)-.5)*dy).toFixed(3); }); return it; };
+// a light passes every 2 beats: 0..1 phase
+const lampPhase = t => { const k=beatIdx(t); if(k<0) return (t/0.93)%1; const a=k-(k%2), b=Math.min(BEATS.length-1,a+2);
+  return b>a ? clamp((t-BEATS[a])/(BEATS[b]-BEATS[a])) : 0; };
+// dancing: a new pose on every beat
+const danceAt = t => { const k=beatIdx(t), cur=k%2?POSE.dance1:POSE.dance2, prev=k%2?POSE.dance2:POSE.dance1;
+  const P = mixPose(prev,cur,eOutCubic(k<0?1:clamp((t-BEATS[k])/.14))); P.dy = -16*pulse(t,9); return P; };
+// head turning left/right on the beats
+const lookAt = (t,amp=16) => { const k=beatIdx(t), cur=(k%2?1:-1)*amp; return lerp(-cur,cur,eOutCubic(k<0?1:clamp((t-BEATS[k])/.2))); };
+const PALETTE = ['#ff2e88','#c6ff3a','#ffb347','#7b5cff'];
+
+/* =========================== the street (shared drawing) */
+const G = 1400, FEET = 1510;      // curb line, where the hero stands (on the sidewalk tiles)
+function skylineMarkup(seed){
+  let x=-120, i=0, d=`M-120 ${G}`, win='';
+  while(x<1200){ const w=90+Math.floor(rnd(seed+i*3.1)*130), h=420+Math.floor(rnd(seed+i*5.7+.9)*380);
+    d+=` L${x} ${G-h} L${x+w} ${G-h}`;
+    for(let r=0;r<6;r++) for(let c=0;c<3;c++) if(rnd(seed+i*13+r*3.3+c*7.1)>.72) win+=`<rect x="${(x+16+c*(w-32)/3).toFixed(0)}" y="${G-h+40+r*62}" width="16" height="24" fill="#ffb347" opacity=".5"/>`;
+    x+=w; i++; }
+  return `<g id="sky"><path d="${d} L1200 ${G}" stroke="#7b5cff" stroke-width="5" opacity=".55" filter="GLOW"/><g id="win">${win}</g></g>`;
+}
+const DEFS = `<defs><radialGradient id="lampglow"><stop offset="0" stop-color="#ffb347" stop-opacity=".5"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>`;
+function streetMarkup(o={}){
+  let tiles=''; for(let r=0;r<2;r++) for(let c=0;c<6;c++) tiles+=`<rect id="tl${r}${c}" x="${c*180+5}" y="${G+r*140+6}" width="170" height="128" rx="10" fill="#ff2e88" fill-opacity="0" stroke="#3b3552" stroke-width="4"/>`;
+  return `${DEFS}${skylineMarkup(o.seed??3)}${o.back||''}
+    <circle id="glL" r="150" fill="url(#lampglow)"/><circle id="glR" r="150" fill="url(#lampglow)"/>
+    <g filter="GLOW"><path id="postL" stroke="#ffb347" stroke-width="8"/><path id="postR" stroke="#ffb347" stroke-width="8"/>
+      <path id="headL" stroke="#fff1dc" stroke-width="5"/><path id="headR" stroke="#fff1dc" stroke-width="5"/></g>
+    <path d="M-20 ${G} L1100 ${G}" stroke="#ff2e88" stroke-width="6" opacity=".8" filter="GLOW"/>
+    <g id="tiles">${tiles}</g>`;
+}
+// lamps: on = [left,right] 0..1, bend = horizontal offset of the lamp tops (rubber lamps)
+function lamps(W,on=[1,1],bend=[0,0]){
+  [['L',150,1],['R',930,-1]].forEach(([n,x,dir],i)=>{
+    const b=bend[i], top=G-640, hx=x+b+dir*70;
+    byId(W,'post'+n).setAttribute('d',`M${x} ${G} Q${(x+b*.1).toFixed(1)} ${G-330} ${(x+b).toFixed(1)} ${top} Q${(x+b).toFixed(1)} ${top-30} ${(x+b+dir*30).toFixed(1)} ${top-30} L${hx.toFixed(1)} ${top-30}`);
+    byId(W,'head'+n).setAttribute('d',`M${(hx-24).toFixed(1)} ${top-30} L${(hx+24).toFixed(1)} ${top-30} L${(hx+15).toFixed(1)} ${top-12} L${(hx-15).toFixed(1)} ${top-12} Z`);
+    byId(W,'head'+n).setAttribute('stroke', on[i]>.5 ? '#fff1dc' : '#4d4550');
+    const gl=byId(W,'gl'+n); gl.setAttribute('cx',hx.toFixed(1)); gl.setAttribute('cy',top+30); gl.setAttribute('opacity',on[i]);
+  });
+}
+const tileSet = (W,f) => { for(let r=0;r<2;r++) for(let c=0;c<6;c++){ const e=byId(W,`tl${r}${c}`), v=f(r,c); e.setAttribute('fill',v?v[0]:'#ff2e88'); e.setAttribute('fill-opacity',v?v[1].toFixed(2):0); } };
+
+/* the car (side view, local coords 0..900 x 0..360, wheels touch y=342) */
+const CAR = (hero=true) => `
+  <path d="M40 270 L40 205 Q45 172 80 168 L170 160 L270 66 Q285 52 315 52 L515 52 Q545 52 565 72 L660 160 L840 172 Q875 182 875 212 L875 270 L800 270 A80 80 0 0 0 640 270 L270 270 A80 80 0 0 0 110 270 Z" stroke="#ff2e88" stroke-width="9" fill="#0d0f14"/>
+  <path d="M430 70 L515 70 Q535 70 550 86 L620 158 L430 158 Z" stroke="#9fc7ff" stroke-width="6" fill="rgba(159,199,255,.07)"/>
+  <path d="M410 70 L315 70 Q298 70 288 82 L210 158 L410 158 Z" stroke="#9fc7ff" stroke-width="6" fill="rgba(159,199,255,.07)"/>
+  <path d="M845 200 L875 200" stroke="#fff1dc" stroke-width="12"/><path d="M40 205 L60 205" stroke="#ff2e88" stroke-width="12"/>
+  <path d="M420 180 L420 250" stroke="#ff2e88" stroke-width="5" opacity=".7"/>
+  <g stroke="#f4f1ea" stroke-width="5" opacity=".8"><circle cx="525" cy="112" r="22"/><path d="M501 104 Q525 80 551 104 L565 106"/><path d="M485 160 Q515 138 555 160"/></g>
+  ${hero?`<g id="hero" stroke="#c6ff3a" stroke-width="6"><circle cx="330" cy="112" r="25"/><path d="M282 160 Q325 132 372 160"/><ellipse id="mouth" cx="351" cy="121" rx="6" ry="2" fill="#c6ff3a"/></g>`:''}
+  <g id="w1"><circle cx="190" cy="270" r="62" stroke="#f4f1ea" stroke-width="9" fill="#0d0f14"/><path d="M190 222 L190 318 M142 270 L238 270" stroke="#f4f1ea" stroke-width="5" opacity=".7"/></g>
+  <g id="w2"><circle cx="720" cy="270" r="62" stroke="#f4f1ea" stroke-width="9" fill="#0d0f14"/><path d="M720 222 L720 318 M672 270 L768 270" stroke="#f4f1ea" stroke-width="5" opacity=".7"/></g>`;
+const wheels = (W,dist) => { const a=(dist/62*180/Math.PI).toFixed(1); byId(W,'w1').setAttribute('transform',`rotate(${a} 190 270)`); byId(W,'w2').setAttribute('transform',`rotate(${a} 720 270)`); };
+
+/* ======================================================================== INTRO + L0
+   empty street, lamps switch on to the beat; no map (board), no pin (falls), no clue (?) */
+{
+  const s = scene(0,LS(1),'street',null);
+  const PIN = `<g id="pin" filter="GLOW"><path d="M0 0 C-18 -40 -58 -70 -58 -112 A58 58 0 1 1 58 -112 C58 -70 18 -40 0 0 Z" stroke="#ff2e88" stroke-width="9" fill="#0d0f14"/><circle cx="0" cy="-112" r="20" stroke="#ff2e88" stroke-width="7"/></g>`;
+  const BOARD = `<g filter="GLOW"><path d="M250 690 L250 ${G}" stroke="#9fc7ff" stroke-width="8"/>
+      <rect x="90" y="470" width="320" height="220" rx="12" stroke="#9fc7ff" stroke-width="8" fill="#0d0f14"/>
+      <path d="M110 520 L390 560 M150 490 L190 680 M110 640 L390 610 M300 490 L330 680" stroke="#7b5cff" stroke-width="4" opacity=".7"/>
+      <path id="bx" d="M110 490 L390 670 M390 490 L110 670" stroke="#ff2e88" stroke-width="12" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></g>`;
+  const ARROWS = [0,1,2].map(i=>`<path id="ar${i}" d="M-34 -14 L10 -14 L10 -32 L40 0 L10 32 L10 14 L-34 14 Z" stroke="#ffb347" stroke-width="6" fill="#0d0f14"/>`).join('');
+  const W = neonSvg(s, streetMarkup({seed:3, back:BOARD}) + PIN + `<g filter="GLOW">${ARROWS}</g><g id="heroG" filter="GLOW"></g>`);
+  const hero = stick(byId(W,'heroG'),{h:320});
+  const k0 = Math.max(0,beatIdx(.25)+1), ON_R = BEATS[k0] ?? .5, ON_L = BEATS[k0+1] ?? .9;
+  const TP = T(0,3), PINX = 830;
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    lamps(W,[t>=ON_L?1:0, t>=ON_R?1:0]);
+    tileSet(W,()=>null);
+    byId(W,'bx').setAttribute('stroke-dashoffset', (1-eOutCubic(clamp((t-E(0,1)+.05)/.3))).toFixed(3));
+    // pin drops on "pin", bounces, fades
+    const pl=t-TP, py = pl<0 ? -400 : lerp(-300,FEET,eOutBounce(clamp(pl/.6)));
+    byId(W,'pin').setAttribute('transform',`translate(${PINX} ${py.toFixed(1)})`);
+    byId(W,'pin').setAttribute('opacity', clamp(1-(t-E(0,3)-.8)/.4).toFixed(2));
+    // arrows circle the hero's head on "where i'm goin'"
+    const al=t-T(0,6);
+    [0,1,2].forEach(i=>{ const e=byId(W,'ar'+i); if(al<0){ e.setAttribute('opacity',0); return; }
+      const a = al*2.6 + i*2.094, rad=210;
+      e.setAttribute('opacity', clamp(al/.2).toFixed(2));
+      e.setAttribute('transform',`translate(${(540+Math.cos(a)*rad).toFixed(1)} ${(1290+Math.sin(a)*rad*.45).toFixed(1)}) rotate(${(a*180/Math.PI*(i%2?1:-1)*1.5).toFixed(1)})`); });
+    // hero: looks around, shrugs on "clue"
+    let P = {...POSE.stand, head: t>=T(0,0) ? lookAt(t,14) : 0};
+    const sh = clamp((t-T(0,5)+.05)/.15) * clamp(1-(t-E(0,5)-.5)/.25);
+    P = mixPose(P,{...P,la1:-35,la2:-95,ra1:35,ra2:95,lean:0},eOutCubic(sh));
+    stickPose(hero,P,540,FEET);
+  });
+  row(420,[TAG(s,0,0,'NO')],0,960,250);
+  row(580,[A(s,0,1,'MAP,',{size:120})],0,960,250);
+  row(430,[TAG(s,0,2,'NO',{c:'tl'})],0,960,830);
+  row(560,[A(s,0,3,'PIN,',{size:140,cls:'sp'})],0,960,830);
+  row(860,[TAG(s,0,4,'NO',{c:'ta'}), A(s,0,5,'CLUE',{size:150,cls:'sa'})],26);
+  word(s,T(0,5)+.08,'?',{size:200,cls:'neonA',y:1060,x:545,enter:'none',...DECO,update:(it,lt)=>flick(it,lt)});
+  row(1610,[A(s,0,6,'WHERE',{size:110,cls:'etched',enter:'wipe'}), A(s,0,7,'I’M',{size:110,cls:'etched',enter:'wipe'}), A(s,0,8,'GOIN’',{size:130,color:'#ff2e88',enter:'wipe'})],26);
+}
+
+/* ======================================================================== shared shots
+   walkWorld: tracking shot from the side, the hero walks right (one step per beat), the city slides past in layers.
+   ww.frame(t, weird 0..1, grow 0..1) updates the world and returns the walking pose for t. */
+const armTo = (P,o,p) => { const r={...P}; for(const k in o) r[k]=lerp(P[k]??0,o[k],p); return r; };
+function walkWorld(s, t0, o={}){
+  const V = o.v ?? 300;
+  const shops = off => [0,1,2,3].map(i=>{ const x=off+i*300, h=360+(i%2)*60, top=G-h;
+    return `<g class="shop"><path d="M${x+10} ${G} L${x+10} ${top} L${x+290} ${top} L${x+290} ${G}" stroke="#9fc7ff" stroke-width="6" fill="#0d0f14" opacity=".9"/>
+      <path d="M${x+20} ${top+50} ${[...Array(9)].map((_,k)=>`L${x+20+k*30+15} ${top+(k%2?50:80)}`).join(' ')} L${x+280} ${top+50}" stroke="${PALETTE[(i+1)%4]}" stroke-width="6"/>
+      <rect class="shopw" x="${x+35}" y="${top+120}" width="150" height="${h-170}" rx="6" stroke="#ffb347" stroke-width="5" fill="#ffb347" fill-opacity=".15"/>
+      <rect x="${x+205}" y="${G-200}" width="60" height="200" stroke="#9fc7ff" stroke-width="5"/></g>`; }).join('');
+  const lampM = i => `<g id="lp${i}"><circle id="lg${i}" cy="-600" r="140" fill="url(#lampglow)" stroke="none"/><path id="lpp${i}" stroke="#ffb347" stroke-width="8"/><path id="lph${i}" stroke="#fff1dc" stroke-width="5"/></g>`;
+  let seams=''; for(let x=0;x<=1440;x+=180) seams+=`M${x} ${G} L${x} ${G+280} `;
+  // far buildings: separate bars (they jump like an equalizer when the world gets weird)
+  const eqSky = seed => { let x=0, i=0, out='';
+    while(x<1200){ const w=90+Math.floor(rnd(seed+i*3.1)*130), h=420+Math.floor(rnd(seed+i*5.7+.9)*380); let win='';
+      for(let r=0;r<6;r++) for(let c=0;c<3;c++) if(rnd(seed+i*13+r*3.3+c*7.1)>.72) win+=`<rect x="${(x+16+c*(w-32)/3).toFixed(0)}" y="${G-h+40+r*62}" width="16" height="24" fill="#ffb347" opacity=".5"/>`;
+      out+=`<g class="bld"><path d="M${x} ${G} L${x} ${G-h} L${x+w} ${G-h} L${x+w} ${G}" stroke="#7b5cff" stroke-width="5" opacity=".55" filter="GLOW"/>${win}</g>`;
+      x+=w; i++; }
+    return out; };
+  const W = neonSvg(s, `${DEFS}<g id="far">${eqSky(o.seed??5)}</g><g id="far2">${eqSky(o.seed??5)}</g>
+    <g id="mid" filter="GLOW">${shops(0)}${shops(1200)}</g>
+    <g filter="GLOW">${lampM(0)}${lampM(1)}</g>
+    <path d="M-20 ${G} L1100 ${G}" stroke="#ff2e88" stroke-width="6" opacity=".8" filter="GLOW"/>
+    <g id="seams"><path d="${seams} M0 ${G+140} L1440 ${G+140}" stroke="#3b3552" stroke-width="4"/></g>
+    ${o.front||''}<g id="heroG" filter="GLOW"></g>`);
+  const hero = stick(byId(W,'heroG'),{h:320});
+  const wins = [...W.querySelectorAll('.shopw')], blds = [...W.querySelectorAll('.bld')], shopsG = [...W.querySelectorAll('.shop')];
+  const nb = blds.length/2;
+  // equalizer level of bar i at time t: a new random peak every half beat; the bar shoots up fast
+  // and then falls smoothly (like a real EQ meter): max over the last few decaying peaks
+  const eq = (i,t) => { const k=beatIdx(t); if(k<0) return .5; let v=.25;
+    for(let kk=k; kk>=Math.max(0,k-3); kk--){ const bl=Math.max(.2,(BEATS[kk+1]??BEATS[kk]+.46)-BEATS[kk]);
+      for(const h of [1,0]){ const ts=BEATS[kk]+h*bl/2, dt=t-ts; if(dt<0) continue;
+        const peak=.35+.65*rnd(i*7.3+(2*kk+h)*1.91);
+        v=Math.max(v, peak*eOutCubic(clamp(dt/.07))*Math.exp(-dt*2.2)); } }
+    return v; };
+  const sy = (sc) => `translate(0 ${G}) scale(1 ${sc.toFixed(3)}) translate(0 ${-G})`;
+  const frame = (t, weird=0, grow=0, eqAmt=weird) => {
+    const d = o.dist ? o.dist(t) : (t-t0)*V;
+    byId(W,'far').setAttribute('transform',`translate(${(-((d*.25)%1200)).toFixed(1)} 0)`);
+    byId(W,'far2').setAttribute('transform',`translate(${(1200-((d*.25)%1200)).toFixed(1)} 0)`);
+    blds.forEach((e,i)=>e.setAttribute('transform', eqAmt>0 ? sy(1+eqAmt*(eq(i%nb,t)-.55)*1.2) : ''));
+    shopsG.forEach((e,i)=>e.setAttribute('transform', eqAmt>0 ? sy(1+eqAmt*(eq(40+i%4,t)-.55)*.6) : ''));
+    byId(W,'mid').setAttribute('transform',`translate(${(-(d%1200)).toFixed(1)} 0)`);
+    for(let i=0;i<2;i++){ const b = weird*110*Math.sin(t*2.6+i*1.2), hx=b+70;
+      byId(W,'lp'+i).setAttribute('transform',`translate(${(1250-((d*1.25+i*700)%1400)).toFixed(1)} ${G})`);
+      byId(W,'lpp'+i).setAttribute('d',`M0 0 Q${(b*.1).toFixed(1)} -330 ${b.toFixed(1)} -640 Q${b.toFixed(1)} -670 ${(b+30).toFixed(1)} -670 L${hx.toFixed(1)} -670`);
+      byId(W,'lph'+i).setAttribute('d',`M${(hx-24).toFixed(1)} -670 L${(hx+24).toFixed(1)} -670 L${(hx+15).toFixed(1)} -652 L${(hx-15).toFixed(1)} -652 Z`);
+      byId(W,'lg'+i).setAttribute('cx',hx.toFixed(1)); }
+    byId(W,'seams').setAttribute('transform',`translate(${(-(d*1.1%180)).toFixed(1)} 0)`);
+    const k=beatIdx(t), pu=pulse(t,6);
+    wins.forEach((e,i)=>{ const on = grow>0 && (k+i)%2===0;
+      e.setAttribute('fill-opacity',(.15+(on?grow*.55*pu:0)).toFixed(2));
+      e.setAttribute('fill', on && grow>.5 && i%3===0 ? '#ff2e88' : '#ffb347'); });
+    const fr = k<0 ? 0 : clamp((t-BEATS[k])/Math.max(.2,(BEATS[k+1]??BEATS[k]+.46)-BEATS[k]));
+    const P = walkPose(Math.PI*(k+fr), 1+.3*grow);
+    P.head = 5*pu*(1+grow); P.dy = (P.dy||0) - 10*grow*pu; P.face = 1;
+    return P;
+  };
+  return {W, hero, frame, V};
+}
+
+/* singer: close-up, the hero sings into a hand mic under a spotlight (recurring performance shot).
+   o.gestures = [[time, {la1,la2,...}], ...]: the free (left) arm moves between these poses */
+function singer(l, start, end, o={}){
+  const s = scene(start,end,'close',null);
+  const bok = [...Array(14)].map((_,i)=>`<circle id="bk${i}" r="${(40+rnd(i+.2)*90).toFixed(0)}" fill="${PALETTE[i%4]}" opacity="${(.08+rnd(i+.5)*.12).toFixed(2)}"/>`).join('');
+  const W = neonSvg(s, `<defs><linearGradient id="spotg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2e88" stop-opacity=".5"/><stop offset="1" stop-color="#ff2e88" stop-opacity="0"/></linearGradient></defs>
+    <g style="filter:blur(8px)">${bok}</g>
+    <path id="spot" d="M470 -40 L610 -40 L1060 1920 L20 1920 Z" fill="url(#spotg)"/>
+    <g id="heroG" filter="GLOW"></g>
+    <g filter="GLOW"><path id="cable" stroke="#7b5cff" stroke-width="9"/><path id="rod" stroke="#f4f1ea" stroke-width="24"/>
+      <circle id="grille" r="50" stroke="#f4f1ea" stroke-width="9" fill="#1a1a22"/><path id="mesh" stroke="#f4f1ea" stroke-width="3" opacity=".6"/></g>`);
+  const hero = stick(byId(W,'heroG'),{h:1300,width:22});
+  const GR = 2300, X = 540, gest = (o.gestures||[]).slice().sort((a,b)=>a[0]-b[0]);
+  const ik = (sh,tg,h) => { const UA=.16*h, FA=.15*h, dx=tg[0]-sh[0], dy=tg[1]-sh[1], d=clamp(Math.hypot(dx,dy),Math.abs(UA-FA)+1,UA+FA-1);
+    const a=Math.atan2(dx,dy)*180/Math.PI, al=Math.acos((UA*UA+d*d-FA*FA)/(2*UA*d))*180/Math.PI, be=Math.acos((FA*FA+d*d-UA*UA)/(2*FA*d))*180/Math.PI;
+    return {ra1:a+al, ra2:-(al+be)}; };
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    const lt=t-start, pu=pulse(t,6);
+    for(let i=0;i<14;i++) byId(W,'bk'+i).setAttribute('transform',`translate(${(rnd(i+.1)*1180-50 + Math.sin(lt*.6+i)*30).toFixed(1)} ${(rnd(i+.7)*1900 + Math.cos(lt*.5+i)*20).toFixed(1)})`);
+    byId(W,'spot').setAttribute('opacity',(.55+.45*pu).toFixed(2));
+    let P = {...POSE.stand, lean:3*Math.sin(t*1.7), head:4*Math.sin(t*2.3)+7*pu, la1:-22, la2:-15, dy:-8*pu};
+    for(const [tk,g] of gest) if(t>=tk) P = armTo(P,g,eOutCubic(clamp((t-tk)/.18)));
+    P.mouth = mouthAt(t,l); P.face = 0;
+    stickPose(hero,P,X,GR);
+    const R=hero.pts.R, hc=hero.pts.head, gr=[hc[0]+R*.62, hc[1]+R*1.22], hand=[hc[0]+R*1.15, hc[1]+R*2.6];
+    Object.assign(P, ik(hero.pts.sh,hand,hero.h));
+    stickPose(hero,P,X,GR);
+    byId(W,'grille').setAttribute('cx',gr[0].toFixed(1)); byId(W,'grille').setAttribute('cy',gr[1].toFixed(1));
+    byId(W,'mesh').setAttribute('d',`M${gr[0]-38} ${gr[1]-12} L${gr[0]+38} ${gr[1]-12} M${gr[0]-42} ${gr[1]+8} L${gr[0]+42} ${gr[1]+8} M${gr[0]-14} ${gr[1]-42} L${gr[0]-14} ${gr[1]+42} M${gr[0]+14} ${gr[1]-42} L${gr[0]+14} ${gr[1]+42}`);
+    const hb=[hand[0]+(hand[0]-gr[0])*.25, hand[1]+(hand[1]-gr[1])*.25];
+    byId(W,'rod').setAttribute('d',`M${(gr[0]+(hand[0]-gr[0])*.3).toFixed(1)} ${(gr[1]+(hand[1]-gr[1])*.3).toFixed(1)} L${hb[0].toFixed(1)} ${hb[1].toFixed(1)}`);
+    byId(W,'cable').setAttribute('d',`M${hb[0].toFixed(1)} ${hb[1].toFixed(1)} Q${(hb[0]+220).toFixed(1)} ${(hb[1]+260).toFixed(1)} 820 1960`);
+  });
+  return s;
+}
+
+/* ======================================================================== L1 — walking through the city (tracking shot)
+   the words are unlit neon signs above the roofs that light up when sung and slide away with the city;
+   from "rhythm" the shop windows flash to the beat, more and more; at the end he hails a car */
+{
+  const s = scene(LS(1),LS(2),'street',null);
+  const L1S = LS(1), ww = walkWorld(s,L1S,{seed:5}), V = ww.V;
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    const grow = clamp((t-T(1,7)+.1)/1.4);
+    let P = ww.frame(t,0,grow);
+    // hails the taxi about a second before the cut: arm up and waving while still walking
+    const HL = Math.min(T(1,9), LS(2)-1.0), hp = eOutCubic(clamp((t-HL)/.25));
+    P = armTo(P,{ra1:150, ra2:15+18*Math.sin((t-HL)*12), lean:-3},hp);
+    P.mouth = mouthAt(t,1); P.face = 1;
+    stickPose(ww.hero,P,430,FEET);
+  });
+  const slide = (it,lt,t) => addT(it,`translateX(${(-(t-L1S)*V).toFixed(1)}px)`);
+  const at = (w,x) => x + V*(T(1,w)-L1S);       // x where the word stands at the moment it is sung
+  const sign = (w,txt,x,y,o={}) => {
+    word(s,Math.max(L1S-.2,T(1,w)-1),txt,{size:o.size,x:at(w,x),y,cls:'unlit',enter:'none',t1:T(1,w),...DECO,update:slide});
+    return wd(s,1,w,txt,{...o,x:at(w,x),y,enter:'none',update:(it,lt,t)=>{ flick(it,lt,.3); slide(it,lt,t); if(o.up) o.up(it,lt,t); }});
+  };
+  const small = (w,txt,x,y) => M(s,1,w,txt,{x:at(w,x),y,update:slide});
+  sign(0,'EMPTY',600,430,{size:170,cls:'neonW'});
+  sign(1,'POCKET',640,610,{size:170,cls:'neonP'});
+  small(2,'FULL',540,760); small(3,'OF',660,760);
+  sign(4,'NOTHING',640,900,{size:170,cls:'hollow',exit:{type:'erase',at:Math.min(E(1,4)+.3,T(1,9)-.5)}});
+  small(5,'AND',560,430); small(6,'A',680,430);
+  sign(7,'RHYTHM',690,590,{size:210,cls:'neonL',up:(it,lt,t)=>addT(it,`scale(${1+.1*pulse(t)})`)});
+  small(8,'THAT’S',470,760);
+  sign(9,'GROWIN’',650,900,{size:170,cls:'neonA',up:(it,lt)=>addT(it,`scale(${lerp(.5,1.05,eOutCubic(clamp(lt/Math.max(.4,D(1,9)+.3))))})`)});
+}
+
+/* ======================================================================== L2 — the Uber drives through the night */
+{
+  const SA = LS(2);
+  const s = scene(SA,LS(3),'street',null);
+  let sky='', win='';
+  for(const off of [0,1200]){
+    let x=0, d=`M${off} 1385`, i=0;
+    while(x<1200){ const w=90+Math.floor(rnd(i*3.1+.2)*130), h=480+Math.floor(rnd(i*5.7+.9)*420);
+      d+=` L${off+x} ${1385-h} L${off+x+w} ${1385-h}`;
+      for(let r=0;r<6;r++) for(let c=0;c<3;c++) if(rnd(i*13+r*3.3+c*7.1)>.72) win+=`<rect x="${off+x+16+c*(w-32)/3}" y="${1385-h+40+r*62}" width="16" height="24" fill="#ffb347" opacity=".55"/>`;
+      x+=w; i++; }
+    sky += `<path d="${d} L${off+1200} 1385" stroke="#7b5cff" stroke-width="5" opacity=".55"/>`;
+  }
+  const lamp = i => `<g id="lamp${i}"><circle cx="70" cy="-560" r="120" fill="url(#lampglow)" stroke="none"/><path d="M0 0 L0 -600 Q0 -630 30 -630 L70 -630" stroke="#ffb347" stroke-width="7"/><path d="M50 -630 L90 -630 L80 -612 L60 -612 Z" stroke="#fff1dc" stroke-width="5"/></g>`;
+  const W = neonSvg(s, `${DEFS}<g id="sky" filter="GLOW">${sky}</g><g id="win">${win}</g>
+    <g filter="GLOW">${lamp(0)}${lamp(1)}${lamp(2)}</g>
+    <g filter="GLOW"><path d="M-20 1390 L1100 1390" stroke="#ff2e88" stroke-width="6" opacity=".8"/>
+      <path id="lane" d="M-200 1540 L1300 1540" stroke="#f4f1ea" stroke-width="8" stroke-dasharray="120 110" opacity=".7"/></g>
+    <g id="car" filter="GLOW">${CAR(true)}</g>
+    <path d="M140 1440 L860 1440" stroke="#ff2e88" stroke-width="40" opacity=".10"/>`);
+  const CARX=80, CARY=1040;
+  const bounce = t => Math.sin(t*17)*2.5 - 7*pulse(t,10);
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    const lt=t-SA+1.4;
+    byId(W,'sky').setAttribute('transform',`translate(${-((lt*70)%1200)} 0)`);
+    byId(W,'win').setAttribute('transform',`translate(${-((lt*70)%1200)} 0)`);
+    for(let i=0;i<3;i++){ const x = 1300 - ((lt*820 + i*560) % 1680); byId(W,'lamp'+i).setAttribute('transform',`translate(${x} 1390)`); }
+    byId(W,'lane').setAttribute('stroke-dashoffset', (lt*1500).toFixed(1));
+    byId(W,'car').setAttribute('transform',`translate(${CARX} ${(CARY+bounce(t)).toFixed(2)})`);
+    wheels(W,lt*1500);
+    byId(W,'mouth').setAttribute('ry', (singing(t,2) && t>=T(2,4)) ? (5+4*Math.abs(Math.sin(t*14))).toFixed(1) : '2');
+    byId(W,'hero').setAttribute('transform',`translate(0 ${(-5*pulse(t,6)).toFixed(2)}) rotate(${(Math.sin(t*4.3)*4).toFixed(2)} 330 140)`);
+  });
+  const drift = (it,lt,t) => addT(it,`translateX(${-(t-SA)*70+100}px)`);
+  row(380,[A(s,2,0,'BACKSEAT',{size:150,cls:'board',update:drift})]);
+  row(550,[M(s,2,1,'OF',{update:drift}), M(s,2,2,'AN',{update:drift})]);
+  const ROOFX = CARX+415, ROOFY = CARY+12;
+  wd(s,2,3,'UBER',{cls:'roof',x:ROOFX,y:ROOFY,enter:'none',maxw:9999,z:6,update:(it,lt,t)=>{
+    it.el.classList.add('on'); if(lt<.4) it.el.style.opacity = FL[Math.floor(lt*30)%FL.length];
+    addT(it,`translateY(${bounce(t).toFixed(2)}px)`); }});
+  word(s,SA,'UBER',{cls:'roof',x:ROOFX,y:ROOFY,enter:'none',z:5,t1:T(2,3)+.4,...DECO,update:(it,lt,t)=>addT(it,`translateY(${bounce(t).toFixed(2)}px)`)});
+  const WIN = [CARX+330, CARY+90];
+  const outWin = (it,lt) => { const p=eOutCubic(clamp(lt/.45)); addT(it,`translate(${(WIN[0]-it.x)*(1-p)}px,${(WIN[1]-it.y)*(1-p)}px) scale(${lerp(.25,1,p)})`); };
+  row(640,[wd(s,2,4,'YEAH,',{font:'sm',cls:'tag',size:66,enter:'none',update:outWin})]);
+  row(760,[A(s,2,5,'I’M',{size:130,enter:'none',update:outWin}), A(s,2,6,'SINGIN’',{size:150,cls:'sp',enter:'none',update:outWin})],28);
+  const OK = letters(s,T(2,7),'OFF-KEY',{size:150,lcls:'anton',color:'#ffb347',lanim:'none',delay:spread(D(2,7),7),
+    css:{textShadow:'0 0 14px rgba(255,179,71,.7)'},update:(it,lt,t)=>{
+      it.letters.forEach((L,i)=>{ const d=lt-spread(D(2,7),7)(i); if(d<0) return; const p=eOutCubic(clamp(d/.5));
+        const wob = Math.sin(t*6+i*1.9)*.12, rot = Math.sin(t*4+i*2.3)*14 + (rnd(i+7)-.5)*20;
+        L.style.transform = `translate(${(WIN[0]-it.x)*(1-p)}px,${(WIN[1]-it.y)*(1-p)}px) translateY(${wob}em) rotate(${rot}deg) scale(${lerp(.2,1,p)})`; }); }});
+  row(945,[OK]);
+  const notes = [...Array(8)].map((_,i)=>{ const e=fxEl(s,i%2?'♫':'♪','fxl note'); e.style.zIndex=4; return e; });
+  fx.push(t=>{ notes.forEach((e,i)=>{ const lt=t-(T(2,5)+i*.28); const vis = lt>=0 && lt<1.6 && t<LS(3);
+    e.style.display = vis?'block':'none'; if(!vis) return;
+    place(e, WIN[0] + (rnd(i+.3)-.5)*500*lt + Math.sin(lt*7+i)*30, WIN[1] - 380*lt, Math.sin(lt*5+i)*25, 1);
+    e.style.opacity = clamp(1.6-lt)*.9; e.style.color = i%3?'#c6ff3a':'#ff2e88'; }); });
+}
+
+/* ======================================================================== L3 — the hero sings into the mic (performance shot) */
+{
+  const s = singer(3,LS(3),LS(4),{gestures:[
+    [T(3,0),{la1:-30,la2:-30}], [T(3,1),{la1:-75,la2:-105}], [T(3,4),{la1:-40,la2:-20}],
+    [T(3,6),{la1:-105,la2:-10}], [T(3,9),{la1:-158,la2:-5}], [T(3,10),{la1:-120,la2:35}] ]});
+  const away = k => ({exit:{type:'erase',at:T(3,5)-.12+k*.05}});
+  row(380,[TAG(s,3,0,'DRIVER’S',{size:62,...away(0)})]);
+  row(540,[A(s,3,1,'STARIN’',{size:190,cls:'sa',...away(0)})]);
+  row(720,[M(s,3,2,'IN',away(1)), M(s,3,3,'THE',away(1)), A(s,3,4,'MIRROR',{size:150,...away(1)})],26);
+  row(390,[M(s,3,5,'LIKE')]);
+  row(560,[A(s,3,6,'“WHO',{size:140}), A(s,3,7,'LET',{size:140}), A(s,3,8,'THIS',{size:140})],26);
+  row(760,[A(s,3,9,'BITCH',{size:190,cls:'sp',enter:'stamp'}), A(s,3,10,'FREE?”',{size:190,cls:'sp',enter:'stamp'})],30,880);
+}
+
+/* ======================================================================== L4 — out of the car, the sidewalk turns into a dance floor */
+{
+  const s = scene(LS(4),T(4,5),'street',null);
+  const W = neonSvg(s, streetMarkup({seed:11, back:`<g id="car" filter="GLOW">${CAR(false)}</g>`}) + `<g id="heroG" filter="GLOW"></g>`);
+  const hero = stick(byId(W,'heroG'),{h:320});
+  const CS = .72, CY = G-10-342*CS, TW = T(4,5);
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    lamps(W);
+    // the car drives off forwards (to the right)
+    const cl = Math.max(0,t-LS(4)-.15), dx = 260*cl*cl + 120*cl;
+    byId(W,'car').setAttribute('transform',`translate(${(160+dx).toFixed(1)} ${CY.toFixed(1)}) scale(${CS})`);
+    wheels(W,dx/CS);
+    // he walks along the sidewalk; every step on the beat lights the tile under his feet,
+    // then on "turn" the whole sidewalk lights up in a wave from where he stands
+    const W0 = T(4,0), W1 = TW, hx = t => lerp(330,540,eInOut(clamp((t-W0)/(W1-W0))));
+    const k=beatIdx(t), p=pulse(t,5), steps={};
+    for(let kk=k; kk>=Math.max(0,k-4); kk--){ const bt=BEATS[kk]; if(bt<W0-.05 || bt>W1+.05) continue;
+      const c=clamp(Math.floor(hx(bt)/180),0,5), a=clamp(1-(t-bt)/.8);
+      if(a>(steps[c]?.[1]??0)) steps[c]=[kk%2?'#ff2e88':'#f4f1ea', .65*a]; }
+    tileSet(W,(r,c)=>{
+      const dist = Math.abs(c-2.5)+r*.6, on = t>=TW+dist*.09;
+      if(on) return [PALETTE[Math.floor(rnd(r*7+c*3.3+k*1.7)*4)], .28+.42*p*(rnd(r+c*2+k)>.4?1:.4)];
+      return r===0 && steps[c] ? steps[c] : null; });
+    // hero: walks a few steps to the beat, stops where the wave starts, dances once the floor is on
+    const fr = k<0 ? 0 : clamp((t-BEATS[k])/Math.max(.2,(BEATS[k+1]??BEATS[k]+.46)-BEATS[k]));
+    const walking = 1-eOutCubic(clamp((t-W1)/.3));
+    let P = mixPose(POSE.stand, walkPose(Math.PI*(k+fr)), walking);
+    P.face = 1;
+    P = mixPose(P,danceAt(t),eOutCubic(clamp((t-T(4,10)+.1)/.2)));
+    stickPose(hero,P,hx(t),FEET);
+  });
+  row(420,[A(s,4,0,'STEP',{size:190}), A(s,4,1,'OUT',{size:190,cls:'sp'})],34);
+  row(600,[M(s,4,2,'ON'), M(s,4,3,'THE')]);
+  row(1610,[A(s,4,4,'PAVEMENT,',{size:130,cls:'etched',enter:'wipe'})]);
+}
+
+/* ======================================================================== L4b — performance shot: turn the sidewalk to a floor */
+{
+  const s = singer(4,T(4,5),LS(5),{gestures:[
+    [T(4,5),{la1:-70,la2:-40}], [T(4,7),{la1:-35,la2:25}], [T(4,10),{la1:-128,la2:-28}] ]});
+  row(400,[M(s,4,5,'TURN'), M(s,4,6,'THE')]);
+  row(560,[A(s,4,7,'SIDEWALK',{size:200})]);
+  row(720,[M(s,4,8,'TO'), M(s,4,9,'A')]);
+  row(880,[A(s,4,10,'FLOOR',{size:230,cls:'neonL',enter:'none',update:(it,lt)=>flick(it,lt)})]);
+}
+
+/* ======================================================================== L5 — the cracks become lasers, the bass hits */
+{
+  const s = scene(LS(5),LS(6),'street',null);
+  const CR = [[20,1475,'0,0 60,-22 120,10 190,-30 250,6 330,-18 390,12'],[430,1545,'0,0 70,24 130,-8 200,30 260,-6 330,22'],[700,1460,'0,0 50,30 120,4 180,40 260,10 360,34']];
+  const cracks = CR.map(([x,y,pts],i)=>`<polyline id="cr${i}" transform="translate(${x} ${y})" points="${pts}" stroke="#f4f1ea" stroke-width="7" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`).join('');
+  const BX = [90,260,500,640,820,980];
+  const beams = BX.map((x,i)=>`<path id="bm${i}" d="M0 0 L0 -1700" stroke="${i%2?'#ff2e88':'#c6ff3a'}" stroke-width="7" opacity="0"/>`).join('');
+  const W = neonSvg(s, streetMarkup({seed:11}) + `<g filter="GLOW">${beams}${cracks}</g><g id="heroG" filter="GLOW"></g>`);
+  const hero = stick(byId(W,'heroG'),{h:320});
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    lamps(W);
+    const k=beatIdx(t), p=pulse(t,5);
+    tileSet(W,(r,c)=>[PALETTE[Math.floor(rnd(r*7+c*3.3+k*1.7)*4)], .28+.42*p*(rnd(r+c*2+k)>.4?1:.4)]);
+    const las = t>=T(5,4);
+    CR.forEach((_,i)=>{ const e=byId(W,'cr'+i);
+      e.setAttribute('stroke-dashoffset',(1-eOutCubic(clamp((t-T(5,1)-i*.08)/Math.max(.3,D(5,1))))).toFixed(3));
+      e.setAttribute('stroke', las?'#c6ff3a':'#f4f1ea'); });
+    BX.forEach((x,i)=>{ const e=byId(W,'bm'+i), lt=t-T(5,4)-i*.05;
+      e.setAttribute('opacity', lt<0 ? 0 : (clamp(lt/.12)*(.55+.3*p)).toFixed(2));
+      e.setAttribute('transform',`translate(${x} ${1480+(i%2)*40}) rotate(${(Math.sin(t*1.7+i*1.3)*14).toFixed(1)})`); });
+    // the bass shakes the buildings
+    const bp = t>=T(5,7) ? pulse(t,9) : 0;
+    byId(W,'sky').setAttribute('transform',`translate(0 ${G}) scale(1 ${(1+.07*bp).toFixed(3)}) translate(0 ${-G})`);
+    stickPose(hero,danceAt(t),540,FEET);
+  });
+  row(1610,[A(s,5,0,'EVERY',{size:120,cls:'etched',exit:{type:'erase',at:T(5,8)-.2}}), A(s,5,1,'CRACK',{size:140,exit:{type:'erase',at:T(5,8)-.15}})],30);
+  row(420,[M(s,5,2,'IS'), M(s,5,3,'A')]);
+  row(590,[A(s,5,4,'LASER,',{size:230,cls:'neonL'})]);
+  row(770,[M(s,5,5,'AND'), M(s,5,6,'THE')]);
+  row(950,[A(s,5,7,'BASS',{size:250,color:'#ff2e88',css:{textShadow:'10px 10px 0 #5a0f33'},update:(it,lt,t)=>addT(it,`scale(${1+.16*pulse(t,9)})`)})]);
+  row(1610,[M(s,5,8,'IS'), A(s,5,9,'HITTIN’',{size:130}), A(s,5,10,'MORE',{size:150,cls:'sa'})],28);
+}
+
+/* ======================================================================== L6 — walking on while the weird stuff loads; he throws the plan away */
+{
+  const s = scene(LS(6),LS(7),'street',null);
+  const ww = walkWorld(s,LS(6),{seed:9});
+  const TW = T(6,2), TH = E(6,10)+.3;     // weirdness starts, throw
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    const wk = eInOut(clamp((t-TW)/.8));
+    let P = ww.frame(t,wk,0,eOutCubic(clamp((t-LS(6))/.25)));
+    P.lean = (P.lean||0) + wk*6*Math.sin(t*2.6); P.head = wk*10*Math.sin(t*2.6+.5);
+    P = armTo(P,{ra1:70,ra2:70},eOutCubic(clamp((t-T(6,10)+.15)/.25)));
+    P = armTo(P,{ra1:165,ra2:-20},eOutCubic(clamp((t-TH+.08)/.15)));
+    P = armTo(P,{ra1:150,ra2:10,la1:-150,la2:-10},eOutCubic(clamp((t-TH-.6)/.3)));
+    P.mouth = mouthAt(t,6);
+    stickPose(ww.hero,P,430,FEET);
+  });
+  row(380,[TAG(s,6,0,'YEAH,'), M(s,6,1,'THE')],28);
+  row(540,[wonky(letters(s,T(6,2),'WEIRD',{size:200,lcls:'anton',color:'#ff2e88',lanim:'slam',delay:spread(D(6,2),5)}),22,.16,21)]);
+  row(700,[A(s,6,3,'SHIT’S',{size:140}), A(s,6,4,'LOADIN’,',{size:140,cls:'neonL'})],30);
+  const bar = div('lbar','<i></i><b>0%</b>');
+  word(s,T(6,4)+.05,'',{el:bar,y:830,x:CX-60,enter:'growX',grow:.2,z:4,...DECO,update:(it,lt,t)=>{
+    const p = eInOut(clamp((t-T(6,4))/Math.max(.5,T(6,10)-T(6,4))));
+    bar.firstChild.style.width = (p*100).toFixed(1)+'%'; bar.lastChild.textContent = Math.round(p*100)+'%'; }});
+  row(1610,[M(s,6,5,'I'), A(s,6,6,'DON’T',{size:110}), A(s,6,7,'EVEN',{size:110}), M(s,6,8,'NEED'), M(s,6,9,'A')],24);
+  row(1000,[A(s,6,10,'PLAN',{size:150,cls:'paper',rot:-4,enter:'pop',exit:{type:'crumple',at:TH,dir:1}})]);
+}
+
+/* ======================================================================== L7 — the camera rises to the night sky; the big neon waits on the roof */
+{
+  const s = scene(LS(7),LS(8),'street',null);
+  const stars = [...Array(50)].map((_,i)=>`<circle id="st${i}" cx="${(rnd(i+.1)*1080).toFixed(0)}" cy="${(-1000+rnd(i+.6)*1500).toFixed(0)}" r="${(2+rnd(i+.4)*5).toFixed(1)}" fill="${i%6?'#f4f1ea':'#ff2e88'}"/>`).join('');
+  const TOWER = `<g filter="GLOW"><path d="M380 ${G} L380 560 L700 560 L700 ${G}" stroke="#9fc7ff" stroke-width="7" fill="#0d0f14"/>
+      ${[...Array(10)].map((_,r)=>[0,1,2,3].map(c=>`<rect x="${410+c*72}" y="${600+r*76}" width="30" height="40" fill="#ffb347" opacity="${rnd(r*4+c)>.6?.55:.08}"/>`).join('')).join('')}
+      <path d="M440 560 L440 520 M640 560 L640 520" stroke="#9fc7ff" stroke-width="6"/>
+      <g id="sign"><rect x="300" y="390" width="480" height="130" rx="16" stroke="#ff2e88" stroke-width="8" fill="#0d0f14"/>
+      <text x="540" y="482" text-anchor="middle" font-family="Monoton" font-size="72" fill="#ffe6f2" stroke="none">NO PLAN</text></g></g>`;
+  const W = neonSvg(s, `<g id="skyG"><g filter="GLOW">${stars}<circle cx="820" cy="-520" r="90" stroke="#f4f1ea" stroke-width="8" fill="#0d0f14"/><path d="M780 -560 A90 90 0 0 0 860 -440" stroke="#f4f1ea" stroke-width="5" opacity=".5"/></g></g>
+    <g id="all">${streetMarkup({seed:11, back:TOWER})}<g id="heroG" filter="GLOW"></g></g>`);
+  const hero = stick(byId(W,'heroG'),{h:320});
+  const RISE = Math.max(1.5, LS(8)-LS(7)-.3);
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    const lt=t-LS(7), up = eInOut(clamp(lt/RISE));
+    byId(W,'all').setAttribute('transform',`translate(0 ${(1050*up).toFixed(1)})`);
+    byId(W,'skyG').setAttribute('transform',`translate(0 ${(1050*up*.75).toFixed(1)})`);
+    for(let i=0;i<50;i++) byId(W,'st'+i).setAttribute('opacity',((.35+.65*Math.abs(Math.sin(t*1.3+i)))*clamp(lt*1.5-rnd(i+.2))).toFixed(2));
+    lamps(W);
+    tileSet(W,()=>null);
+    // the neon on the roof starts to flicker on "it can"
+    const sl = t-T(7,5);
+    byId(W,'sign').setAttribute('opacity', sl<0 ? 0 : (sl<.6 ? [1,.1,.8,.1,1,.3,1][Math.floor(sl*12)%7] : 1));
+    stickPose(hero,{...POSE.stand,la1:-25,la2:-40,ra1:25,ra2:40},540,FEET);
+  });
+  row(380,[M(s,7,0,'LET'), M(s,7,1,'THE')]);
+  row(550,[A(s,7,2,'NIGHT',{size:250,cls:'neonW'})]);
+  row(710,[M(s,7,3,'DO')]);
+  row(860,[letters(s,T(7,4),'WHATEVER',{size:180,lcls:'anton',color:'#ffb347',lanim:'pour',delay:spread(D(7,4)+.2,8)})]);
+  row(1020,[A(s,7,5,'IT',{size:180}), A(s,7,6,'CAN',{size:180,cls:'sp'})],36);
+}
+
+/* ======================================================================== shared for the chorus and verse 2 */
+const INST = E(9,7)+0.9;              // instrumental break after the first chorus
+const OUT  = E(19,7)+1.0;             // outro after the last word
+// the world tilts in verse 2 (L10 "tiltin'" .. end of L13); the lyrics stay straight
+const tiltAt = t => { const a=T(10,1), b=LS(14); if(t<a-.1 || t>=b) return 0;
+  return eInOut(clamp((t-a)/1.4))*clamp((b-t)/.6)*(-5+2.5*Math.sin((t-a)*1.2)); };
+const tiltW = (W,t,cx=430,cy=FEET) => { const a=tiltAt(t); W.style.transformOrigin=`${cx}px ${cy}px`; W.style.transform = a ? `rotate(${a.toFixed(2)}deg)` : ''; };
+// soft violet haze blobs drifting through the frame
+function fog(s,t0,t1){
+  const F = [...Array(6)].map((_,i)=>{ const e=fxEl(s,''); Object.assign(e.style,{width:'1100px',height:'520px',borderRadius:'50%',zIndex:i%2?8:1,
+    background:'radial-gradient(ellipse,rgba(200,170,230,.20) 0%,transparent 65%)'}); return e; });
+  fx.push(t=>{ const lt=t-t0; F.forEach((e,i)=>{ e.style.display = (t>=t0-.3 && t<t1)?'block':'none';
+    e.style.opacity = clamp((t-t0)/1.2).toFixed(2);
+    place(e,((rnd(i+.3)*1600 + lt*(40+rnd(i)*50))%1800)-360, 300+i*270); }); });
+}
+// a pose mirrored left/right (figure walking to the left)
+const mirrorPose = P => { const r={...P}; ['lean','head','la1','la2','ra1','ra2','ll1','ll2','rl1','rl2'].forEach(k=>r[k]=-(P[k]||0)); r.face=-(P.face??1); return r; };
+const beatPhase = t => { const k=beatIdx(t); return k<0 ? 0 : k + clamp((t-BEATS[k])/Math.max(.2,(BEATS[k+1]??BEATS[k]+.46)-BEATS[k])); };
+const batch = (at,k=0) => ({exit:{type:'erase',at:at+k*.05}});   // first half of a line wiped away for the second half
+
+/* ======================================================================== CHORUS: the street spins around the dancing hero */
+function chorus(l, v){
+  const s = scene(LS(l), LS(l+1), 'street', null);
+  const W = neonSvg(s, `<g id="world">${streetMarkup({seed:v?13:11})}</g><g id="heroG" filter="GLOW"></g>`);
+  const hero = stick(byId(W,'heroG'),{h:320});
+  const SP = Math.max(.8, LS(l+1)-T(l,7)-.1);     // one full turn, finished just before the cut
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    lamps(W);
+    const k=beatIdx(t), p=pulse(t,5);
+    tileSet(W,(r,c)=>[PALETTE[Math.floor(rnd(r*7+c*3.3+k*1.7+v*9)*4)], .25+.45*p*(rnd(r+c*2+k)>.4?1:.4)]);
+    // "spin slow": the whole frame (city, hero and lyrics) turns once, like the camera rolling over
+    stickPose(hero,danceAt(t),540,FEET);
+    const rot = 360*eInOut(clamp((t-T(l,7))/SP)) + (v ? 3*Math.sin((t-LS(l))*1.1) : 0);
+    if(rot) s.content.style.transform += ` rotate(${rot.toFixed(2)}deg)`;
+  });
+  const c1 = v?'neonL':'neonP', c2 = v?'neonP':'neonL';
+  const neon = (w,h,c) => wd(s,l,w,h,{font:'mt',cls:c,size:130,enter:'none',update:(it,lt)=>flick(it,lt)});
+  row(430,[neon(0,'NO',c1), neon(1,'PLAN,',c1)],44);
+  row(630,[neon(2,'NO',c2), neon(3,'BRAKES,',c2)],44);
+  row(800,[M(s,l,4,'LET'), M(s,l,5,'THE')]);
+  row(930,[A(s,l,6,'NIGHT',{size:160,cls:v?'sl':'sp'})]);
+  row(1080,[A(s,l,7,'SPIN',{size:150,cls:'sa'})]);
+  row(1610,[letters(s,T(l,8),'SLOW',{size:150,lcls:'anton',lanim:'pop',delay:i=>i*Math.max(.12,D(l,8)/4),css:{letterSpacing:'.12em'}})]);
+  return s;
+}
+
+/* ======================================================================== something in my head makes me lose control:
+   close-up; spirals spin inside the head; on "lose control" the neon figure splits into three colour copies
+   (they snap back together in the 1st chorus, stay apart in the 2nd) */
+function control(l, end, v){
+  const s = scene(LS(l),end,'close',null);
+  const bok = [...Array(14)].map((_,i)=>`<circle id="bk${i}" r="${(40+rnd(i+.2)*90).toFixed(0)}" fill="${PALETTE[i%4]}" opacity="${(.08+rnd(i+.5)*.12).toFixed(2)}"/>`).join('');
+  let sp1='M0 0', sp2='M0 0'; for(let a=0;a<=6*Math.PI;a+=.2){ const r=a*4.6; sp1+=` L${(r*Math.cos(a)).toFixed(1)} ${(r*Math.sin(a)).toFixed(1)}`; sp2+=` L${(-r*Math.cos(a)).toFixed(1)} ${(-r*Math.sin(a)).toFixed(1)}`; }
+  const W = neonSvg(s, `<g style="filter:blur(8px)">${bok}</g><g id="hP" filter="GLOW"></g><g id="hI" filter="GLOW"></g><g id="hL" filter="GLOW"></g>
+    <g id="spir" filter="GLOW" opacity="0"><path d="${sp1}" stroke="#ff2e88" stroke-width="7"/><path d="${sp2}" stroke="#c6ff3a" stroke-width="7"/></g>`);
+  const hs = [stick(byId(W,'hP'),{h:1400,width:20,color:'#ff2e88'}), stick(byId(W,'hI'),{h:1400,width:20,color:'#9fc7ff'}), stick(byId(W,'hL'),{h:1400,width:22})];
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    const lt=t-LS(l);
+    for(let i=0;i<14;i++) byId(W,'bk'+i).setAttribute('transform',`translate(${(rnd(i+.1)*1180-50 + Math.sin(lt*.6+i)*30).toFixed(1)} ${(rnd(i+.7)*1900 + Math.cos(lt*.5+i)*20).toFixed(1)})`);
+    const P = {...POSE.stand, head:6*Math.sin(t*2.2)+6*pulse(t,6), lean:2*Math.sin(t*1.3), la1:-14, ra1:14, mouth:mouthAt(t,l), face:0, dy:-8*pulse(t,7)};
+    const a = eOutCubic(clamp((t-T(l,6))/.6)) * (v ? 1 : clamp((end-.35-t)/.5));
+    hs.forEach((h,i)=>{ stickPose(h,P,540,2350);
+      const dir = [-1,1,0][i], jit = i===2 ? (rnd(Math.floor(t*20))-.5)*16*a : 0;
+      h.g.setAttribute('transform',`translate(${(dir*95*a+jit).toFixed(1)} ${(-Math.abs(dir)*25*a).toFixed(1)}) rotate(${(dir*7*a).toFixed(2)} 540 1500)`);
+      if(i<2) h.g.setAttribute('opacity',a.toFixed(2)); });
+    const hc = hs[2].pts.head;
+    byId(W,'spir').setAttribute('opacity',(clamp((t-T(l,3)+.1)/.3)*.9).toFixed(2));
+    byId(W,'spir').setAttribute('transform',`translate(${hc[0].toFixed(1)} ${hc[1].toFixed(1)}) rotate(${(t*220%360).toFixed(1)}) scale(${(1+.15*pulse(t,6)).toFixed(3)})`);
+  });
+  const B1 = T(l,4)-.12;
+  row(390,[A(s,l,0,'SOMETHING',{size:180,...batch(B1)})]);
+  row(560,[M(s,l,1,'IN',batch(B1,1)), M(s,l,2,'MY',batch(B1,1))]);
+  row(720,[A(s,l,3,'HEAD',{size:200,cls:'neonA',...batch(B1,2)})]);
+  row(400,[M(s,l,4,'MAKES'), M(s,l,5,'ME')]);
+  row(580,[A(s,l,6,'LOSE',{size:210,update:(it,lt)=>addT(it,`rotate(${Math.sin(lt*7)*6*clamp(lt/.6)}deg)`)})]);
+  row(790,[letters(s,T(l,7),'CONTROL',{size:210,lcls:'anton',color:'#ff2e88',lanim:'slam',delay:spread(D(l,7),7),
+    css:{textShadow:'9px 9px 0 #5a0f33'},exit:{type:'scatter',at:E(l,7)+.25}})]);
+  return s;
+}
+
+chorus(8,0);
+control(9,INST,0);
+
+/* ======================================================================== INSTRUMENTAL: the neon sign, the hero walks across in its reflection */
+{
+  const s = scene(INST,LS(10),'street',null);
+  const W = neonSvg(s, streetMarkup({seed:3}) + `<g id="refl" opacity=".28" transform="translate(0 ${2*G}) scale(1 -1)"></g><g id="heroG" filter="GLOW"></g>`);
+  const hero = stick(byId(W,'heroG'),{h:320}), ghost = stick(byId(W,'refl'),{h:320});
+  const DT = LS(10)-INST;
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    lamps(W);
+    tileSet(W,(r,c)=>['#ff2e88', .05+.12*pulse(t,5)*(r===0?1:.5)]);
+    const P = walkPose(Math.PI*beatPhase(t)); P.face=1;
+    const x = lerp(-80,1160,clamp((t-INST)/DT));
+    stickPose(hero,P,x,G); stickPose(ghost,P,x,G);
+  });
+  const glow = (it,lt,t) => { flick(it,lt,.5); it.el.style.filter = `brightness(${(1+.45*pulse(t,6)).toFixed(3)})`; };
+  word(s,INST+.15,'NO PLAN,',{font:'mt',cls:'neonP reflect',size:150,y:460,x:CX,enter:'none',...DECO,update:glow});
+  word(s,INST+.7,'NO BRAKES',{font:'mt',cls:'neonL reflect',size:110,y:660,x:CX,enter:'none',...DECO,update:glow});
+  fog(s,LS(10)-2,LS(10));
+}
+
+/* ======================================================================== L10 — walking on a tilting sidewalk through the haze */
+{
+  const s = scene(LS(10),LS(11),'street',null);
+  const ww = walkWorld(s,LS(10),{seed:7});
+  fog(s,LS(10)-.3,LS(11));
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    tiltW(ww.W,t);
+    let P = ww.frame(t);
+    P = armTo(P,{la1:-80,la2:-10,ra1:80,ra2:10},eOutCubic(clamp((t-T(10,1))/.4)));   // balancing
+    P.mouth = mouthAt(t,10);
+    stickPose(ww.hero,P,430,FEET);
+  });
+  // "neon's bleedin' through the haze": the shop neons bleed into the fog (colour washes + light rays, whole frame)
+  const TB = T(10,2);
+  const wash = ['#ff2e88','#c6ff3a','#ffb347','#7b5cff','#ff2e88'].map(c=>{ const e=fxEl(s,'');
+    Object.assign(e.style,{width:'1300px',height:'1300px',borderRadius:'50%',zIndex:4,mixBlendMode:'screen',background:`radial-gradient(circle,${c} 0%,transparent 62%)`}); return e; });
+  const rays = fxEl(s,'');
+  Object.assign(rays.style,{width:'2600px',height:'2600px',zIndex:4,mixBlendMode:'screen',
+    background:'repeating-conic-gradient(from 0deg,rgba(255,46,136,0) 0deg 9deg,rgba(255,46,136,.24) 11deg,rgba(123,92,255,.16) 13deg,rgba(123,92,255,0) 15deg 22deg)',
+    WebkitMaskImage:'radial-gradient(circle,#000 0%,transparent 58%)',maskImage:'radial-gradient(circle,#000 0%,transparent 58%)'});
+  fx.push(t=>{
+    const vis = t>=TB-.05 && t<LS(11), b = eOutCubic(clamp((t-TB)/1.0)), p = pulse(t,4);
+    wash.forEach((e,i)=>{ e.style.display = vis?'block':'none'; if(!vis) return;
+      const x = 120+i*210+Math.sin(t*.7+i*2)*80, y = lerp(1250,700+(i%2)*280,b)+Math.cos(t*.5+i)*50;
+      e.style.opacity = (b*(.32+.08*p)).toFixed(3); place(e,x,y,0,lerp(.4,1.15,b)); });
+    rays.style.display = vis?'block':'none';
+    if(vis){ rays.style.opacity = (b*(.6+.15*p)).toFixed(3); place(rays,540,1080,(t*6)%360,1); }
+  });
+  const B1 = T(10,2)-.12;
+  row(420,[A(s,10,0,'SIDEWALK’S',{size:180,...batch(B1)})]);
+  row(620,[A(s,10,1,'TILTIN’,',{size:240,cls:'sa',...batch(B1,1),update:(it,lt,t)=>addT(it,`rotate(${(tiltAt(t)*1.5).toFixed(2)}deg)`)})]);
+  row(420,[A(s,10,2,'NEON’S',{size:150,color:'#ffe6f2',update:(it,lt)=>{ const n=clamp(lt/.8); it.el.style.textShadow=`0 0 6px #ff2e88,0 0 18px #ff2e88,0 ${(30*n).toFixed(0)}px ${(18*n).toFixed(0)}px rgba(255,46,136,.7),0 ${(70*n).toFixed(0)}px ${(40*n).toFixed(0)}px rgba(255,46,136,.4)`; }}), A(s,10,3,'BLEEDIN’',{size:150,color:'#ffe6f2',update:(it,lt)=>{ const n=clamp(lt/.8); it.el.style.textShadow=`0 0 6px #ff2e88,0 0 18px #ff2e88,0 ${(30*n).toFixed(0)}px ${(18*n).toFixed(0)}px rgba(255,46,136,.7),0 ${(70*n).toFixed(0)}px ${(40*n).toFixed(0)}px rgba(255,46,136,.4)`; }})],34);
+  row(620,[M(s,10,4,'THROUGH'), M(s,10,5,'THE')]);
+  row(800,[A(s,10,6,'HAZE',{size:250,color:'#e7d8f5',update:(it,lt)=>{ it.el.style.filter=`blur(${(10*(1-eOutCubic(clamp(lt/1.2)))+1.5).toFixed(2)}px)`; }})]);
+}
+
+/* ======================================================================== L11 — strangers pass him laughing, again and again (stuck in a loop) */
+{
+  const s = scene(LS(11),LS(12),'street',null);
+  const SV = 170, PER = 1500;
+  const front = [0,1].map(i=>`<g id="sg${i}" filter="GLOW"></g><text id="ha${i}" font-family="Space Mono" font-weight="700" font-size="54" fill="#c6ff3a" text-anchor="middle">HA HA</text>`).join('');
+  const ww = walkWorld(s,LS(11),{seed:8, front});
+  const W = ww.W, str = [0,1].map(i=>stick(byId(W,'sg'+i),{h:300,color:'#f4f1ea'}));
+  fog(s,LS(11)-.3,LS(12));
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    tiltW(W,t);
+    const lt = t-LS(11);
+    str.forEach((f,i)=>{
+      const x = 1250 - ((lt*(ww.V+SV) + i*PER/2) % PER);
+      const laugh = t>=T(11,1);
+      const P = mirrorPose(walkPose(lt*7+i*1.3,.9));
+      P.head = laugh ? -14*Math.abs(Math.sin(t*9+i)) : 0; P.lean = laugh ? -6 : 0; P.mouth = laugh ? .6+.4*Math.sin(t*16+i) : 0;
+      stickPose(f,P,x,FEET);
+      const ha = byId(W,'ha'+i); ha.setAttribute('x',x.toFixed(1)); ha.setAttribute('y',(f.pts.head[1]-70-8*Math.abs(Math.sin(t*9+i))).toFixed(1));
+      ha.setAttribute('opacity', laugh ? 1 : 0);
+    });
+    const P = ww.frame(t); P.mouth = mouthAt(t,11);
+    stickPose(ww.hero,P,430,FEET);
+  });
+  const B1 = T(11,4)-.12;
+  row(400,[A(s,11,0,'STRANGERS',{size:180,...batch(B1)})]);
+  row(600,[wonky(letters(s,T(11,1),'LAUGHIN’',{size:200,lcls:'anton',color:'#ff2e88',lanim:'pop',delay:spread(D(11,1),8),...batch(B1,1)}),10,.3,40)]);
+  row(780,[M(s,11,2,'LIKE',batch(B1,2)), M(s,11,3,'WE’RE',batch(B1,2))]);
+  row(430,[A(s,11,4,'STUCK',{size:200,cls:'boxed',update:(it,lt,t)=>{ if(t<E(11,4)+.3) addT(it,`translateX(${(Math.sin(t*55)*5).toFixed(1)}px)`); }})]);
+  row(630,[M(s,11,5,'INSIDE'), M(s,11,6,'A')]);
+  row(790,[A(s,11,7,'PHASE',{size:220,update:(it,lt)=>{
+    const n=Math.floor(clamp(lt/.6)*4), sh=[]; for(let k=1;k<=n;k++) sh.push(`0 ${k*24}px 0 rgba(${k%2?'255,46,136':'198,255,58'},${(0.5-k*.09).toFixed(2)})`);
+    it.el.style.textShadow = sh.join(',')||'none'; }})]);
+}
+
+/* ======================================================================== L12 — at the corner store he talks to his reflection in the glass */
+{
+  const s = scene(LS(12),LS(13),'street',null);
+  const SHOP = `<g filter="GLOW"><rect x="470" y="930" width="560" height="470" rx="10" stroke="#9fc7ff" stroke-width="8" fill="rgba(198,255,58,.04)"/>
+      <path id="tube1" d="M500 965 L740 965" stroke="#f4fff0" stroke-width="10"/><path id="tube2" d="M760 965 L1000 965" stroke="#f4fff0" stroke-width="10"/>
+      <rect x="560" y="860" width="250" height="64" rx="10" stroke="#ff2e88" stroke-width="6" fill="#0d0f14"/>
+      <text id="open" x="685" y="910" text-anchor="middle" font-family="Monoton" font-size="46" fill="#ffe6f2">OPEN</text></g>
+      <rect id="shine" x="470" y="930" width="560" height="470" fill="url(#glassg)"/>`;
+  const W = neonSvg(s, `<defs><linearGradient id="glassg" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`
+    + streetMarkup({seed:4, back:SHOP}) + `<g id="refl" opacity=".55" filter="GLOW"></g><g id="heroG" filter="GLOW"></g>`);
+  const hero = stick(byId(W,'heroG'),{h:340}), refl = stick(byId(W,'refl'),{h:340,color:'#9fc7ff'});
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    tiltW(W,t,540,FEET);
+    lamps(W); tileSet(W,()=>null);
+    const lt=t-T(12,2), on = lt<0 ? .15 : (lt<.5 ? [1,.2,1,.1,.9,1][Math.floor(lt*12)%6] : 1);
+    byId(W,'tube1').setAttribute('opacity',on); byId(W,'tube2').setAttribute('opacity',lt<.15?.15:on);
+    byId(W,'open').setAttribute('opacity', Math.floor(t*8)%13===0 ? .3 : 1);
+    // hero talks with his hands; the reflection answers a moment later
+    const talk = d => ({...POSE.stand, lean:5, ra1:45+25*Math.sin((t-d)*5), ra2:-60-30*Math.sin((t-d)*7), la1:-15, mouth:mouthAt(t-d,12), face:1, head:5*Math.sin((t-d)*3)});
+    stickPose(hero,talk(0),360,FEET);
+    stickPose(refl,mirrorPose(talk(.25)),760,FEET);
+  });
+  const B1 = T(12,5)-.12;
+  row(400,[A(s,12,0,'CORNER',{size:150,...batch(B1)}), A(s,12,1,'STORE',{size:150,...batch(B1)})],30);
+  row(580,[A(s,12,2,'LIGHTS',{size:220,cls:'neonL',...batch(B1,1),update:(it,lt)=>flick(it,lt)})]);
+  row(740,[M(s,12,3,'GOT',batch(B1,2)), M(s,12,4,'ME',batch(B1,2))]);
+  row(400,[A(s,12,5,'TALKIN’',{size:170,cls:'bubble',enter:'pop'})]);
+  row(560,[M(s,12,6,'TO'), M(s,12,7,'THE')]);
+  row(700,[A(s,12,8,'GLASS',{size:200,cls:'glass',update:(it,lt)=>{ it.el.style.backgroundPosition = `${110-((lt*70)%160)}% 0`; }})]);
+}
+
+/* ======================================================================== L13 — the street clock goes crazy, the hour passes in seconds */
+{
+  const s = scene(LS(13),LS(14),'street',null);
+  const CLK = `<g filter="GLOW"><path d="M540 ${G} L540 1060" stroke="#9fc7ff" stroke-width="12"/>
+      <circle cx="540" cy="900" r="160" stroke="#f4f1ea" stroke-width="10" fill="#120f1a"/>
+      ${[...Array(12)].map((_,i)=>{ const a=i*Math.PI/6; return `<path d="M${(540+Math.sin(a)*130).toFixed(1)} ${(900-Math.cos(a)*130).toFixed(1)} L${(540+Math.sin(a)*146).toFixed(1)} ${(900-Math.cos(a)*146).toFixed(1)}" stroke="#f4f1ea" stroke-width="6"/>`; }).join('')}
+      <path id="hh" d="M540 900 L540 820" stroke="#f4f1ea" stroke-width="14"/><path id="mh" d="M540 900 L540 770" stroke="#ffb347" stroke-width="8"/>
+      <circle cx="540" cy="900" r="14" fill="#ff2e88" stroke="none"/></g>`;
+  const W = neonSvg(s, `<rect id="dusk" x="-200" y="-200" width="1480" height="2320" fill="#4b3a7a" stroke="none" opacity="0"/>` + streetMarkup({seed:6, back:CLK}) + `<g id="heroG" filter="GLOW"></g>`);
+  const hero = stick(byId(W,'heroG'),{h:320}), wins = [...W.querySelectorAll('#win rect')];
+  const T0 = T(13,1), TA = T(13,7), DT = LS(14)-LS(13);
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    tiltW(W,t,540,FEET);
+    lamps(W); tileSet(W,()=>null);
+    // minute hand: normal, then the hour flies by on "hour pass"
+    const m = 30*(t-T0) + 1500*Math.pow(Math.max(0,t-TA),1.6);
+    byId(W,'mh').setAttribute('transform',`rotate(${m.toFixed(1)} 540 900)`); byId(W,'hh').setAttribute('transform',`rotate(${(40+m/12).toFixed(1)} 540 900)`);
+    const fast = clamp((t-TA)/.3);
+    byId(W,'dusk').setAttribute('opacity',(fast*.18*(.5-.5*Math.cos((t-TA)*4))).toFixed(3));   // sky breathes lighter/darker, slowly
+    wins.forEach((e,i)=>e.setAttribute('opacity', fast>0 && rnd(i*1.3+Math.floor(t*6))>.5 ? .75 : .5));
+    const P = walkPose(Math.PI*beatPhase(t)); P.face=1; P.mouth=mouthAt(t,13);
+    stickPose(hero,P,lerp(140,920,clamp((t-LS(13))/DT)),FEET);
+  });
+  const B1 = T(13,3)-.12;
+  row(400,[TAG(s,13,0,'NO',batch(B1)), A(s,13,1,'CLOCK',{size:200,...batch(B1)})],30);
+  row(580,[A(s,13,2,'WATCHIN’,',{size:170,...batch(B1,1)})]);
+  row(390,[M(s,13,3,'LET'), M(s,13,4,'THE')]);
+  row(540,[A(s,13,5,'WHOLE',{size:140}), A(s,13,6,'DAMN',{size:140,cls:'sp'})],30);
+  row(690,[A(s,13,7,'HOUR',{size:170,cls:'sa'}), A(s,13,8,'PASS',{size:170,enter:'slideR'})],34);
+}
+
+/* ======================================================================== L14 — past the camera flash, then he runs */
+{
+  const s = scene(LS(14),LS(15),'street',null);
+  const TR = T(14,4), V0 = 300;
+  const dist = t => { const tau=t-LS(14), dt=Math.max(0,t-TR); return V0*tau + 1200*(Math.min(dt,.5)**2/(2*.5) + Math.max(0,dt-.5)); };
+  const PX = 760 + dist(T(14,3));               // the photographer stands here (world x)
+  const front = `<g id="ph" filter="GLOW"></g><g id="cam" filter="GLOW"><rect x="-26" y="-18" width="52" height="36" rx="6" stroke="#9fc7ff" stroke-width="6" fill="#0d0f14"/><circle r="9" stroke="#9fc7ff" stroke-width="4"/></g><circle id="bulb" r="10" fill="#fff" stroke="none"/>
+    <g id="speed"></g>`;
+  const ww = walkWorld(s,LS(14),{seed:12, dist, front});
+  const W = ww.W, ph = stick(byId(W,'ph'),{h:300,color:'#9fc7ff'});
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    let P = ww.frame(t);
+    const run = eOutCubic(clamp((t-TR)/.3));
+    if(run>0){ const R = walkPose(Math.PI*dist(t)/150,1.6); R.lean=14; R.face=1; P = mixPose(P,R,run); }
+    P.mouth = mouthAt(t,14);
+    stickPose(ww.hero,P,430,FEET);
+    // photographer: holds the camera up, flashes on "flash"
+    const x = PX - dist(t);
+    stickPose(ph,{...mirrorPose(POSE.stand), ra1:-150, ra2:-40, la1:-130, la2:30, face:-1},x,FEET);
+    const hd = ph.pts.head, cx = hd[0]-60, cy = hd[1]+10;
+    byId(W,'cam').setAttribute('transform',`translate(${cx.toFixed(1)} ${cy.toFixed(1)})`);
+    const fl = t-T(14,3), b = byId(W,'bulb');
+    b.setAttribute('cx',(cx-10).toFixed(1)); b.setAttribute('cy',cy.toFixed(1));
+    b.setAttribute('r', fl<0 ? 0 : (10+400*fl).toFixed(1)); b.setAttribute('opacity', fl<0 ? 0 : clamp(1-fl/.35).toFixed(2));
+    // speed lines once he runs
+    let sl=''; if(run>0) for(let i=0;i<12;i++){ const y=350+rnd(i+.4)*1150, w=200+rnd(i+.5)*500, xx=1500-(((t-TR)*(2400+rnd(i)*1800)+rnd(i+.8)*2200)%2800);
+      sl+=`<path d="M${xx.toFixed(0)} ${y.toFixed(0)} L${(xx+w).toFixed(0)} ${y.toFixed(0)}" stroke="${i%3?'#f4f1ea':'#c6ff3a'}" stroke-width="${(3+rnd(i)*5).toFixed(1)}" opacity="${(.5*run).toFixed(2)}"/>`; }
+    byId(W,'speed').innerHTML = sl;
+  });
+  const B1 = TR-.12;
+  row(400,[A(s,14,0,'WALKIN’',{size:190,...batch(B1)})]);
+  row(570,[M(s,14,1,'PAST',batch(B1,1)), M(s,14,2,'THE',batch(B1,1))]);
+  row(740,[A(s,14,3,'FLASH,',{size:250,cls:'neonW',enter:'cut',...batch(B1,2)})]);
+  row(450,[A(s,14,4,'MOVIN’',{size:200,update:(it)=>addT(it,'skewX(-14deg)')})]);
+  row(680,[A(s,14,5,'FAST',{size:290,cls:'sl',enter:'slideR',update:(it)=>addT(it,'skewX(-10deg)')})]);
+}
+
+/* ======================================================================== L15 — performance shot: no fucks given */
+{
+  const s = singer(15,LS(15),LS(16),{gestures:[
+    [T(15,0),{la1:-100,la2:-20}], [T(15,2),{la1:-40,la2:-30}], [T(15,3),{la1:-150,la2:-10}],
+    [T(15,5),{la1:-60,la2:-70}], [T(15,6),{la1:-110,la2:20}], [T(15,7),{la1:-165,la2:0}] ]});
+  const B1 = T(15,5)-.12;
+  row(390,[TAG(s,15,0,'NO',batch(B1)), A(s,15,1,'FUCKS',{size:210,cls:'sp',...batch(B1)})],30);
+  row(580,[A(s,15,2,'GIVEN,',{size:190,enter:'stamp',...batch(B1,1)})]);
+  row(740,[TAG(s,15,3,'YEAH,',{c:'ta',...batch(B1,2)}), M(s,15,4,'I’M',batch(B1,2))],26);
+  row(400,[A(s,15,5,'STRAIGHT',{size:180})]);
+  row(580,[A(s,15,6,'KICKIN’',{size:200,cls:'sa',enter:'slideR'})]);
+  row(790,[A(s,15,7,'ASS',{size:280,cls:'sp',enter:'stamp'})]);
+}
+
+/* ======================================================================== L16 — abstract: the line that won't stay straight
+   "no master plan": a blueprint (grid, ruler, compass arcs) with one perfectly straight neon line; on "no" the
+   blueprint falls apart; "no straight line": the line breaks free, loops and wriggles to the bass leaving colour
+   trails, and on "line" it winds itself into a spiral */
+{
+  const s = scene(LS(16),LS(17),'cabin',null);
+  const Y0 = 1250, X0 = 90, X1 = 990, N = 160;
+  let grid=''; for(let x=0;x<=1080;x+=60) grid+=`M${x} 900 L${x} 1660 `; for(let y=900;y<=1660;y+=60) grid+=`M0 ${y} L1080 ${y} `;
+  let ticks=''; for(let i=0;i<=30;i++){ const x=X0+i*30; ticks+=`M${x} ${Y0+40} L${x} ${Y0+(i%5?62:80)} `; }
+  const BP = [
+    `<path d="${grid}" stroke="#9fc7ff" stroke-width="2" opacity=".22"/>`,
+    `<rect x="${X0-10}" y="${Y0+30}" width="${X1-X0+20}" height="70" rx="6" stroke="#9fc7ff" stroke-width="5"/><path d="${ticks}" stroke="#9fc7ff" stroke-width="3"/>`,
+    `<circle cx="300" cy="${Y0}" r="170" stroke="#9fc7ff" stroke-width="3" stroke-dasharray="14 10"/><circle cx="780" cy="${Y0}" r="120" stroke="#9fc7ff" stroke-width="3" stroke-dasharray="14 10"/>`,
+    `<path d="M${X0} ${Y0-170} L${X1} ${Y0-170} M${X0} ${Y0-190} L${X0} ${Y0-150} M${X1} ${Y0-190} L${X1} ${Y0-150}" stroke="#9fc7ff" stroke-width="4"/>
+     <text x="540" y="${Y0-188}" text-anchor="middle" font-family="Space Mono" font-weight="700" font-size="34" fill="#9fc7ff" stroke="none">900 mm · 1:1</text>`,
+    `<path d="M150 980 L250 1080 L150 1080 Z M930 1500 L1010 1500 L1010 1580" stroke="#9fc7ff" stroke-width="4"/>`,
+  ];
+  const W = neonSvg(s, `<g filter="GLOW">${BP.map((m,i)=>`<g id="bp${i}">${m}</g>`).join('')}</g>
+    <g filter="GLOW"><path id="tr3" stroke="#7b5cff" stroke-width="12" opacity=".35"/><path id="tr2" stroke="#ffb347" stroke-width="13" opacity=".5"/>
+      <path id="tr1" stroke="#ff2e88" stroke-width="14" opacity=".7"/><path id="ln" stroke="#c6ff3a" stroke-width="17"/></g>`);
+  const TD0 = T(16,0), TD1 = Math.max(T(16,0)+.4, T(16,2)), TNO = T(16,3), TF = T(16,4), TL = T(16,5);
+  const lineD = t => {
+    const draw = clamp((t-TD0)/(TD1-TD0));                       // the straight line is ruled in, left to right
+    const k = eOutCubic(clamp((t-TF)/.6)), sp = eInOut(clamp((t-TL)/.5))*.75, p = pulse(t,7);
+    let d='';
+    for(let i=0;i<=N;i++){ const u=i/N*(k>0?1:draw);
+      const sx = lerp(X0,X1,u), sy = Y0;
+      const cx = 540 + 440*Math.sin(Math.PI*3*u + t*1.3) + 150*Math.sin(u*13 + t*3);
+      const cy = 1050 + 560*Math.sin(Math.PI*2*u + t*.9) + 200*Math.cos(u*11 + t*2.5) + p*45*Math.sin(u*40+t*9);
+      const r = 40+470*u, th = u*Math.PI*6 + t*2.2, qx = 540 + r*Math.cos(th), qy = 1000 + r*Math.sin(th)*1.35;
+      let x = lerp(sx,cx,k), y = lerp(sy,cy,k); x = lerp(x,qx,sp); y = lerp(y,qy,sp);
+      d += (i?' L':'M')+x.toFixed(1)+' '+y.toFixed(1); }
+    return draw>0 ? d : 'M0 0';
+  };
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    byId(W,'ln').setAttribute('d',lineD(t));
+    // colour trails: the same line a moment ago (only once it is free)
+    [1,2,3].forEach(j=>{ const e=byId(W,'tr'+j); if(t<TF){ e.setAttribute('d','M0 0'); return; } e.setAttribute('d',lineD(t-j*.07)); });
+    // the blueprint appears with the line, then falls apart on "no"
+    BP.forEach((_,i)=>{ const e=byId(W,'bp'+i), a=clamp((t-TD0-i*.1)/.3), f=Math.max(0,t-TNO-i*.04);
+      e.setAttribute('opacity',(a*clamp(1-f/.7)).toFixed(2));
+      e.setAttribute('transform', f>0 ? `translate(${((i%2?1:-1)*120*f).toFixed(1)} ${(900*f*f).toFixed(1)}) rotate(${((i%2?1:-1)*25*f).toFixed(1)} 540 ${Y0})` : ''); });
+  });
+  const B1 = TNO-.12;
+  row(400,[TAG(s,16,0,'NO',batch(B1)), A(s,16,1,'MASTER',{size:190,...batch(B1)})],30);
+  row(590,[A(s,16,2,'PLAN,',{size:230,cls:'sp',...batch(B1,1)})]);
+  row(400,[TAG(s,16,3,'NO',{c:'tl'})]);
+  row(560,[A(s,16,4,'STRAIGHT',{size:190,css:{textShadow:'0 0 14px #07070a,0 0 28px #07070a,0 0 46px #07070a'}})]);
+  const LN5 = letters(s,T(16,5),'LINE',{size:240,lcls:'anton',color:'#c6ff3a',css:{textShadow:'0 0 14px #07070a,0 0 28px #07070a,0 0 46px #07070a'},lanim:'pop',delay:spread(D(16,5),4),update:(it,lt,t)=>{
+    it.letters.forEach((L,i)=>{ if(lt<0) return; L.style.transform += ` translateY(${(Math.sin(t*5+i*1.4)*.1).toFixed(3)}em) rotate(${(Math.cos(t*4+i*1.6)*9).toFixed(1)}deg)`; }); }});
+  row(760,[LN5]);
+}
+
+/* ======================================================================== L17 — a wall of TV screens: each screen shows a piece of the line,
+   static until its word is sung; a singing head on the HEAD screen; on "keepin' time" the screens light up in turn */
+{
+  const s = scene(LS(17),LS(18),'street',null);
+  const TVR = [...Array(6)].map((_,i)=>{ const c=i%2, r=Math.floor(i/2); return {x:80+c*470, y:380+r*370, w:450, h:320}; });
+  const TVS = TVR.map((v,i)=>`<g><rect x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" rx="26" stroke="#9fc7ff" stroke-width="8" fill="#0d0f14"/>
+      <circle cx="${v.x+v.w-34}" cy="${v.y+v.h+18}" r="8" fill="#ff2e88" stroke="none"/>
+      <rect id="scr${i}" x="${v.x+20}" y="${v.y+20}" width="${v.w-40}" height="${v.h-40}" rx="16" fill="#1c1c26"/><g id="nz${i}"></g></g>`).join('');
+  const W = neonSvg(s, `<g filter="GLOW">${TVS}</g>
+    <g id="face" filter="GLOW" opacity="0"><circle cx="${TVR[3].x+225}" cy="${TVR[3].y+200}" r="82" stroke="#c6ff3a" stroke-width="9"/>
+      <ellipse id="fm" cx="${TVR[3].x+225}" cy="${TVR[3].y+235}" rx="17" ry="5" fill="#c6ff3a"/></g>
+    <g id="heroG" filter="GLOW"></g>`);
+  const hero = stick(byId(W,'heroG'),{h:200});
+  // which screen each word lives on, and when that screen switches from static to the word
+  const ON = [T(17,0),T(17,2),T(17,3),T(17,5),T(17,6),T(17,7)], keep = T(17,6);
+  const hl = (i,t) => { const k=beatIdx(t); return t<keep || (k%6)===i; };   // highlighted screen ("keepin' time")
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    const f = Math.floor(t*15);
+    TVR.forEach((v,i)=>{
+      const word = t>=ON[i], lit = hl(i,t), n = word ? (lit?2:1) : 9;
+      let nz=''; for(let j=0;j<n;j++){ const yy=v.y+20+rnd(f*.37+i*3.1+j)*(v.h-50);
+        nz+=`<rect x="${v.x+20}" y="${yy.toFixed(0)}" width="${v.w-40}" height="${(3+rnd(f+j)*8).toFixed(0)}" fill="#f4f1ea" opacity="${((word?.08:.18)+rnd(f*.7+j+i)*(word?.12:.4)).toFixed(2)}"/>`; }
+      byId(W,'nz'+i).innerHTML = nz;
+      byId(W,'scr'+i).setAttribute('fill', !word ? '#2a2a36' : (lit ? '#16241a' : '#0e1210'));
+    });
+    byId(W,'face').setAttribute('opacity', t>=ON[3] ? (hl(3,t)?1:.45) : 0);
+    byId(W,'fm').setAttribute('ry', (5+13*mouthAt(t,17)).toFixed(1));
+    stickPose(hero,{...POSE.stand, head:8*pulse(t,6), dy:-6*pulse(t,8), face:1},880,1660);
+  });
+  // words on the screens: CRT green glow, dimmed when their screen is not the lit one
+  const CRT = {color:'#eaffd8',css:{textShadow:'0 0 8px rgba(198,255,58,.9),0 0 22px rgba(198,255,58,.5)'}};
+  const dim = i => (it,lt,t) => { it.el.style.opacity = hl(i,t) ? 1 : .45; };
+  const cx = i => TVR[i].x+225, cy = i => TVR[i].y+160;
+  row(cy(0),[M(s,17,0,'JUST',{...CRT,size:80,update:dim(0)}), M(s,17,1,'THE',{...CRT,size:80,update:dim(0)})],24,390,cx(0));
+  row(cy(1),[A(s,17,2,'STATIC',{size:140,...CRT,enter:'cut',update:(it,lt,t)=>{ dim(1)(it,lt,t);
+    const g=Math.floor(t*20), a=(rnd(g)-.5)*14, b=(rnd(g+.3)-.5)*8;
+    it.el.style.textShadow=`${a.toFixed(1)}px ${b.toFixed(1)}px 0 rgba(255,46,136,.85),${(-a).toFixed(1)}px ${(-b).toFixed(1)}px 0 rgba(159,199,255,.8),0 0 18px rgba(198,255,58,.6)`;
+    if(rnd(g+.9)>.8) addT(it,`translateX(${((rnd(g+.1)-.5)*24).toFixed(1)}px)`); }})],0,390,cx(1));
+  row(cy(2),[M(s,17,3,'IN',{...CRT,size:90,update:dim(2)}), M(s,17,4,'MY',{...CRT,size:90,update:dim(2)})],28,390,cx(2));
+  row(cy(3)-100,[A(s,17,5,'HEAD',{size:80,...CRT,enter:'cut',update:dim(3)})],0,390,cx(3));
+  row(cy(4),[A(s,17,6,'KEEPIN’',{size:130,...CRT,enter:'cut',update:dim(4)})],0,390,cx(4));
+  row(cy(5),[A(s,17,7,'TIME',{size:160,...CRT,enter:'cut',update:(it,lt,t)=>{ dim(5)(it,lt,t); addT(it,`scale(${1+.1*pulse(t,8)})`); }})],0,390,cx(5));
+}
+
+chorus(18,1);
+control(19,OUT,1);
+
+/* ======================================================================== OUTRO: the hero walks away down the street, the lights go out one by one */
+{
+  const s = scene(OUT,DUR,'street',null);
+  const W = neonSvg(s, streetMarkup({seed:3}) + `<g id="heroG" filter="GLOW"></g>`);
+  const hero = stick(byId(W,'heroG'),{h:320});
+  const OFF = DUR-3.2, WA = OUT+.6, WB = Math.min(DUR-4, OUT+9.5);
+  fx.push(t=>{
+    if(!live(s,t)) return;
+    lamps(W,[t<OFF?1:0, t<OFF+.5?1:0]);
+    tileSet(W,(r,c)=>t<OFF ? ['#ff2e88', .06+.1*pulse(t,5)*(r===0?1:.5)] : null);
+    const u = eInOut(clamp((t-WA)/(WB-WA)));
+    hero.h = lerp(320,60,u);
+    hero.body.setAttribute('stroke-width',(hero.h/34).toFixed(2)); hero.head.setAttribute('stroke-width',(hero.h/34).toFixed(2));
+    const P = walkPose(Math.PI*beatPhase(t),lerp(1,.6,u)); P.face=1; P.dy = (P.dy||0)*lerp(1,.2,u);
+    stickPose(hero,P,lerp(540,600,u),lerp(FEET,1290,u));
+    hero.g.setAttribute('opacity',(1-clamp((t-WB+.6)/.6)).toFixed(2));
+    s.content.style.opacity = clamp(1-(t-(DUR-1.4))/1.2);
+  });
+  const sg = (it,lt,t) => { flick(it,lt,.5); it.el.style.filter = `brightness(${(1+.35*pulse(t,6)).toFixed(3)})`;
+    const ol=t-(OFF+.9); if(ol>=0) it.el.style.opacity = ol<.6 ? FL[Math.floor(ol*24)%FL.length] : 0; };
+  word(s,OUT+.2,'NO PLAN,',{font:'mt',cls:'neonP reflect',size:150,y:460,x:CX,enter:'none',...DECO,update:sg});
+  word(s,OUT+.75,'NO BRAKES',{font:'mt',cls:'neonL reflect',size:110,y:660,x:CX,enter:'none',...DECO,update:sg});
+}
+scenes[scenes.length-1].opts.revealAt = DUR;
+
+kineticStart({
+  hits: [[T(2,3),14],[T(3,9),16],[T(4,0),10],[T(5,4),14],[T(5,7),16],[E(6,10)+.3,12],
+         [T(8,0),18],[T(9,7),16],[T(14,3),16],[T(15,7),20],[T(18,0),18],[T(19,7),16]],
+  flashes: [T(8,0),T(14,3),T(18,0)],
+  beatAmp: s => 1.5+4*s,
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>No Plan, No Brakes — kinetic typography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Monoton&family=Space+Mono:wght@400;700&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../engine/kinetic.css">
+<style>
+/* ---- style of this song: neon on wet asphalt ---- */
+:root{--asph:#0d0f14;--pink:#ff2e88;--lime:#c6ff3a;--amber:#ffb347;--white:#f4f1ea;}
+html,body{font-family:'Space Mono',monospace}
+#start span{font-family:'Anton',Impact,sans-serif;background:var(--pink);color:var(--asph)}
+#controls button{background:var(--pink)}
+#seek{accent-color:var(--pink)}
+
+/* backgrounds */
+.bg.asphalt{background:radial-gradient(ellipse at 50% 108%,rgba(255,46,136,.20) 0%,transparent 50%),radial-gradient(ellipse at 50% 40%,#1b1e29 0%,#0d0f14 75%)}
+.bg.sodium{background:radial-gradient(ellipse at 28% -4%,rgba(255,179,71,.42) 0%,transparent 48%),radial-gradient(ellipse at 50% 50%,#231b14 0%,#0f0c0a 82%)}
+.bg.night{background:radial-gradient(ellipse at 50% 32%,#2b1031 0%,#13091a 58%,#07050a 100%)}
+.bg.haze{background:radial-gradient(ellipse at 50% 58%,#3d2150 0%,#1c1128 58%,#0d0a14 100%)}
+.bg.store{background:radial-gradient(ellipse at 78% 12%,rgba(198,255,58,.26) 0%,transparent 45%),radial-gradient(ellipse at 50% 50%,#17211b 0%,#0b100d 82%)}
+.bg.car{background:linear-gradient(180deg,#08090d 0%,#14161f 55%,#08090d 100%)}
+.bg.static{background-color:#141419;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 -.18'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+/* wet asphalt: faint vertical reflections at the bottom of every scene */
+.wet{position:absolute;left:0;right:0;bottom:0;height:900px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 3px,transparent 3px 11px,rgba(255,46,136,.03) 11px 13px,transparent 13px 23px);
+  -webkit-mask-image:linear-gradient(0deg,#000 0%,transparent 100%);mask-image:linear-gradient(0deg,#000 0%,transparent 100%)}
+
+/* fonts */
+.anton{font-family:'Anton',Impact,sans-serif;text-transform:uppercase;color:var(--white)}
+.sm{font-family:'Space Mono',monospace;font-weight:700;text-transform:uppercase;color:#b9b3c4;letter-spacing:.04em}
+.mt{font-family:'Monoton',cursive;text-transform:uppercase;line-height:1.1}
+
+/* text styles */
+.sp{text-shadow:9px 9px 0 var(--pink)}
+.sl{text-shadow:9px 9px 0 #6f9a12}
+.sa{color:var(--amber);text-shadow:9px 9px 0 #7a3d00}
+.tag{background:var(--pink);color:var(--asph);padding:.1em .32em .02em;letter-spacing:.02em}
+.tag.tl{background:var(--lime)}
+.tag.ta{background:var(--amber)}
+.hollow{color:transparent;-webkit-text-stroke:5px var(--white)}
+.neonP{color:#ffe6f2;text-shadow:0 0 6px var(--pink),0 0 18px var(--pink),0 0 44px var(--pink),0 0 90px rgba(255,46,136,.6)}
+.neonL{color:#f4ffdc;text-shadow:0 0 6px var(--lime),0 0 18px var(--lime),0 0 44px #8fcf00,0 0 90px rgba(198,255,58,.5)}
+.neonA{color:#fff1dc;text-shadow:0 0 6px var(--amber),0 0 18px var(--amber),0 0 44px #ff8a00,0 0 90px rgba(255,179,71,.5)}
+.neonW{color:#fff;text-shadow:0 0 8px #fff,0 0 24px #cfe6ff,0 0 60px #9fc7ff}
+.reflect{-webkit-box-reflect:below -6px linear-gradient(transparent 52%,rgba(255,255,255,.26))}
+.boxed{border:9px solid var(--white);padding:.02em .16em 0}
+.bubble{background:var(--white);color:var(--asph);padding:.06em .3em 0;border-radius:.28em}
+.bubble::after{content:'';position:absolute;left:18%;bottom:-.22em;border:.13em solid transparent;border-top:.16em solid var(--white);border-left:.16em solid var(--white)}
+.glass{color:transparent;-webkit-text-stroke:4px #d8f3ff;
+  background:linear-gradient(100deg,rgba(216,243,255,.06) 40%,rgba(255,255,255,.85) 48%,rgba(216,243,255,.06) 56%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text}
+
+/* decorations */
+.clock{width:380px;height:380px;border-radius:50%;border:10px solid var(--white);position:relative;
+  background:repeating-conic-gradient(from -1deg,rgba(244,241,234,.75) 0 2deg,transparent 2deg 30deg);box-shadow:12px 12px 0 var(--pink)}
+.clock::before{content:'';position:absolute;inset:26px;border-radius:50%;background:#1a140f}
+.clock i{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:6px}
+.clock .hh{width:16px;height:100px;margin-left:-8px;background:var(--white)}
+.clock .mh{width:9px;height:150px;margin-left:-4.5px;background:var(--amber)}
+.clock b{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:var(--pink)}
+.tiles{display:grid;grid-template-columns:repeat(6,150px);grid-template-rows:repeat(3,130px);gap:8px}
+.tiles i{display:block;border-radius:6px}
+.lbar{width:720px;height:64px;border:6px solid var(--lime);padding:6px;position:relative}
+.lbar i{display:block;height:100%;background:var(--lime);box-shadow:0 0 18px var(--lime)}
+.lbar b{position:absolute;right:-150px;top:2px;font:700 44px 'Space Mono',monospace;color:var(--lime)}
+.mirror{width:880px;height:270px;border-radius:60px;border:14px solid #2c2f38;
+  background:linear-gradient(160deg,#2a2d3a 0%,#11131a 55%,#20232e 100%);box-shadow:0 0 0 4px #000,inset 0 0 40px rgba(0,0,0,.8)}
+.dots4{display:flex;gap:44px}
+.dots4 i{width:46px;height:46px;border-radius:50%;border:5px solid var(--amber)}
+</style>
+<script src="timings.js"></script>
+<script src="../../engine/kinetic.js"></script>
+</head>
+<body>
+<script>
+kinetic({
+  audio: 'No%20Plan,%20No%20Brakes.mp3',
+  fonts: ['100px "Anton"','400 100px "Monoton"','700 100px "Space Mono"','400 100px "Space Mono"'],
+  overlays: ['grain','vignette'],
+  onScene: b => b.appendChild(div('wet')),
+  cam: {zmax:1.05},
+  rowCx: 530,
+});
+
+/* =========================== song helpers */
+const CX = 530;                       // a bit left of centre (TikTok/Reels buttons on the right)
+const A   = (s,l,w,h,o={}) => wd(s,l,w,h,{size:200,...o});                                   // main words
+const M   = (s,l,w,h,o={}) => wd(s,l,w,h,{font:'sm',size:74,enter:'pop',...o});              // small words
+const TAG = (s,l,w,h,o={}) => wd(s,l,w,h,{font:'sm',cls:'tag '+(o.c||''),size:66,enter:'pop',...o});
+const pulse = beatPulse;
+// neon tube switching on
+const FL = [1,0,1,.25,0,1,1,0,.7,1,0,1,1,1];
+const flick = (it,lt,dur=.42) => { if(lt<dur) it.el.style.opacity = FL[Math.floor(lt*30)%FL.length]; };
+// fixed wonky letters (pure: set once)
+const wonky = (it,rot,dy,seed=1) => { it.letters.forEach((L,i)=>{ L.dataset.r=((rnd(seed+i*3.7)-.5)*rot).toFixed(1); L.dataset.dy=((rnd(seed+i*5.3)-.5)*dy).toFixed(3); }); return it; };
+const el = (cls,html='') => div(cls,html);
+const DECO = {maxw:9999, focus:false};
+
+const INST = E(9,7)+0.9;              // instrumental break after the first chorus
+const OUT  = E(19,7)+1.0;             // outro after the last word
+
+/* =========================== L0 — no map, no pin, no clue */
+{
+  const s = scene(LS(0),LS(1),'asphalt','up');
+  word(s,T(0,5),'?',{size:1100,y:980,color:'rgba(244,241,234,.06)',enter:'pop',z:1,...DECO});
+  row(470,[TAG(s,0,0,'NO'), A(s,0,1,'MAP,',{size:250,cls:'sp'})],34);
+  row(760,[TAG(s,0,2,'NO',{c:'tl'}), A(s,0,3,'PIN,',{size:250,cls:'sl'})],34);
+  row(1050,[TAG(s,0,4,'NO',{c:'ta'}), A(s,0,5,'CLUE',{size:250,cls:'sa'})],34);
+  row(1330,[A(s,0,6,'WHERE',{size:130}), A(s,0,7,'I’M',{size:130}), A(s,0,8,'GOIN’',{size:160,color:'#ff2e88'})],28);
+}
+
+/* =========================== L1 — empty pocket … rhythm growin' */
+{
+  const s = scene(LS(1),LS(2),'asphalt','left');
+  row(420,[A(s,1,0,'EMPTY',{size:190,cls:'hollow'})]);
+  row(620,[A(s,1,1,'POCKET',{size:190,cls:'sp'})]);
+  row(800,[M(s,1,2,'FULL'), M(s,1,3,'OF')]);
+  row(970,[A(s,1,4,'NOTHING',{size:220,cls:'hollow',exit:{type:'float',at:E(1,4)+.25}})]);
+  row(1150,[M(s,1,5,'AND'), M(s,1,6,'A')]);
+  row(1330,[A(s,1,7,'RHYTHM',{size:220,color:'#c6ff3a',update:(it,lt,t)=>addT(it,`scale(${1+.1*pulse(t)})`)})]);
+  row(1550,[M(s,1,8,'THAT’S'), A(s,1,9,'GROWIN’',{size:170,cls:'sa',update:(it,lt)=>addT(it,`scale(${lerp(.5,1,eOutCubic(clamp(lt/Math.max(.4,D(1,9)+.3))))})`)})],50);
+}
+
+/* =========================== L2 — backseat of an Uber */
+{
+  const s = scene(LS(2),LS(3),'car','up');
+  // street lamps sliding past the car window
+  const lamps = [0,1,2].map(()=>{ const e=fxEl(s,''); Object.assign(e.style,{width:'1700px',height:'170px',zIndex:1,filter:'blur(18px)',
+    background:'linear-gradient(90deg,transparent,rgba(255,179,71,.30) 30%,rgba(255,200,120,.38) 50%,rgba(255,179,71,.30) 70%,transparent)'}); return e; });
+  fx.push(t=>{ const lt=t-LS(2); lamps.forEach((e,i)=>{ const p=((lt/1.25+i/3)%1+1)%1; place(e,540,-300+p*2500,-18); }); });
+  row(480,[A(s,2,0,'BACKSEAT',{size:230})]);
+  row(680,[M(s,2,1,'OF'), M(s,2,2,'AN')]);
+  row(870,[A(s,2,3,'UBER,',{size:270,cls:'sp'})]);
+  row(1060,[TAG(s,2,4,'YEAH,',{rot:-6})]);
+  row(1240,[A(s,2,5,'I’M',{size:150}), A(s,2,6,'SINGIN’',{size:170})],30);
+  row(1460,[wonky(letters(s,T(2,7),'OFF-KEY',{size:220,lcls:'anton',color:'#ffb347',lanim:'pop',delay:spread(D(2,7),7),css:{textShadow:'8px 8px 0 #7a3d00'}}),34,.28,7)]);
+}
+
+/* =========================== L3 — driver's starin' in the mirror */
+{
+  const s = scene(LS(3),LS(4),'asphalt','left');
+  row(370,[A(s,3,0,'DRIVER’S',{size:160})]);
+  word(s,T(3,1)-0.06,'',{el:el('mirror'),y:610,enter:'pop',z:2,...DECO});
+  row(610,[A(s,3,1,'STARIN’',{size:180,cls:'sa',z:6,maxw:760})]);
+  row(850,[M(s,3,2,'IN'), M(s,3,3,'THE')]);
+  row(1010,[A(s,3,4,'MIRROR',{size:210,cls:'reflect'})]);
+  row(1290,[M(s,3,5,'LIKE')]);
+  row(1440,[A(s,3,6,'“WHO',{size:120}), A(s,3,7,'LET',{size:120}), A(s,3,8,'THIS',{size:120})],26);
+  row(1600,[A(s,3,9,'BITCH',{size:180,cls:'sp',enter:'stamp'}), A(s,3,10,'FREE?”',{size:180,cls:'sp',enter:'stamp'})],30,880);
+}
+
+/* =========================== L4 — sidewalk to a floor */
+{
+  const s = scene(LS(4),LS(5),'sodium','up');
+  row(400,[A(s,4,0,'STEP',{size:200}), A(s,4,1,'OUT',{size:200})],34);
+  row(580,[M(s,4,2,'ON'), M(s,4,3,'THE')]);
+  row(740,[A(s,4,4,'PAVEMENT,',{size:200,color:'#a19b92'})]);
+  row(910,[M(s,4,5,'TURN'), M(s,4,6,'THE')]);
+  row(1070,[A(s,4,7,'SIDEWALK',{size:210})]);
+  row(1240,[M(s,4,8,'TO'), M(s,4,9,'A')]);
+  // dance-floor tiles light up on the beats
+  const tl = el('tiles', '<i></i>'.repeat(18)), TC=['#ff2e88','#c6ff3a','#ffb347','#7b5cff'];
+  word(s,T(4,7),'',{el:tl,y:1460,enter:'pop',z:1,...DECO,update:(it,lt,t)=>{
+    const k=beatIdx(t), p=pulse(t,5);
+    [...tl.children].forEach((c,i)=>{ const on = rnd(i*1.7+k*3.1)>.45;
+      c.style.background = on ? TC[Math.floor(rnd(i+k*7.7)*4)] : 'rgba(255,255,255,.06)';
+      c.style.opacity = on ? (.35+.4*p).toFixed(2) : 1; });
+  }});
+  row(1460,[A(s,4,10,'FLOOR',{size:290,cls:'neonL',z:6})]);
+}
+
+/* =========================== L5 — every crack is a laser */
+{
+  const s = scene(LS(5),LS(6),'asphalt','left');
+  // lasers from the corners (behind the text)
+  const LO = [[0,1940,-62],[1080,1940,-118],[0,-20,40],[1080,-20,140]], LC=['#c6ff3a','#ff2e88','#ff2e88','#c6ff3a'];
+  const beams = LO.map((o,i)=>{ const e=fxEl(s,''); Object.assign(e.style,{width:'2300px',height:'7px',transformOrigin:'0 50%',zIndex:1,
+    background:`linear-gradient(90deg,${LC[i]},transparent)`,boxShadow:`0 0 22px ${LC[i]}`}); return e; });
+  fx.push(t=>{ const lt=t-T(5,4); beams.forEach((e,i)=>{ e.style.display = lt>=0?'block':'none'; if(lt<0) return;
+    const a = LO[i][2] + 22*Math.sin(lt*1.6+i*1.9);
+    e.style.opacity = clamp(lt/.15)*.75; e.style.transform=`translate(${LO[i][0]}px,${LO[i][1]}px) rotate(${a}deg)`; }); });
+  row(400,[A(s,5,0,'EVERY',{size:170})]);
+  row(600,[A(s,5,1,'CRACK',{size:260})]);
+  const crack = el('', `<svg width="1000" height="220" viewBox="0 0 1000 220"><polyline points="0,120 90,86 150,140 240,66 310,132 400,58 470,150 560,92 640,162 720,78 800,142 880,70 1000,112" fill="none" stroke="#f4f1ea" stroke-width="8" stroke-linejoin="bevel" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`);
+  word(s,T(5,1),'',{el:crack,y:600,enter:'none',z:7,...DECO,update:(it,lt,t)=>{
+    const pl=crack.querySelector('polyline'); pl.style.strokeDashoffset = 1-eOutCubic(clamp(lt/Math.max(.3,D(5,1))));
+    const las = t>=T(5,4); pl.style.stroke = las?'#c6ff3a':'#f4f1ea'; crack.style.filter = las?'drop-shadow(0 0 10px #c6ff3a)':'none'; }});
+  row(800,[M(s,5,2,'IS'), M(s,5,3,'A')]);
+  row(980,[A(s,5,4,'LASER,',{size:260,cls:'neonL'})]);
+  row(1170,[M(s,5,5,'AND'), M(s,5,6,'THE')]);
+  row(1370,[A(s,5,7,'BASS',{size:300,color:'#ff2e88',css:{textShadow:'10px 10px 0 #5a0f33'},update:(it,lt,t)=>addT(it,`scale(${1+.16*pulse(t,9)})`)})]);
+  row(1600,[M(s,5,8,'IS'), A(s,5,9,'HITTIN’',{size:150}), A(s,5,10,'MORE',{size:170,cls:'sa'})],30);
+}
+
+/* =========================== L6 — the weird shit's loadin' */
+{
+  const s = scene(LS(6),LS(7),'asphalt','up');
+  row(380,[TAG(s,6,0,'YEAH,'), M(s,6,1,'THE')],28);
+  row(560,[wonky(letters(s,T(6,2),'WEIRD',{size:230,lcls:'anton',color:'#ff2e88',lanim:'slam',delay:spread(D(6,2),5)}),22,.16,21)]);
+  row(760,[A(s,6,3,'SHIT’S',{size:190})]);
+  row(940,[A(s,6,4,'LOADIN’,',{size:190,cls:'sl'})]);
+  const bar = el('lbar','<i></i><b>0%</b>');
+  word(s,T(6,4)+.05,'',{el:bar,y:1085,x:CX-60,enter:'growX',grow:.2,z:4,...DECO,update:(it,lt,t)=>{
+    const p = eInOut(clamp((t-T(6,4))/Math.max(.5,T(6,10)-T(6,4))));
+    bar.firstChild.style.width = (p*100).toFixed(1)+'%'; bar.lastChild.textContent = Math.round(p*100)+'%'; }});
+  row(1260,[M(s,6,5,'I'), A(s,6,6,'DON’T',{size:140}), A(s,6,7,'EVEN',{size:140})],28);
+  row(1420,[M(s,6,8,'NEED'), M(s,6,9,'A')]);
+  row(1590,[A(s,6,10,'PLAN',{size:240,cls:'sp'})]);
+  word(s,E(6,10)+.05,'',{el:el(''),y:1590,x:CX,rot:-7,enter:'growX',grow:.18,z:7,...DECO,css:{width:'600px',height:'24px',background:'#c6ff3a',borderRadius:'12px',boxShadow:'0 0 14px #c6ff3a'}});
+}
+
+/* =========================== L7 — let the night do whatever it can */
+{
+  const s = scene(LS(7),LS(8),'night','up');
+  const stars = [...Array(46)].map((_,i)=>{ const e=fxEl(s,''); const z=3+rnd(i+.4)*6;
+    Object.assign(e.style,{width:z+'px',height:z+'px',borderRadius:'50%',background:i%5?'#f4f1ea':'#ff2e88',zIndex:1}); return e; });
+  fx.push(t=>{ const lt=t-LS(7); stars.forEach((e,i)=>{ e.style.opacity=(clamp(lt*1.5-rnd(i+.2))*(.35+.65*Math.abs(Math.sin(t*1.4+i)))).toFixed(2);
+    place(e,rnd(i+.1)*1080,rnd(i+.6)*1920 - lt*14); }); });
+  row(500,[M(s,7,0,'LET'), M(s,7,1,'THE')]);
+  row(720,[A(s,7,2,'NIGHT',{size:300,cls:'neonW'})]);
+  row(930,[M(s,7,3,'DO')]);
+  row(1120,[letters(s,T(7,4),'WHATEVER',{size:200,lcls:'anton',color:'#ffb347',lanim:'pour',delay:spread(D(7,4)+.2,8)})]);
+  row(1350,[A(s,7,5,'IT',{size:220}), A(s,7,6,'CAN',{size:220,cls:'sp'})],40);
+}
+
+/* =========================== chorus: no plan, no brakes, let the night spin slow */
+function chorus(l, v){
+  const s = scene(LS(l),LS(l+1),'asphalt','left');
+  const c1 = v?'neonL':'neonP', c2 = v?'neonP':'neonL';
+  const neon = (w,h,c) => wd(s,l,w,h,{font:'mt',cls:c,size:150,enter:'none',update:(it,lt)=>flick(it,lt)});
+  row(470,[neon(0,'NO',c1), neon(1,'PLAN,',c1)],50);
+  row(720,[neon(2,'NO',c2), neon(3,'BRAKES,',c2)],50);
+  row(930,[M(s,l,4,'LET'), M(s,l,5,'THE')]);
+  row(1100,[A(s,l,6,'NIGHT',{size:220,cls:v?'sl':'sp'})]);
+  const SP = Math.max(1.2, E(l,8)-T(l,7)+.4);
+  row(1340,[A(s,l,7,'SPIN',{size:260,cls:'sa',update:(it,lt)=>{ const a=360*eInOut(clamp(lt/SP)); addT(it,`rotate(${a}deg) scale(${1-.55*Math.abs(Math.sin(a*Math.PI/180))})`); }})]);
+  row(1570,[letters(s,T(l,8),'SLOW',{size:210,lcls:'anton',lanim:'pop',delay:i=>i*Math.max(.12,D(l,8)/4),css:{letterSpacing:'.12em'}})]);
+  return s;
+}
+
+/* =========================== something in my head makes me lose control */
+function control(l, end){
+  const s = scene(LS(l),end,'haze','left');
+  row(430,[A(s,l,0,'SOMETHING',{size:200})]);
+  row(610,[M(s,l,1,'IN'), M(s,l,2,'MY')]);
+  const ring = el('', `<svg width="430" height="430" viewBox="0 0 430 430"><circle cx="215" cy="215" r="200" fill="none" stroke="#ff2e88" stroke-width="8" stroke-dasharray="30 22"/></svg>`);
+  word(s,T(l,3),'',{el:ring,y:820,enter:'pop',z:2,...DECO,update:(it,lt)=>addT(it,`rotate(${lt*40}deg)`)});
+  row(820,[A(s,l,3,'HEAD',{size:200,cls:'neonA',z:6})]);
+  row(1100,[M(s,l,4,'MAKES'), M(s,l,5,'ME')]);
+  row(1270,[A(s,l,6,'LOSE',{size:220,update:(it,lt)=>addT(it,`rotate(${Math.sin(lt*7)*6*clamp(lt/.6)}deg)`)})]);
+  row(1490,[letters(s,T(l,7),'CONTROL',{size:230,lcls:'anton',color:'#ff2e88',lanim:'slam',delay:spread(D(l,7),7),
+    css:{textShadow:'9px 9px 0 #5a0f33'},exit:{type:'scatter',at:E(l,7)+.2}})]);
+  return s;
+}
+
+chorus(8,0);
+control(9,INST);
+
+/* =========================== instrumental: the neon sign */
+function sign(s,t0,big=1){
+  const glow = (it,lt,t) => { flick(it,lt,.5); it.el.style.filter = `brightness(${(1+.45*pulse(t,6)).toFixed(3)})`; };
+  word(s,t0,'NO PLAN,',{font:'mt',cls:'neonP reflect',size:Math.round(170*big),y:760,x:CX,enter:'none',update:glow});
+  word(s,t0+.55,'NO BRAKES',{font:'mt',cls:'neonL reflect',size:Math.round(120*big),y:1100,x:CX,enter:'none',update:glow});
+}
+{
+  const s = scene(INST,LS(10),'night','up');
+  sign(s,INST+.15);
+}
+
+/* =========================== L10 — sidewalk's tiltin' through the haze  (tilt starts) */
+function fog(s,t0,t1){
+  const F = [...Array(6)].map((_,i)=>{ const e=fxEl(s,''); Object.assign(e.style,{width:'1100px',height:'520px',borderRadius:'50%',zIndex:i%2?8:1,
+    background:'radial-gradient(ellipse,rgba(200,170,230,.20) 0%,transparent 65%)'}); return e; });
+  fx.push(t=>{ const lt=t-t0; F.forEach((e,i)=>{ e.style.display = (t>=t0-.3 && t<t1)?'block':'none';
+    place(e,((rnd(i+.3)*1600 + lt*(40+rnd(i)*50))%1800)-360, 300+i*270); }); });
+}
+{
+  const s = scene(LS(10),LS(11),'haze','up');
+  fog(s,LS(10),LS(11));
+  row(470,[A(s,10,0,'SIDEWALK’S',{size:180})]);
+  row(690,[A(s,10,1,'TILTIN’,',{size:250,cls:'sa'})]);
+  row(900,[A(s,10,2,'NEON’S',{size:150,color:'#ffe6f2',update:(it,lt)=>{ const n=clamp(lt/.8); it.el.style.textShadow=`0 0 6px #ff2e88,0 0 18px #ff2e88,0 ${(30*n).toFixed(0)}px ${(18*n).toFixed(0)}px rgba(255,46,136,.7),0 ${(70*n).toFixed(0)}px ${(40*n).toFixed(0)}px rgba(255,46,136,.4)`; }}), A(s,10,3,'BLEEDIN’',{size:150,color:'#ffe6f2',update:(it,lt)=>{ const n=clamp(lt/.8); it.el.style.textShadow=`0 0 6px #ff2e88,0 0 18px #ff2e88,0 ${(30*n).toFixed(0)}px ${(18*n).toFixed(0)}px rgba(255,46,136,.7),0 ${(70*n).toFixed(0)}px ${(40*n).toFixed(0)}px rgba(255,46,136,.4)`; }})],34);
+  row(1100,[M(s,10,4,'THROUGH'), M(s,10,5,'THE')]);
+  row(1320,[A(s,10,6,'HAZE',{size:300,color:'#e7d8f5',update:(it,lt)=>{ it.el.style.filter=`blur(${(10*(1-eOutCubic(clamp(lt/1.2)))+1.5).toFixed(2)}px)`; }})]);
+}
+
+/* =========================== L11 — strangers laughin' … stuck inside a phase */
+{
+  const s = scene(LS(11),LS(12),'haze','left');
+  fog(s,LS(11),LS(12));
+  row(420,[A(s,11,0,'STRANGERS',{size:200})]);
+  row(640,[wonky(letters(s,T(11,1),'LAUGHIN’',{size:220,lcls:'anton',color:'#ff2e88',lanim:'pop',delay:spread(D(11,1),8)}),10,.3,40)]);
+  [[150,860,-12],[910,860,10],[160,1270,8],[900,1270,-8]].forEach(([x,y,r],i)=>
+    word(s,T(11,1)+.12+i*.16,'HA',{font:'sm',size:58,x,y,rot:r,color:'#c6ff3a',enter:'pop',...DECO}));
+  row(860,[M(s,11,2,'LIKE'), M(s,11,3,'WE’RE')]);
+  row(1050,[A(s,11,4,'STUCK',{size:230,cls:'boxed',update:(it,lt,t)=>{ if(t<E(11,4)+.3) addT(it,`translateX(${(Math.sin(t*55)*5).toFixed(1)}px)`); }})]);
+  row(1270,[M(s,11,5,'INSIDE'), M(s,11,6,'A')]);
+  row(1470,[A(s,11,7,'PHASE',{size:260,update:(it,lt)=>{
+    const n=Math.floor(clamp(lt/.6)*5), sh=[]; for(let k=1;k<=n;k++) sh.push(`0 ${k*26}px 0 rgba(${k%2?'255,46,136':'198,255,58'},${(0.5-k*.08).toFixed(2)})`);
+    it.el.style.textShadow = sh.join(',')||'none'; }})]);
+}
+
+/* =========================== L12 — corner store lights */
+{
+  const s = scene(LS(12),LS(13),'store','up');
+  word(s,T(12,0),'OPEN',{font:'mt',cls:'neonP',size:100,x:760,y:330,rot:-4,enter:'none',...DECO,update:(it,lt,t)=>{
+    flick(it,lt); if(lt>=.42 && Math.floor(t*8)%11===0) it.el.style.opacity=.35; }});
+  row(540,[A(s,12,0,'CORNER',{size:170}), A(s,12,1,'STORE',{size:170})],34);
+  row(760,[A(s,12,2,'LIGHTS',{size:250,cls:'neonL',update:(it,lt)=>flick(it,lt)})]);
+  row(950,[M(s,12,3,'GOT'), M(s,12,4,'ME')]);
+  row(1120,[A(s,12,5,'TALKIN’',{size:180,cls:'bubble',enter:'pop'})]);
+  row(1310,[M(s,12,6,'TO'), M(s,12,7,'THE')]);
+  row(1490,[A(s,12,8,'GLASS',{size:270,cls:'glass',update:(it,lt)=>{ it.el.style.backgroundPosition = `${110-((lt*70)%160)}% 0`; }})]);
+}
+
+/* =========================== L13 — no clock watchin' */
+{
+  const s = scene(LS(13),LS(14),'sodium','left');
+  row(390,[TAG(s,13,0,'NO'), A(s,13,1,'CLOCK',{size:220})],34);
+  const ck = el('', '<div class="clock"><i class="hh"></i><i class="mh"></i><b></b></div>');
+  const T0 = T(13,1), TA = T(13,7);
+  word(s,T0,'',{el:ck,y:700,x:CX,enter:'pop',z:3,...DECO,update:(it,lt,t)=>{
+    const m = 40*(t-T0) + 900*Math.pow(Math.max(0,t-TA),2);
+    ck.querySelector('.mh').style.transform=`rotate(${m}deg)`; ck.querySelector('.hh').style.transform=`rotate(${60+m/12}deg)`; }});
+  row(1000,[A(s,13,2,'WATCHIN’,',{size:170})]);
+  row(1170,[M(s,13,3,'LET'), M(s,13,4,'THE')]);
+  row(1330,[A(s,13,5,'WHOLE',{size:150}), A(s,13,6,'DAMN',{size:150,cls:'sp'})],30);
+  row(1520,[A(s,13,7,'HOUR',{size:210,cls:'sa'}), A(s,13,8,'PASS',{size:210,enter:'slideR'})],36);
+}
+
+/* =========================== L14 — walkin' past the flash, movin' fast */
+{
+  const s = scene(LS(14),LS(15),'asphalt','up');
+  const lines = [...Array(14)].map((_,i)=>{ const e=fxEl(s,''); Object.assign(e.style,{height:(3+rnd(i)*5)+'px',width:(200+rnd(i+.5)*500)+'px',zIndex:1,
+    background:i%3?'rgba(244,241,234,.5)':'#c6ff3a'}); return e; });
+  fx.push(t=>{ const lt=t-T(14,4); lines.forEach((e,i)=>{ e.style.display=lt>=0?'block':'none'; if(lt<0) return;
+    const sp=2400+rnd(i+.2)*1800; place(e,1500-((lt*sp+rnd(i+.8)*2200)%2800),300+rnd(i+.4)*1400); }); });
+  row(480,[A(s,14,0,'WALKIN’',{size:210})]);
+  row(680,[M(s,14,1,'PAST'), M(s,14,2,'THE')]);
+  row(880,[A(s,14,3,'FLASH,',{size:300,cls:'neonW',enter:'cut'})]);
+  row(1140,[A(s,14,4,'MOVIN’',{size:210,update:(it,lt)=>addT(it,'skewX(-14deg)')})]);
+  row(1450,[A(s,14,5,'FAST',{size:300,cls:'sl',enter:'slideR',update:(it,lt)=>addT(it,'skewX(-10deg)')})]);
+}
+
+/* =========================== L15 — no fucks given … kickin' ass */
+{
+  const s = scene(LS(15),LS(16),'night','left');
+  row(440,[TAG(s,15,0,'NO'), A(s,15,1,'FUCKS',{size:260,cls:'sp'})],34);
+  row(640,[A(s,15,2,'GIVEN,',{size:210,enter:'stamp'})]);
+  row(830,[TAG(s,15,3,'YEAH,',{c:'ta'}), M(s,15,4,'I’M')],28);
+  row(1000,[A(s,15,5,'STRAIGHT',{size:210})]);
+  row(1210,[A(s,15,6,'KICKIN’',{size:230,cls:'sa',enter:'slideR'})]);
+  row(1490,[A(s,15,7,'ASS',{size:300,cls:'sp',enter:'stamp'})]);
+}
+
+/* =========================== L16 — no master plan, no straight line */
+{
+  const s = scene(LS(16),LS(17),'asphalt','up');
+  row(430,[TAG(s,16,0,'NO'), A(s,16,1,'MASTER',{size:200})],34);
+  row(650,[A(s,16,2,'PLAN,',{size:260,cls:'sp'})]);
+  const ln = el('', '<svg width="880" height="200" viewBox="0 0 880 200"><path d="M0 100 L880 100" stroke="#c6ff3a" stroke-width="12" fill="none" stroke-linecap="round"/></svg>');
+  word(s,T(16,4),'',{el:ln,y:910,x:CX,enter:'growX',grow:.3,z:3,...DECO,css:{filter:'drop-shadow(0 0 10px #c6ff3a)'},update:(it,lt,t)=>{
+    const a = 70*eOutCubic(clamp((t-T(16,5))/.8)); let d='M0 '+(100).toFixed(1);
+    for(let x=0;x<=880;x+=20) d+=` L${x} ${(100+a*Math.sin(x/880*Math.PI*6+t*5)).toFixed(1)}`;
+    ln.querySelector('path').setAttribute('d',d); }});
+  row(1150,[TAG(s,16,3,'NO',{c:'tl'})]);
+  row(1320,[A(s,16,4,'STRAIGHT',{size:210})]);
+  const LN5 = letters(s,T(16,5),'LINE',{size:270,lcls:'anton',color:'#c6ff3a',lanim:'pop',delay:spread(D(16,5),4)});
+  LN5.letters.forEach((L,i)=>{ L.dataset.dy=(Math.sin(i*1.6)*.12).toFixed(3); L.dataset.r=(Math.cos(i*1.6)*10).toFixed(1); });
+  row(1540,[LN5]);
+}
+
+/* =========================== L17 — just the static in my head keepin' time */
+{
+  const s = scene(LS(17),LS(18),'static','left');
+  fx.push(t=>{ if(t>=LS(17)-.3 && t<LS(18)){ const f=Math.floor(t*15); s.bg.style.backgroundPosition=`${Math.floor(rnd(f)*256)}px ${Math.floor(rnd(f+.5)*256)}px`; } });
+  row(440,[M(s,17,0,'JUST'), M(s,17,1,'THE')]);
+  row(650,[A(s,17,2,'STATIC',{size:280,update:(it,lt,t)=>{
+    const f=Math.floor(t*20), a=(rnd(f)-.5)*18, b=(rnd(f+.3)-.5)*10;
+    it.el.style.textShadow=`${a.toFixed(1)}px ${b.toFixed(1)}px 0 rgba(255,46,136,.85),${(-a).toFixed(1)}px ${(-b).toFixed(1)}px 0 rgba(198,255,58,.75)`;
+    if(rnd(f+.9)>.8) addT(it,`translateX(${((rnd(f+.1)-.5)*30).toFixed(1)}px)`); }})]);
+  row(870,[M(s,17,3,'IN'), M(s,17,4,'MY')]);
+  row(1050,[A(s,17,5,'HEAD',{size:260})]);
+  row(1270,[A(s,17,6,'KEEPIN’',{size:190})]);
+  row(1510,[A(s,17,7,'TIME',{size:260,cls:'sa',update:(it,lt,t)=>addT(it,`scale(${1+.1*pulse(t,8)})`)})]);
+  const d4 = el('dots4','<i></i>'.repeat(4));
+  word(s,T(17,6),'',{el:d4,y:1680,x:CX,enter:'pop',z:3,...DECO,update:(it,lt,t)=>{
+    const k=beatIdx(t); [...d4.children].forEach((c,i)=>{ c.style.background = (k>=0 && k%4===i) ? '#ffb347' : 'transparent'; }); }});
+}
+
+chorus(18,1);
+control(19,OUT);
+
+/* =========================== outro: the sign, then power off */
+{
+  const s = scene(OUT,DUR,'night',null);
+  sign(s,OUT+.2,1.15);
+  const off = DUR-2.6;
+  word(s,OUT+1.3,'let the night do whatever it can',{font:'sm',size:40,y:1400,x:CX,color:'#8f879c',enter:'pop',...DECO,css:{textTransform:'none'}});
+  fx.push(t=>{ if(t<off) return; const lt=t-off;
+    const o = lt<.6 ? FL[Math.floor(lt*24)%FL.length] : clamp(1-(lt-.6)/.8);
+    s.content.style.opacity = o; });
+}
+scenes[scenes.length-1].opts.revealAt = DUR-3;
+
+/* =========================== the tilt: the sidewalk tilts (verse 2) and rocks again in the last chorus */
+const TA1=T(10,1), TB1=LS(14), TA2=LS(18), TB2=OUT;
+const tiltAt = t => {
+  if(t>=TA1-.1 && t<TB1) return eInOut(clamp((t-TA1)/1.4)) * clamp((TB1-t)/.6) * (-4.5 + 2.5*Math.sin((t-TA1)*1.2));
+  if(t>=TA2 && t<TB2)   return eInOut(clamp((t-TA2)/1.5)) * clamp((TB2-t)/.6) * (3*Math.sin((t-TA2)*1.1));
+  return 0;
+};
+fx.push(t=>{ const a=tiltAt(t); if(!a) return; scenes.forEach(s=>{ if(s.el.style.display!=='none') s.content.style.transform += ` rotate(${a.toFixed(3)}deg)`; }); });
+
+kineticStart({
+  hits: [[T(3,9),16],[T(5,7),18],[T(8,0),22],[T(8,3),18],[T(9,6),16],[T(9,7),20],
+         [T(14,3),22],[T(15,1),18],[T(15,7),26],[T(18,0),22],[T(18,3),18],[T(19,7),20]],
+  flashes: [T(8,0),T(14,3),T(15,7),T(18,0)],
+  beatAmp: s => 2+6*s,
+});
+</script>
+</body>
+</html>

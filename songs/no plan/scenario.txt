@@ -1,0 +1,137 @@
+# No Plan, No Brakes — scenariusz teledysku (wersja 1, do akceptacji)
+#
+# STYL: "neonowy rysunek kreską". Cały świat narysowany świecącymi liniami (jak neonówki)
+# na ciemnym, mokrym asfalcie. Paleta: asfalt #0d0f14, róż #ff2e88, limonka #c6ff3a,
+# bursztyn #ffb347 (latarnie), lodowy błękit #9fc7ff (szyby), fiolet #7b5cff (daleki plan miasta).
+# Fonty: Anton (główne słowa), Space Mono (drobne słowa, tagi), Monoton (neon refrenu).
+#
+# BOHATER: prosta zielona (limonkowa) postać z kresek: głowa-kółko, tułów, ręce, nogi.
+# Bez twarzy, tylko usta otwierające się przy śpiewie. Zawsze ta sama, zawsze zielona.
+# MOTYW PRZEWODNI: marsz przez miasto. Bohater cały czas idzie bez planu; ujęcie z boku z przesuwającym się
+# miastem wraca w kolejnych częściach (przerwa, 2. zwrotka, outro).
+# SCENA ŚPIEWU (bohater z mikrofonem w świetle reflektora) wraca w każdej części: L3, L4b, w 2. zwrotce (propozycja: L15),
+# i można ją wpleść w refreny.
+# Plany przeplatają się: szeroki (bohater mały, świat duży) i bliski (bohater duży, w kadrze do pasa).
+#
+# TEKST jest częścią świata: szyldy, billboardy, tabliczki, szyby, odbicia w kałużach.
+# Jeśli słowa nie da się sensownie "powiesić" na czymś w scenie, pojawia się jak w kinetic.html.
+#
+# ZASADY: jedna ciągła noc, jedna droga. Kamera spokojna; cięcia na beatach.
+# Błyski pełnoekranowe najwyżej kilka w całym klipie. Ważny tekst w pasie y≈300-1650.
+# Linijki numerowane od 0 jak w timings (L0 = "No map, no pin...").
+
+== INTRO (0 - L0) ==   [GOTOWE]
+Pusta ulica nocą, szeroki plan. Latarnie zapalają się po kolei w rytm (od prawej do lewej).
+Na środku stoi bohater, mały, w świetle jednej latarni.
+
+== L0  No map, no pin, no clue where I'm goin' ==   [GOTOWE]
+Szeroki plan, ulica. Bohater rozgląda się (głowa w lewo / w prawo na beatach).
+- NO MAP: na znaku informacyjnym przy drodze (tablica z mapą), mapa przekreślona.
+- NO PIN: znacznik lokalizacji (pinezka z mapy) spada z nieba, odbija się i gaśnie.
+- NO CLUE: znak zapytania z neonu nad głową bohatera.
+- WHERE I'M GOIN': strzałki drogowskazu kręcą się we wszystkie strony.
+
+== L1  Empty pocket full of nothing and a rhythm that's growin' ==   [GOTOWE, wersja 2]
+Ujęcie z boku: kamera jedzie obok bohatera, który idzie w prawo (krok na każdy beat).
+Miasto przesuwa się warstwami: daleko wieżowce, bliżej sklepy z witrynami, z przodu latarnie i chodnik.
+- Słowa to zgaszone neony nad dachami: widać kontur, zapalają się, gdy są śpiewane, i odjeżdżają z miastem.
+- RHYTHM / THAT'S GROWIN': witryny błyskają w rytm coraz mocniej, bohater idzie coraz bardziej sprężyście.
+Na końcu linijki bohater macha na taksówkę (przejście do Ubera).
+
+== L2  Backseat of an Uber, yeah, I'm singin' off-key ==   [GOTOWE]
+Szeroki plan z boku: auto jedzie przez miasto (budynki, latarnie, pas jezdni).
+- BACKSEAT na billboardzie, odpływa z miastem. UBER: tabliczka na dachu, zapala się.
+- Bohater w tylnej szybie śpiewa; YEAH, I'M SINGIN' i krzywe litery OFF-KEY wylatują z okna, ♪ ♫.
+
+== L3  Driver's starin' in the mirror like "who let this bitch free?" ==   [GOTOWE, wersja 2]
+SCENA ŚPIEWU: zbliżenie, bohater śpiewa do mikrofonu w różowym świetle reflektora, w tle rozmyte światła.
+Wolna ręka gestykuluje na ważnych słowach (wskazuje na "who", w górę na "bitch").
+Tekst nad głową: najpierw DRIVER'S STARIN' IN THE MIRROR, potem LIKE "WHO LET THIS BITCH FREE?".
+
+== L4  Step out on the pavement, turn the sidewalk to a floor ==   [GOTOWE, wersja 2: dwie sceny]
+a) "Step out on the pavement": bohater wysiada, auto odjeżdża, idzie chodnikiem; każdy krok zapala płytę pod stopą.
+b) "turn the sidewalk to a floor": SCENA ŚPIEWU (mikrofon); wskazuje w dół na SIDEWALK, ręka w górę na FLOOR.
+W L5 bohater od początku tańczy na w pełni rozświetlonym chodniku-parkiecie.
+
+== L5  Every crack is a laser, and the bass is hittin' more ==   [GOTOWE]
+Bliski plan na chodnik i nogi bohatera, potem szerzej.
+- EVERY CRACK: pęknięcia między płytami rysują się linią.
+- LASER: pęknięcia zamieniają się w zielone lasery strzelające w górę; wiązki kołyszą się.
+- BASS: okna w budynkach drżą na beatach, BASS pulsuje na fasadzie jak głośnik.
+- HITTIN' MORE: bohater tańczy (proste pozy zmieniane na beatach).
+
+== L6  Yeah, the weird shit's loadin', I don't even need a plan ==   [GOTOWE, wersja 2]
+Marsz (ujęcie z boku jak w L1), ale świat robi się dziwny: latarnie wyginają się jak z gumy, budynki się chwieją.
+- LOADIN': pasek ładowania nad ulicą wypełnia się do 100%.
+- PLAN: kartka w ręce bohatera, zgnieciona i wyrzucona w biegu; potem bohater idzie z rękami w górze.
+
+== L7  Let the night do whatever it can ==   [GOTOWE]
+Spokojniej przed refrenem. Kamera powoli unosi się w górę: nad dachami niebo, gwiazdy, księżyc.
+- NIGHT: wielki, świecący na niebie.
+- WHATEVER: litery spadają jak gwiazdy.
+- IT CAN: na dachu najwyższego budynku zaczyna się zapalać wielki neon (zapowiedź refrenu).
+
+== L8  REFREN: No plan, no brakes, let the night spin slow ==   [GOTOWE]
+Wielki neon na dachu: NO PLAN, / NO BRAKES, zapala się z mrugnięciem (jak w kinetic.html).
+Pod nim całe miasto z kresek; bohater mały na dole na ulicy, tańczy.
+- SPIN: całe miasto (budynki, ulica) powoli obraca się wokół bohatera, jak karuzela.
+- SLOW: litery pojawiają się powoli; obrót zwalnia.
+
+== L9  Something in my head makes me lose control ==   [GOTOWE]
+Zbliżenie: w głowie bohatera kręcą się dwie spirale (różowa i zielona).
+- LOSE CONTROL: postać rozdziela się na trzy kolorowe kopie (róż, błękit, zieleń), litery CONTROL się rozsypują;
+  na końcu linijki kopie składają się z powrotem.
+
+== PRZERWA INSTRUMENTALNA (koniec L9 - L10, ok. 39-46 s) ==   [GOTOWE]
+Spokojne ujęcie: neon z refrenu odbity w wielkiej kałuży. Bohater idzie przez kadr od lewej
+do prawej, odbicie idzie razem z nim. Neon pulsuje na beatach. Zaczyna się mgła.
+
+== L10  Sidewalk's tiltin' through the haze ==   [GOTOWE]
+Szeroki plan, mgła (miękkie fioletowe plamy).
+- TILTIN': cały świat (ulica, budynki, bohater) przechyla się o kilka stopni i lekko buja;
+  bohater balansuje rękami. Przechył trwa do końca L13 (jak w kinetic.html).
+- HAZE: rozmyty napis wyłania się z mgły.
+
+== L11  Strangers laughin' like we're stuck inside a phase ==   [GOTOWE]
+Szeroki plan: przechodnie (białe sylwetki z kresek, inne niż bohater) mijają go i śmieją się.
+- LAUGHIN': nad przechodniami wyskakują HA HA.
+- STUCK INSIDE A PHASE: ruch zapętla się: ci sami przechodnie przechodzą drugi i trzeci raz
+  (dosłownie "zapętleni"), PHASE z echem jak w kinetic.html.
+
+== L12  Corner store lights got me talkin' to the glass ==   [GOTOWE]
+Sklep na rogu: witryna z neonem OPEN, zielone światło jarzeniówek.
+- LIGHTS: jarzeniówki w sklepie zapalają się z mrugnięciem.
+- TALKIN' TO THE GLASS: bliski plan, bohater stoi przy szybie i gada do swojego odbicia;
+  odbicie odpowiada (TALKIN' w dymku), GLASS jako odblask na szybie.
+
+== L13  No clock watchin', let the whole damn hour pass ==   [GOTOWE]
+Uliczny zegar na słupie, bohater przechodzi przed nim przez kadr.
+- WHOLE DAMN HOUR PASS: wskazówki wariują, niebo powoli jaśnieje i ciemnieje, okna mrugają (bez błysków).
+
+== L14  Walkin' past the flash, movin' fast ==   [GOTOWE]
+- WALKIN' PAST THE FLASH: ktoś z przechodniów robi zdjęcie: błysk aparatu (1 błysk).
+- MOVIN' FAST: bohater przyspiesza w bieg, miasto rozmywa się w smugi prędkości, FAST wjeżdża z boku.
+
+== L15  No fucks given, yeah, I'm straight kickin' ass ==   [GOTOWE]
+SCENA ŚPIEWU (jak L3): mikrofon, reflektor, gesty wolnej ręki; ASS jako pieczątka i ręka w górze.
+
+== L16  No master plan, no straight line ==   [GOTOWE, wersja 2: abstrakcyjna]
+Scena abstrakcyjna: na ciemnym tle niebieski plan techniczny (siatka, linijka, cyrkiel, wymiary) i jedna idealnie
+prosta zielona linia. Na "no" plan rozsypuje się i spada. "No straight line": linia urywa się z linijki, wije się,
+robi pętle, drga z basem i zostawia kolorowe smugi; na "line" zwija się w spiralę.
+
+== L17  Just the static in my head keepin' time ==   [GOTOWE, wersja 2]
+Ściana 6 telewizorów (2x3) na cały kadr. Każdy ekran pokazuje kawałek tekstu: JUST THE / STATIC / IN MY / HEAD /
+KEEPIN' / TIME. Ekran szumi, dopóki jego słowo nie zostanie zaśpiewane. Na ekranie HEAD śpiewa głowa bohatera.
+KEEPIN' TIME: ekrany rozjaśniają się po kolei na beatach. Bohater ogląda z dołu.
+
+== L18  REFREN 2: No plan, no brakes, let the night spin slow ==   [GOTOWE]
+Jak refren 1 (neon na dachu, miasto się obraca), ale ze zmienionymi kolorami
+(NO PLAN na zielono, NO BRAKES na różowo) i z lekkim bujaniem kadru.
+
+== L19  Something in my head makes me lose control ==   [GOTOWE]
+Jak L9 (głowa, rozpad kresek), ale na końcu bohater zostaje rozsypany.
+
+== OUTRO (koniec L19 - koniec utworu, ok. 84-99 s) ==   [GOTOWE]
+Ulica jak w intro, nad nią neon NO PLAN, / NO BRAKES pulsuje. Bohater odchodzi w głąb ulicy, coraz mniejszy, i znika.
+Na końcu latarnie gasną po kolei, neon gaśnie z migotaniem, obraz ciemnieje.
