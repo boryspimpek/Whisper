@@ -45,18 +45,12 @@ Utwórz `songs/<piosenka>/kinetic.html`, który zawiera **tylko**:
 
 ## 2. Zasady reżyserskie (wypracowane z autorem)
 
-1. **Napisy są gwiazdą.** Tło to jedna warstwa pod spodem; tam, gdzie leży tekst, ma być spokojne lub przyciemnione.
-2. **Słowo robi to, co znaczy:** fly odlatuje, down spada, slowing zwalnia, burn płonie, skreślone zostaje zgniecione.
-   Szukaj takich słów w każdej linijce. To najmocniejszy chwyt.
-3. **Hierarchia:** spójniki i przyimki są małe i ciche (często odpadają jako pierwsze), kluczowe słowa duże i mocne.
-4. **Spójność ponad efekciarstwo:** jeden język wizualny na cały klip. Autor odrzucił wstawkę 3D, bo psuła spójność.
+1. **Spójność ponad efekciarstwo:** jeden język wizualny na cały klip.
    Three.js tylko na wyraźną prośbę.
-5. **Kamera spokojna:** reaguje tylko na słowa o rozmiarze ≥180 px, przejście ok. 1,1 s, najazd ≤ 1.07,
-   odjazd do pełnego kadru przed końcem sceny. Autor ocenił szybszą kamerę jako „nerwową”.
-6. **Synchronizacja:** ważne wejścia na `T()`, długie efekty na `D()` (litery rozłożone na czas trwania słowa).
+2. **Synchronizacja:** ważne wejścia na `T()`, długie efekty na `D()` (litery rozłożone na czas trwania słowa).
    Wstrząs na beatach skalowany przez `beat_strength`.
-7. **Bezpieczeństwo:** pełnoekranowe błyski i zmiany jasności najwyżej ok. 3 na sekundę (epilepsja fotogenna).
-8. **Kadr 9:16:** ważny tekst w y≈300–1650, maxw ≤ 920–980 px; dół i prawy brzeg zasłania interfejs TikToka i Reels.
+3. **Bezpieczeństwo:** pełnoekranowe błyski i zmiany jasności najwyżej ok. 3 na sekundę (epilepsja fotogenna).
+4. **Kadr 9:16:** ważny tekst w y≈300–1650, maxw ≤ 920–980 px; dół i prawy brzeg zasłania interfejs TikToka i Reels.
 
 ## 3. Sprawdzanie (zawsze przed oddaniem)
 
