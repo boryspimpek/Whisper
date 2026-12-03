@@ -18,7 +18,14 @@ const { spawn } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os');
 const { pathToFileURL } = require('url');
 
-const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+// Chrome: CHROME_PATH env var, else the usual install locations (Windows, macOS, Linux)
+const CHROME = process.env.CHROME_PATH || [
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  path.join(os.homedir(), 'AppData/Local/Google/Chrome/Application/chrome.exe'),
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+].find(p => fs.existsSync(p)) || 'chrome';
 const args = process.argv.slice(2);
 const FLAGS_WITH_VALUE = ['--fps', '--from', '--to', '--out', '--tabs', '--afade'];
 const opt = (name, def) => { const i = args.indexOf('--'+name); return i >= 0 ? args[i+1] : def; };

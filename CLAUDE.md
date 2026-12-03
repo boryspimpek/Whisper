@@ -15,7 +15,8 @@ pomysłów i rekomendacji, a sam ocenia efekt na żywo.
    JSON z polem `edited` (ręczne poprawki z edytora) NIE zostanie nadpisany bez `--force`.
 3. `editor.html` (otwierany w Chrome lub Edge): „Otwórz folder piosenki” → poprawki → Ctrl+S.
    Zapis tworzy JSON, `timings.js` i przy pierwszym zapisie `*.backup.json` (stan sprzed edycji).
-4. Animacja: `songs/<piosenka>/kinetic*.html` na wspólnym silniku `engine/`, robiona skillem `/kinetic`.
+4. Teledysk: `songs/<piosenka>/kinetic*.html` na wspólnym silniku `engine/`, robiony skillem `/kinetic`
+   (bez scenariusza AI pyta o kierunek, proponuje własny `scenario.txt` i buduje po jego uzgodnieniu).
 5. Render MP4: `node render.js "songs/<piosenka>/kinetic.html"` (z głównego folderu) → `<Nazwa mp3>.mp4` obok strony,
    1080x1920, 30 fps, H.264 + AAC. Chrome bez okna rysuje klatki przez `renderAt(t)` w kilku kartach naraz
    (`--tabs 4`), klatki idą prosto do ffmpeg. Opcje: `--fps 60`, `--from 10 --to 14` (próbka; dźwięk wycinka jest
@@ -43,5 +44,6 @@ pomysłów i rekomendacji, a sam ocenia efekt na żywo.
 ## Środowisko
 
 Windows, Python z torch/torchaudio (CPU), demucs, sherpa-onnx, librosa; Node 24; ffmpeg 9.1;
-Chrome w `C:/Program Files/Google/Chrome/Application/chrome.exe` (zrzuty ekranu w trybie bez okna).
+Chrome w `C:/Program Files/Google/Chrome/Application/chrome.exe` (zrzuty ekranu w trybie bez okna);
+skrypty szukają go same w typowych miejscach (Windows/macOS/Linux) albo biorą ze zmiennej `CHROME_PATH`.
 Nazwy plików mają spacje: zawsze w cudzysłowie; w HTML `src="Nazwa%20Piosenki.mp3"`.

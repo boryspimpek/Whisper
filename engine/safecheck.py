@@ -11,10 +11,16 @@ after its entrance and in the middle of its time on screen (camera moves include
 Decorations are not checked. Only reports; nothing is changed. Exit code 1 when something sticks out.
 See the zones on screenshots: python engine/sheet.py <page> --safe ...
 """
-import html, json, re, subprocess, sys
+import html, json, os, re, shutil, subprocess, sys
 from pathlib import Path
 
-CHROME = r"C:/Program Files/Google/Chrome/Application/chrome.exe"
+# Chrome: CHROME_PATH env var, else the usual install locations (Windows, macOS, Linux)
+CHROME = os.environ.get("CHROME_PATH") or next((p for p in [
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+    str(Path.home() / "AppData/Local/Google/Chrome/Application/chrome.exe"),
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+] if Path(p).exists()), None) or shutil.which("google-chrome") or shutil.which("chromium") or "chrome"
 
 
 def where(page, t0):

@@ -1,0 +1,11 @@
+# Lyrics sync (sync_lyrics.py)
+numpy
+librosa
+soundfile
+torch
+torchaudio
+demucs
+sherpa-onnx
+
+# Engine checks (engine/sheet.py, engine/regress.py)
+pillow
