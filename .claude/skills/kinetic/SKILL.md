@@ -69,13 +69,11 @@ silnik jej już nie ma (np. `decor`, `wordSeq`, `fogLayer`, `sceneFx`, `enter:'f
 7. **Odstępy w napisach niezwiązanych ze śpiewem** (tytuły, podpisy, plansze): wiersze 60–100 ms, słowa 40–70 ms,
    litery 20–40 ms, całe odsłonięcie ≤ ok. 0,8 s. Tekst piosenki idzie za wokalem (`T()`, `spread(D())`), nie za tą regułą.
 
-**Zasady z wideo na telefon** (teledyski oglądane w feedzie: o tym, czy widz zostanie, decydują pierwsze ~3 s;
-przy nowych piosenkach, gotowych nie przerabiamy). To zawsze pełne teledyski: nie robimy krótkich wersji
-ani zapętlania (koniec nie musi wyglądać jak początek).
+
 
 8. **Mocna pierwsza klatka.** Klatka 0 to często miniatura w feedzie, a w Reels filmik startuje bez dźwięku. Od pierwszej
    klatki ma być tekst (tytuł albo kluczowe zdanie refrenu) i najmocniejszy obraz, bez długiego wejścia z czerni.
-   Długi wstęp instrumentalny wypełnij: tytuł, zapowiedź refrenu, budowanie świata.
+   Długi wstęp instrumentalny wypełnij: tytuł, zapowiedź refrenu, budowanie świata. O tym, czy widz zostanie, decydują pierwsze ~3 s;
 9. **Zmiana w obrazie co 2–4 s, w nierównych odstępach.** Wyraźna zmiana to nowe słowo, cięcie, zbliżenie, nowy element.
    Jedna linijka = jedna scena spełnia to sama, ale w przerwach instrumentalnych trzeba to zaplanować. Sam ruch tła
    albo przesuwający się świat to nie zmiana. Sprawdza to `engine/deadcheck.py` na wyrenderowanym MP4.
