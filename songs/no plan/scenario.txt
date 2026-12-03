@@ -20,16 +20,15 @@
 # Błyski pełnoekranowe najwyżej kilka w całym klipie. Ważny tekst w pasie y≈300-1650.
 # Linijki numerowane od 0 jak w timings (L0 = "No map, no pin...").
 
-== INTRO (0 - L0) ==   [GOTOWE]
-Pusta ulica nocą, szeroki plan. Latarnie zapalają się po kolei w rytm (od prawej do lewej).
-Na środku stoi bohater, mały, w świetle jednej latarni.
-
-== L0  No map, no pin, no clue where I'm goin' ==   [GOTOWE]
-Szeroki plan, ulica. Bohater rozgląda się (głowa w lewo / w prawo na beatach).
-- NO MAP: na znaku informacyjnym przy drodze (tablica z mapą), mapa przekreślona.
-- NO PIN: znacznik lokalizacji (pinezka z mapy) spada z nieba, odbija się i gaśnie.
-- NO CLUE: znak zapytania z neonu nad głową bohatera.
-- WHERE I'M GOIN': strzałki drogowskazu kręcą się we wszystkie strony.
+== INTRO + L0  No map, no pin, no clue where I'm goin' ==   [GOTOWE, wersja 2: scena śpiewu jako otwarcie]
+Cold open, SCENA ŚPIEWU od pierwszej klatki. Muzyka narasta z ciszy do uderzenia na "No" (1,58 s):
+- 0-1,6 s: ciemno, kamera w bliskim zbliżeniu na siatce mikrofonu powoli odjeżdża; neonowe kreski bohatera
+  brzęczą i zapalają się nierówno (jak rozgrzewające się neonówki).
+- "NO" (uderzenie): reflektor zapala się z mrugnięciem, wielkie NO pieczątką; bohater wyrzuca rękę w bok.
+- Każde "no" zmienia kolor reflektora (róż / limonka / bursztyn) i bohater kręci głową; MAP i PIN zostają
+  przekreślone różową kreską, przy CLUE neonowy "?" obok głowy.
+- WHERE I'M GOIN': poprzednie słowa się ścierają, strzałki krążą nad głową, GOIN' zapala się różowym neonem.
+Cięcie na L1 (marsz przez miasto).
 
 == L1  Empty pocket full of nothing and a rhythm that's growin' ==   [GOTOWE, wersja 2]
 Ujęcie z boku: kamera jedzie obok bohatera, który idzie w prawo (krok na każdy beat).
@@ -77,14 +76,19 @@ Pod nim całe miasto z kresek; bohater mały na dole na ulicy, tańczy.
 - SPIN: całe miasto (budynki, ulica) powoli obraca się wokół bohatera, jak karuzela.
 - SLOW: litery pojawiają się powoli; obrót zwalnia.
 
-== L9  Something in my head makes me lose control ==   [GOTOWE]
-Zbliżenie: w głowie bohatera kręcą się dwie spirale (różowa i zielona).
-- LOSE CONTROL: postać rozdziela się na trzy kolorowe kopie (róż, błękit, zieleń), litery CONTROL się rozsypują;
-  na końcu linijki kopie składają się z powrotem.
+== L9  Something in my head makes me lose control ==   [GOTOWE, wersja 2: scena śpiewu]
+SCENA ŚPIEWU (mikrofon, reflektor). W głowie bohatera kręcą się dwie spirale (różowa i zielona), ręka przy skroni na HEAD.
+- MAKES ME: z bohatera zaczynają się odrywać dwie kopie (róż, błękit), na razie tylko drżą.
+- LOSE CONTROL: kopie bez mikrofonu wyskakują na boki i tańczą każda po swojemu, bohater w środku śpiewa dalej
+  i wymachuje wolną ręką; reflektor zmienia kolor na każdym beacie, kadr lekko się buja, spirale kręcą się szybciej,
+  litery CONTROL drżą i się rozsypują. Na końcu linijki kopie wskakują z powrotem i scena się uspokaja.
 
-== PRZERWA INSTRUMENTALNA (koniec L9 - L10, ok. 39-46 s) ==   [GOTOWE]
-Spokojne ujęcie: neon z refrenu odbity w wielkiej kałuży. Bohater idzie przez kadr od lewej
-do prawej, odbicie idzie razem z nim. Neon pulsuje na beatach. Zaczyna się mgła.
+== PRZERWA INSTRUMENTALNA (koniec L9 - L10, ok. 40-46 s) ==   [GOTOWE, wersja 2: widok z góry]
+Jedyne ujęcie z góry w klipie: miasto jak mapa (siatka ulic, dachy, latarnie jako świecące punkty na skrzyżowaniach,
+dwa auta jeżdżą ulicami, na dwóch dachach neony NO PLAN i NO BRAKES pulsują w rytm).
+Bohater to zielona kropka: co pół beatu przechodzi jedną przecznicę i skręca losowo, zostawia świecący ślad,
+który plącze się w pętle (nawiązanie do "no map, no pin": na starcie spada na niego pinezka i zostaje w tyle).
+Kamera powoli odjeżdża i podąża za kropką. Na koniec fioletowa mgła przykrywa mapę, przejście do L10.
 
 == L10  Sidewalk's tiltin' through the haze ==   [GOTOWE]
 Szeroki plan, mgła (miękkie fioletowe plamy).
@@ -115,10 +119,11 @@ Uliczny zegar na słupie, bohater przechodzi przed nim przez kadr.
 == L15  No fucks given, yeah, I'm straight kickin' ass ==   [GOTOWE]
 SCENA ŚPIEWU (jak L3): mikrofon, reflektor, gesty wolnej ręki; ASS jako pieczątka i ręka w górze.
 
-== L16  No master plan, no straight line ==   [GOTOWE, wersja 2: abstrakcyjna]
-Scena abstrakcyjna: na ciemnym tle niebieski plan techniczny (siatka, linijka, cyrkiel, wymiary) i jedna idealnie
-prosta zielona linia. Na "no" plan rozsypuje się i spada. "No straight line": linia urywa się z linijki, wije się,
-robi pętle, drga z basem i zostawia kolorowe smugi; na "line" zwija się w spiralę.
+== L16  No master plan, no straight line ==   [GOTOWE, wersja 3: klubowy neon]
+Scena abstrakcyjna przez całą linijkę: od pierwszego "no" neonowa linia wije się po całym kadrze w rytm basu
+i zostawia tęczowe smugi (róż, bursztyn, limonka, błękit, fiolet). Kolor linii zmienia się na każdym beacie,
+na stopie linia grubieje, tło lekko świeci kolorem beatu. Na drugim "no" dochodzi lustrzane odbicie linii
+(kalejdoskop), a na "line" obie zwijają się w spiralę.
 
 == L17  Just the static in my head keepin' time ==   [GOTOWE, wersja 2]
 Ściana 6 telewizorów (2x3) na cały kadr. Każdy ekran pokazuje kawałek tekstu: JUST THE / STATIC / IN MY / HEAD /
@@ -130,8 +135,19 @@ Jak refren 1 (neon na dachu, miasto się obraca), ale ze zmienionymi kolorami
 (NO PLAN na zielono, NO BRAKES na różowo) i z lekkim bujaniem kadru.
 
 == L19  Something in my head makes me lose control ==   [GOTOWE]
-Jak L9 (głowa, rozpad kresek), ale na końcu bohater zostaje rozsypany.
+Jak L9 (scena śpiewu, kopie tańczą na boki), ale kopie już nie wracają: bohater zostaje rozdzielony.
 
-== OUTRO (koniec L19 - koniec utworu, ok. 84-99 s) ==   [GOTOWE]
-Ulica jak w intro, nad nią neon NO PLAN, / NO BRAKES pulsuje. Bohater odchodzi w głąb ulicy, coraz mniejszy, i znika.
-Na końcu latarnie gasną po kolei, neon gaśnie z migotaniem, obraz ciemnieje.
+== OUTRO (koniec L19 - koniec utworu, ok. 84-98 s) ==   [GOTOWE, wersja 2: koncert]
+Trzy kopie z L19 to teraz zespół: zielony śpiewa przy statywie, różowy gra na perkusji na podeście
+(pałeczki na półbeatach, talerze na mocnych beatach), błękitny gra na gitarze (na kulminacji macha głową).
+Kamera odjeżdża od twarzy śpiewającego (ciągłość z L19) i pokazuje scenę: nad nią neon NO PLAN, / NO BRAKES,
+reflektory na kratownicy kręcą się i zmieniają kolory na beatach, na dole tłum z kresek podskakuje, część z rękami w górze.
+W tłumie świecą telefony. Co frazę (4 beaty) dzieje się coś nowego:
+- 87,4 s: fontanny iskier po bokach sceny.
+- 88,8 s: trzy wielkie neonowe piłki wpadają w tłum i odbijają się na rękach w rytm.
+- 89,7 s: solo gitarzysty: wychodzi do przodu, odchyla się, wszystkie reflektory na nim (białe), lecą nuty.
+- 91,0 s (kulminacja): armatki konfetti z obu rogów sceny, znowu iskry; reflektory szybciej i stroboskopowo, kamera powoli najeżdża.
+- 92,8 s: ktoś płynie po rękach tłumu (crowd surfing) od lewej do prawej.
+- 94,6 s: ściana iskier przez całą scenę (od lewej do prawej) i przejście na perkusji.
+- 96,95 s: cały zespół skacze; na ostatnim mocnym uderzeniu (97,4 s), w szczycie skoku, wszystko gaśnie naraz,
+  tylko neon jeszcze chwilę się żarzy.

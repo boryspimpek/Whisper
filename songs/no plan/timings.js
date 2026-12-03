@@ -1,4 +1,4 @@
-// generated from No Plan, No Brakes_timings.json by sync_lyrics.py (editor.html rewrites this on save)
+// generated from No Plan, No Brakes_timings.json by editor.html - do not edit by hand
 window.TIMINGS = {
   "audio": "No Plan, No Brakes.mp3",
   "vocals": "No Plan, No Brakes_vocals.wav",
@@ -281,7 +281,7 @@ window.TIMINGS = {
     0.34,
     0.77,
     0.51,
-    1.0,
+    1,
     0.45,
     0.46,
     0.78,
@@ -427,23 +427,25 @@ window.TIMINGS = {
       "words": [
         {
           "word": "No",
-          "start": 1.59,
+          "start": 1.52,
           "end": 1.98,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 1.52,
           "anchor_source": "asr",
           "confidence": 0.934,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "map,",
-          "start": 2.005,
-          "end": 2.306,
-          "source": "ctc",
+          "start": 2.029,
+          "end": 2.31,
+          "source": "manual",
           "anchor": 1.92,
           "anchor_source": "asr",
           "confidence": 0.466,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "no",
@@ -467,13 +469,14 @@ window.TIMINGS = {
         },
         {
           "word": "no",
-          "start": 3.39,
-          "end": 3.59,
-          "source": "ctc",
+          "start": 3.41,
+          "end": 3.582,
+          "source": "manual",
           "anchor": 3.44,
           "anchor_source": "asr",
           "confidence": 0.949,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "clue",
@@ -488,35 +491,38 @@ window.TIMINGS = {
         {
           "word": "where",
           "start": 4.155,
-          "end": 4.396,
-          "source": "ctc",
+          "end": 4.346,
+          "source": "manual",
           "anchor": 4.16,
           "anchor_source": "asr",
           "confidence": 0.182,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "I’m",
-          "start": 4.416,
+          "start": 4.356,
           "end": 4.5,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 4.4,
           "anchor_source": "asr",
           "confidence": 0.045,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "goin’",
-          "start": 4.56,
+          "start": 4.61,
           "end": 5.21,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 4.64,
           "anchor_source": "asr",
           "confidence": 0.412,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
-      "start": 1.59,
+      "start": 1.52,
       "end": 5.21
     },
     {
@@ -525,73 +531,80 @@ window.TIMINGS = {
       "words": [
         {
           "word": "Empty",
-          "start": 5.343,
+          "start": 5.263,
           "end": 5.604,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 5.36,
           "anchor_source": "asr",
           "confidence": 0.213,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "pocket",
-          "start": 5.73,
-          "end": 6.16,
-          "source": "ctc",
+          "start": 5.76,
+          "end": 6.05,
+          "source": "manual",
           "anchor": 5.76,
           "anchor_source": "asr",
           "confidence": 0.171,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "full",
-          "start": 6.2,
-          "end": 6.46,
-          "source": "ctc",
+          "start": 6.06,
+          "end": 6.44,
+          "source": "manual",
           "anchor": 6.16,
           "anchor_source": "asr",
           "confidence": 0.665,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "of",
-          "start": 6.488,
-          "end": 6.62,
-          "source": "ctc",
+          "start": 6.459,
+          "end": 6.501,
+          "source": "manual",
           "anchor": 6.48,
           "anchor_source": "asr",
           "confidence": 0.011,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "nothing",
-          "start": 6.68,
-          "end": 7.19,
-          "source": "ctc",
+          "start": 6.51,
+          "end": 7.15,
+          "source": "manual",
           "anchor": 6.64,
           "anchor_source": "asr",
           "confidence": 0.429,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "and",
-          "start": 7.211,
-          "end": 7.432,
-          "source": "ctc",
+          "start": 7.161,
+          "end": 7.422,
+          "source": "manual",
           "anchor": 7.2,
           "anchor_source": "asr",
           "confidence": 0.223,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "a",
-          "start": 7.452,
+          "start": 7.432,
           "end": 7.57,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 7.36,
           "anchor_source": "asr",
           "confidence": 0.015,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "rhythm",
@@ -605,27 +618,29 @@ window.TIMINGS = {
         },
         {
           "word": "that’s",
-          "start": 8.04,
+          "start": 8.08,
           "end": 8.2,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 7.91,
           "anchor_source": "interpolated",
           "confidence": 0.215,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "growin’",
           "start": 8.28,
-          "end": 9.22,
-          "source": "ctc",
+          "end": 9,
+          "source": "manual",
           "anchor": 8.24,
           "anchor_source": "asr",
           "confidence": 0.232,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
-      "start": 5.343,
-      "end": 9.22
+      "start": 5.263,
+      "end": 9
     },
     {
       "line": 2,
@@ -633,86 +648,94 @@ window.TIMINGS = {
       "words": [
         {
           "word": "Backseat",
-          "start": 9.32,
+          "start": 9.01,
           "end": 9.67,
-          "source": "asr",
+          "source": "manual",
           "anchor": 9.36,
           "anchor_source": "asr",
           "confidence": 0.462,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "of",
-          "start": 10.05,
-          "end": 10.18,
-          "source": "ctc",
+          "start": 9.91,
+          "end": 10.17,
+          "source": "manual",
           "anchor": 9.84,
           "anchor_source": "asr",
           "confidence": 0.003,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "an",
-          "start": 10.207,
-          "end": 10.44,
-          "source": "ctc",
+          "start": 10.187,
+          "end": 10.39,
+          "source": "manual",
           "anchor": 10.24,
           "anchor_source": "asr",
           "confidence": 0.712,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "Uber,",
-          "start": 10.469,
-          "end": 10.81,
-          "source": "ctc",
+          "start": 10.399,
+          "end": 10.77,
+          "source": "manual",
           "anchor": 10.4,
           "anchor_source": "asr",
           "confidence": 0.452,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "yeah,",
-          "start": 10.85,
-          "end": 11.092,
-          "source": "ctc",
+          "start": 10.81,
+          "end": 11.042,
+          "source": "manual",
           "anchor": 10.88,
           "anchor_source": "asr",
           "confidence": 0.283,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "I’m",
-          "start": 11.112,
-          "end": 11.25,
-          "source": "ctc",
+          "start": 11.072,
+          "end": 11.18,
+          "source": "manual",
           "anchor": 11.12,
           "anchor_source": "asr",
           "confidence": 0.376,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "singin’",
-          "start": 11.32,
-          "end": 11.85,
-          "source": "ctc",
+          "start": 11.2,
+          "end": 11.78,
+          "source": "manual",
           "anchor": 11.36,
           "anchor_source": "asr",
           "confidence": 0.67,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "off-key",
-          "start": 11.876,
+          "start": 11.836,
           "end": 12.64,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 11.84,
           "anchor_source": "asr",
           "confidence": 0.378,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
-      "start": 9.32,
+      "start": 9.01,
       "end": 12.64
     },
     {
@@ -762,32 +785,35 @@ window.TIMINGS = {
         {
           "word": "mirror",
           "start": 14.02,
-          "end": 14.51,
-          "source": "ctc",
+          "end": 14.46,
+          "source": "manual",
           "anchor": 13.92,
           "anchor_source": "asr",
           "confidence": 0.181,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "like",
-          "start": 14.531,
-          "end": 14.79,
-          "source": "ctc",
+          "start": 14.481,
+          "end": 14.73,
+          "source": "manual",
           "anchor": 14.48,
           "anchor_source": "asr",
           "confidence": 0.463,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "\"who",
-          "start": 14.813,
+          "start": 14.743,
           "end": 14.93,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 14.8,
           "anchor_source": "asr",
           "confidence": 0.118,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "let",
@@ -801,37 +827,40 @@ window.TIMINGS = {
         },
         {
           "word": "this",
-          "start": 15.15,
+          "start": 15.19,
           "end": 15.36,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 15.2,
           "anchor_source": "asr",
           "confidence": 0.456,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "bitch",
           "start": 15.44,
-          "end": 15.83,
-          "source": "ctc",
+          "end": 15.75,
+          "source": "manual",
           "anchor": 15.44,
           "anchor_source": "asr",
           "confidence": 0.187,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "free?\"",
-          "start": 15.858,
-          "end": 16.24,
-          "source": "ctc",
+          "start": 15.788,
+          "end": 16.17,
+          "source": "manual",
           "anchor": 15.76,
           "anchor_source": "asr",
           "confidence": 0.267,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
       "start": 12.67,
-      "end": 16.24
+      "end": 16.17
     },
     {
       "line": 4,
@@ -839,23 +868,25 @@ window.TIMINGS = {
       "words": [
         {
           "word": "Step",
-          "start": 16.262,
-          "end": 16.68,
-          "source": "ctc",
+          "start": 16.182,
+          "end": 16.6,
+          "source": "manual",
           "anchor": 16.4,
           "anchor_source": "asr",
           "confidence": 0.577,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "out",
-          "start": 16.704,
+          "start": 16.604,
           "end": 17.368,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 16.8,
           "anchor_source": "asr",
           "confidence": 0.052,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "on",
@@ -900,22 +931,24 @@ window.TIMINGS = {
         {
           "word": "the",
           "start": 18.44,
-          "end": 18.634,
-          "source": "ctc",
+          "end": 18.584,
+          "source": "manual",
           "anchor": 18.48,
           "anchor_source": "asr",
           "confidence": 0.008,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "sidewalk",
-          "start": 18.654,
+          "start": 18.594,
           "end": 19.036,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 18.64,
           "anchor_source": "asr",
           "confidence": 0.146,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "to",
@@ -930,25 +963,27 @@ window.TIMINGS = {
         {
           "word": "a",
           "start": 19.357,
-          "end": 19.377,
-          "source": "ctc",
+          "end": 19.427,
+          "source": "manual",
           "anchor": 19.36,
           "anchor_source": "asr",
           "confidence": 0.201,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "floor",
-          "start": 19.39,
+          "start": 19.44,
           "end": 19.68,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 19.52,
           "anchor_source": "asr",
           "confidence": 0.022,
-          "check": true
+          "check": false,
+          "verified": true
         }
       ],
-      "start": 16.262,
+      "start": 16.182,
       "end": 19.68
     },
     {
@@ -977,13 +1012,14 @@ window.TIMINGS = {
         },
         {
           "word": "is",
-          "start": 21.091,
+          "start": 21.041,
           "end": 21.27,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 21.04,
           "anchor_source": "asr",
           "confidence": 0.155,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "a",
@@ -1047,23 +1083,25 @@ window.TIMINGS = {
         },
         {
           "word": "hittin’",
-          "start": 22.837,
-          "end": 23.178,
-          "source": "ctc",
+          "start": 22.877,
+          "end": 23.318,
+          "source": "manual",
           "anchor": 22.88,
           "anchor_source": "asr",
           "confidence": 0.04,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "more",
-          "start": 23.198,
+          "start": 23.358,
           "end": 23.72,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 23.36,
           "anchor_source": "asr",
           "confidence": 0.124,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
       "start": 19.707,
@@ -1075,53 +1113,57 @@ window.TIMINGS = {
       "words": [
         {
           "word": "Yeah,",
-          "start": 23.742,
+          "start": 23.772,
           "end": 23.963,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 23.76,
           "anchor_source": "asr",
           "confidence": 0.079,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "the",
-          "start": 24.0,
+          "start": 24,
           "end": 24.14,
           "source": "ctc",
-          "anchor": 24.0,
+          "anchor": 24,
           "anchor_source": "asr",
           "confidence": 0.018,
           "check": true
         },
         {
           "word": "weird",
-          "start": 24.19,
-          "end": 24.62,
-          "source": "ctc",
+          "start": 24.2,
+          "end": 24.52,
+          "source": "manual",
           "anchor": 24.195,
           "anchor_source": "interpolated",
           "confidence": 0.015,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "shit’s",
-          "start": 24.646,
-          "end": 25.1,
-          "source": "ctc",
+          "start": 24.526,
+          "end": 25.02,
+          "source": "manual",
           "anchor": 24.64,
           "anchor_source": "asr",
           "confidence": 0.157,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "loadin’,",
-          "start": 25.11,
+          "start": 25.03,
           "end": 25.63,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 25.12,
           "anchor_source": "asr",
           "confidence": 0.253,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "I",
@@ -1136,56 +1178,61 @@ window.TIMINGS = {
         {
           "word": "don’t",
           "start": 25.83,
-          "end": 26.13,
-          "source": "ctc",
+          "end": 26.07,
+          "source": "manual",
           "anchor": 25.84,
           "anchor_source": "asr",
           "confidence": 0.303,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "even",
-          "start": 26.152,
+          "start": 26.102,
           "end": 26.51,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 26.16,
           "anchor_source": "asr",
           "confidence": 0.292,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "need",
           "start": 26.53,
-          "end": 26.774,
-          "source": "ctc",
+          "end": 26.734,
+          "source": "manual",
           "anchor": 26.4,
           "anchor_source": "asr",
           "confidence": 0.064,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "a",
-          "start": 26.794,
+          "start": 26.734,
           "end": 26.854,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 26.72,
           "anchor_source": "asr",
           "confidence": 0.008,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "plan",
-          "start": 26.86,
-          "end": 27.48,
-          "source": "ctc",
+          "start": 26.87,
+          "end": 27.89,
+          "source": "manual",
           "anchor": 26.88,
           "anchor_source": "asr",
           "confidence": 0.264,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
-      "start": 23.742,
-      "end": 27.48
+      "start": 23.772,
+      "end": 27.89
     },
     {
       "line": 7,
@@ -1203,13 +1250,14 @@ window.TIMINGS = {
         },
         {
           "word": "the",
-          "start": 28.542,
+          "start": 28.582,
           "end": 28.76,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 28.56,
           "anchor_source": "asr",
           "confidence": 0.362,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "night",
@@ -1233,33 +1281,36 @@ window.TIMINGS = {
         },
         {
           "word": "whatever",
-          "start": 29.484,
-          "end": 29.9,
-          "source": "ctc",
+          "start": 29.474,
+          "end": 30.16,
+          "source": "manual",
           "anchor": 29.52,
           "anchor_source": "asr",
           "confidence": 0.028,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "it",
-          "start": 29.92,
+          "start": 30.17,
           "end": 30.3,
-          "source": "asr",
+          "source": "manual",
           "anchor": 29.92,
           "anchor_source": "asr",
           "confidence": 0.097,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "can",
-          "start": 30.36,
+          "start": 30.38,
           "end": 30.948,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 30.48,
           "anchor_source": "asr",
           "confidence": 0.46,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
       "start": 28.32,
@@ -1301,23 +1352,25 @@ window.TIMINGS = {
         },
         {
           "word": "brakes,",
-          "start": 33.36,
-          "end": 33.821,
-          "source": "ctc",
+          "start": 33.41,
+          "end": 33.751,
+          "source": "manual",
           "anchor": 33.21,
           "anchor_source": "asr",
           "confidence": 0.296,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "let",
-          "start": 33.841,
+          "start": 33.751,
           "end": 33.922,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 33.85,
           "anchor_source": "asr",
           "confidence": 0.076,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "the",
@@ -1332,36 +1385,39 @@ window.TIMINGS = {
         {
           "word": "night",
           "start": 34.323,
-          "end": 34.625,
-          "source": "ctc",
+          "end": 34.565,
+          "source": "manual",
           "anchor": 34.25,
           "anchor_source": "asr",
           "confidence": 0.293,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "spin",
-          "start": 34.645,
-          "end": 35.18,
-          "source": "ctc",
+          "start": 34.575,
+          "end": 35.1,
+          "source": "manual",
           "anchor": 34.65,
           "anchor_source": "asr",
           "confidence": 0.389,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "slow",
-          "start": 35.21,
-          "end": 35.73,
-          "source": "ctc",
+          "start": 35.11,
+          "end": 35.54,
+          "source": "manual",
           "anchor": 35.13,
           "anchor_source": "asr",
           "confidence": 0.289,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
       "start": 32.013,
-      "end": 35.73
+      "end": 35.54
     },
     {
       "line": 9,
@@ -1369,13 +1425,14 @@ window.TIMINGS = {
       "words": [
         {
           "word": "Something",
-          "start": 35.77,
-          "end": 35.92,
-          "source": "asr",
+          "start": 35.55,
+          "end": 36.26,
+          "source": "manual",
           "anchor": 35.77,
           "anchor_source": "asr",
           "confidence": 0.308,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "in",
@@ -1389,47 +1446,51 @@ window.TIMINGS = {
         },
         {
           "word": "my",
-          "start": 36.593,
-          "end": 37.05,
-          "source": "ctc",
+          "start": 36.673,
+          "end": 36.98,
+          "source": "manual",
           "anchor": 36.57,
           "anchor_source": "asr",
           "confidence": 0.08,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "head",
-          "start": 37.073,
-          "end": 37.47,
-          "source": "ctc",
+          "start": 36.983,
+          "end": 37.42,
+          "source": "manual",
           "anchor": 36.89,
           "anchor_source": "asr",
           "confidence": 0.346,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "makes",
-          "start": 37.494,
+          "start": 37.454,
           "end": 37.75,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 37.45,
           "anchor_source": "asr",
           "confidence": 0.214,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "me",
-          "start": 37.75,
+          "start": 37.8,
           "end": 37.99,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 37.85,
           "anchor_source": "asr",
           "confidence": 0.257,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "lose",
-          "start": 38.0,
+          "start": 38,
           "end": 38.41,
           "source": "ctc",
           "anchor": 38.01,
@@ -1448,7 +1509,7 @@ window.TIMINGS = {
           "check": false
         }
       ],
-      "start": 35.77,
+      "start": 35.55,
       "end": 39.28
     },
     {
@@ -1477,23 +1538,25 @@ window.TIMINGS = {
         },
         {
           "word": "neon’s",
-          "start": 47.64,
+          "start": 47.68,
           "end": 48.041,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 47.69,
           "anchor_source": "asr",
           "confidence": 0.365,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "bleedin’",
-          "start": 48.09,
+          "start": 48.11,
           "end": 48.53,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 48.17,
           "anchor_source": "asr",
           "confidence": 0.254,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "through",
@@ -1508,22 +1571,24 @@ window.TIMINGS = {
         {
           "word": "the",
           "start": 48.805,
-          "end": 49.0,
-          "source": "ctc",
+          "end": 48.96,
+          "source": "manual",
           "anchor": 48.81,
           "anchor_source": "asr",
           "confidence": 0.273,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "haze",
-          "start": 49.026,
+          "start": 48.966,
           "end": 49.649,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 48.97,
           "anchor_source": "asr",
           "confidence": 0.295,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
       "start": 46.28,
@@ -1536,22 +1601,24 @@ window.TIMINGS = {
         {
           "word": "Strangers",
           "start": 49.9,
-          "end": 50.83,
-          "source": "ctc",
+          "end": 50.76,
+          "source": "manual",
           "anchor": 49.93,
           "anchor_source": "asr",
           "confidence": 0.568,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "laughin’",
-          "start": 50.857,
+          "start": 50.797,
           "end": 51.279,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 50.81,
           "anchor_source": "asr",
           "confidence": 0.192,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "like",
@@ -1576,42 +1643,46 @@ window.TIMINGS = {
         {
           "word": "stuck",
           "start": 51.681,
-          "end": 52.06,
-          "source": "ctc",
+          "end": 52.01,
+          "source": "manual",
           "anchor": 51.77,
           "anchor_source": "asr",
           "confidence": 0.115,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "inside",
-          "start": 52.083,
-          "end": 52.545,
-          "source": "ctc",
+          "start": 52.023,
+          "end": 52.445,
+          "source": "manual",
           "anchor": 52.09,
           "anchor_source": "asr",
           "confidence": 0.214,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "a",
-          "start": 52.625,
-          "end": 52.685,
-          "source": "ctc",
+          "start": 52.465,
+          "end": 52.515,
+          "source": "manual",
           "anchor": 52.57,
           "anchor_source": "asr",
           "confidence": 0.096,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "phase",
-          "start": 52.706,
+          "start": 52.536,
           "end": 53.54,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 52.73,
           "anchor_source": "asr",
           "confidence": 0.171,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
       "start": 49.9,
@@ -1624,42 +1695,46 @@ window.TIMINGS = {
         {
           "word": "Corner",
           "start": 53.59,
-          "end": 53.95,
-          "source": "ctc",
+          "end": 53.89,
+          "source": "manual",
           "anchor": 53.61,
           "anchor_source": "asr",
           "confidence": 0.356,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "store",
-          "start": 53.975,
-          "end": 54.678,
-          "source": "ctc",
+          "start": 53.895,
+          "end": 54.478,
+          "source": "manual",
           "anchor": 54.09,
           "anchor_source": "asr",
           "confidence": 0.513,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "lights",
-          "start": 54.698,
-          "end": 54.95,
-          "source": "ctc",
+          "start": 54.489,
+          "end": 54.951,
+          "source": "manual",
           "anchor": 54.49,
           "anchor_source": "asr",
           "confidence": 0.239,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "got",
-          "start": 55.01,
+          "start": 54.99,
           "end": 55.18,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 54.97,
           "anchor_source": "asr",
           "confidence": 0.245,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "me",
@@ -1673,43 +1748,47 @@ window.TIMINGS = {
         },
         {
           "word": "talkin’",
-          "start": 55.44,
-          "end": 55.88,
-          "source": "ctc",
+          "start": 55.35,
+          "end": 55.83,
+          "source": "manual",
           "anchor": 55.45,
           "anchor_source": "asr",
           "confidence": 0.206,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "to",
-          "start": 55.93,
-          "end": 56.12,
-          "source": "ctc",
+          "start": 55.84,
+          "end": 56.11,
+          "source": "manual",
           "anchor": 55.93,
           "anchor_source": "asr",
           "confidence": 0.208,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "the",
-          "start": 56.145,
+          "start": 56.115,
           "end": 56.205,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 56.09,
           "anchor_source": "asr",
           "confidence": 0.355,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "glass",
-          "start": 56.29,
+          "start": 56.33,
           "end": 56.848,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 56.25,
           "anchor_source": "asr",
           "confidence": 0.41,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
       "start": 53.59,
@@ -1721,83 +1800,91 @@ window.TIMINGS = {
       "words": [
         {
           "word": "No",
-          "start": 57.273,
+          "start": 57.213,
           "end": 57.58,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 57.29,
           "anchor_source": "asr",
           "confidence": 0.403,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "clock",
           "start": 57.64,
-          "end": 58.13,
-          "source": "ctc",
+          "end": 58.03,
+          "source": "manual",
           "anchor": 57.61,
           "anchor_source": "asr",
           "confidence": 0.132,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "watchin’,",
-          "start": 58.2,
+          "start": 58.05,
           "end": 58.579,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 58.17,
           "anchor_source": "asr",
           "confidence": 0.454,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "let",
-          "start": 58.599,
-          "end": 58.76,
-          "source": "ctc",
+          "start": 58.629,
+          "end": 58.83,
+          "source": "manual",
           "anchor": 58.625,
           "anchor_source": "interpolated",
           "confidence": 0.003,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "the",
-          "start": 58.84,
-          "end": 58.981,
-          "source": "ctc",
+          "start": 58.89,
+          "end": 59.021,
+          "source": "manual",
           "anchor": 58.89,
           "anchor_source": "asr",
           "confidence": 0.205,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "whole",
-          "start": 59.001,
+          "start": 59.031,
           "end": 59.303,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 59.05,
           "anchor_source": "asr",
           "confidence": 0.362,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "damn",
           "start": 59.34,
-          "end": 59.78,
-          "source": "ctc",
+          "end": 59.6,
+          "source": "manual",
           "anchor": 59.29,
           "anchor_source": "asr",
           "confidence": 0.525,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "hour",
-          "start": 59.805,
+          "start": 59.605,
           "end": 59.906,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 59.61,
           "anchor_source": "asr",
           "confidence": 0.035,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "pass",
@@ -1810,7 +1897,7 @@ window.TIMINGS = {
           "check": false
         }
       ],
-      "start": 57.273,
+      "start": 57.213,
       "end": 60.49
     },
     {
@@ -1819,13 +1906,14 @@ window.TIMINGS = {
       "words": [
         {
           "word": "Walkin’",
-          "start": 60.712,
+          "start": 60.682,
           "end": 61.33,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 60.81,
           "anchor_source": "asr",
           "confidence": 0.286,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "past",
@@ -1839,47 +1927,51 @@ window.TIMINGS = {
         },
         {
           "word": "the",
-          "start": 61.84,
-          "end": 62.09,
-          "source": "ctc",
+          "start": 61.69,
+          "end": 61.83,
+          "source": "manual",
           "anchor": 61.69,
           "anchor_source": "asr",
           "confidence": 0.107,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "flash,",
-          "start": 62.119,
+          "start": 61.849,
           "end": 62.69,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 61.85,
           "anchor_source": "asr",
           "confidence": 0.13,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "movin’",
-          "start": 63.19,
+          "start": 63.2,
           "end": 63.58,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 63.21,
           "anchor_source": "asr",
           "confidence": 0.121,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "fast",
           "start": 63.606,
-          "end": 64.33,
-          "source": "ctc",
+          "end": 64.32,
+          "source": "manual",
           "anchor": 63.69,
           "anchor_source": "asr",
           "confidence": 0.086,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
-      "start": 60.712,
-      "end": 64.33
+      "start": 60.682,
+      "end": 64.32
     },
     {
       "line": 15,
@@ -1887,86 +1979,94 @@ window.TIMINGS = {
       "words": [
         {
           "word": "No",
-          "start": 64.352,
+          "start": 64.332,
           "end": 64.82,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 64.49,
           "anchor_source": "asr",
           "confidence": 0.798,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "fucks",
-          "start": 65.02,
-          "end": 65.4,
-          "source": "ctc",
+          "start": 64.86,
+          "end": 65.46,
+          "source": "manual",
           "anchor": 64.89,
           "anchor_source": "asr",
           "confidence": 0.22,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "given,",
-          "start": 65.48,
-          "end": 65.91,
-          "source": "ctc",
+          "start": 65.51,
+          "end": 65.86,
+          "source": "manual",
           "anchor": 65.53,
           "anchor_source": "asr",
           "confidence": 0.267,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "yeah,",
-          "start": 65.94,
-          "end": 66.181,
-          "source": "ctc",
+          "start": 65.87,
+          "end": 66.131,
+          "source": "manual",
           "anchor": 65.93,
           "anchor_source": "asr",
           "confidence": 0.142,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "I’m",
-          "start": 66.201,
-          "end": 66.302,
-          "source": "ctc",
+          "start": 66.161,
+          "end": 66.232,
+          "source": "manual",
           "anchor": 66.19,
           "anchor_source": "interpolated",
           "confidence": 0.021,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "straight",
-          "start": 66.36,
-          "end": 66.9,
-          "source": "ctc",
+          "start": 66.24,
+          "end": 66.81,
+          "source": "manual",
           "anchor": 66.41,
           "anchor_source": "asr",
           "confidence": 0.219,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "kickin’",
-          "start": 66.925,
-          "end": 67.38,
-          "source": "ctc",
+          "start": 66.865,
+          "end": 67.35,
+          "source": "manual",
           "anchor": 66.89,
           "anchor_source": "asr",
           "confidence": 0.217,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "ass",
-          "start": 67.43,
+          "start": 67.37,
           "end": 67.8,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 67.37,
           "anchor_source": "asr",
           "confidence": 0.123,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
-      "start": 64.352,
+      "start": 64.332,
       "end": 67.8
     },
     {
@@ -1975,13 +2075,14 @@ window.TIMINGS = {
       "words": [
         {
           "word": "No",
-          "start": 68.04,
+          "start": 68.01,
           "end": 68.49,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 68.09,
           "anchor_source": "asr",
           "confidence": 0.303,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "master",
@@ -1996,46 +2097,50 @@ window.TIMINGS = {
         {
           "word": "plan,",
           "start": 69.13,
-          "end": 70.18,
-          "source": "asr",
+          "end": 69.81,
+          "source": "manual",
           "anchor": 69.13,
           "anchor_source": "asr",
           "confidence": 0.063,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "no",
-          "start": 70.204,
-          "end": 70.36,
-          "source": "ctc",
+          "start": 69.844,
+          "end": 70.3,
+          "source": "manual",
           "anchor": 69.93,
           "anchor_source": "asr",
           "confidence": 0.09,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "straight",
-          "start": 70.385,
+          "start": 70.335,
           "end": 70.847,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 70.41,
           "anchor_source": "asr",
           "confidence": 0.04,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "line",
-          "start": 70.867,
-          "end": 71.53,
-          "source": "ctc",
+          "start": 70.907,
+          "end": 71.41,
+          "source": "manual",
           "anchor": 70.97,
           "anchor_source": "asr",
           "confidence": 0.046,
-          "check": true
+          "check": false,
+          "verified": true
         }
       ],
-      "start": 68.04,
-      "end": 71.53
+      "start": 68.01,
+      "end": 71.41
     },
     {
       "line": 17,
@@ -2043,86 +2148,94 @@ window.TIMINGS = {
       "words": [
         {
           "word": "Just",
-          "start": 71.591,
+          "start": 71.451,
           "end": 71.852,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 71.45,
           "anchor_source": "asr",
           "confidence": 0.006,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "the",
           "start": 71.87,
-          "end": 72.01,
-          "source": "ctc",
+          "end": 71.98,
+          "source": "manual",
           "anchor": 71.71,
           "anchor_source": "interpolated",
           "confidence": 0.104,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "static",
-          "start": 72.032,
-          "end": 72.353,
-          "source": "ctc",
+          "start": 71.992,
+          "end": 72.273,
+          "source": "manual",
           "anchor": 71.85,
           "anchor_source": "asr",
           "confidence": 0.056,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "in",
-          "start": 72.393,
+          "start": 72.343,
           "end": 72.433,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 72.41,
           "anchor_source": "asr",
           "confidence": 0.067,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "my",
           "start": 72.453,
           "end": 72.774,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 72.57,
           "anchor_source": "asr",
           "confidence": 0.157,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "head",
           "start": 72.794,
           "end": 73.615,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 72.97,
           "anchor_source": "asr",
           "confidence": 0.112,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "keepin’",
           "start": 74.12,
-          "end": 74.57,
-          "source": "ctc",
+          "end": 74.53,
+          "source": "manual",
           "anchor": 74.26,
           "anchor_source": "asr",
           "confidence": 0.332,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "time",
-          "start": 74.597,
+          "start": 74.547,
           "end": 75.55,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 74.66,
           "anchor_source": "asr",
           "confidence": 0.039,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
-      "start": 71.591,
+      "start": 71.451,
       "end": 75.55
     },
     {
@@ -2131,23 +2244,25 @@ window.TIMINGS = {
       "words": [
         {
           "word": "No",
-          "start": 75.963,
+          "start": 76.013,
           "end": 76.22,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 76.02,
           "anchor_source": "asr",
           "confidence": 0.223,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "plan,",
-          "start": 76.405,
-          "end": 76.86,
-          "source": "ctc",
+          "start": 76.388,
+          "end": 76.863,
+          "source": "manual",
           "anchor": 76.34,
           "anchor_source": "asr",
           "confidence": 0.211,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "no",
@@ -2162,22 +2277,24 @@ window.TIMINGS = {
         {
           "word": "brakes,",
           "start": 77.32,
-          "end": 77.671,
-          "source": "ctc",
+          "end": 77.601,
+          "source": "manual",
           "anchor": 77.14,
           "anchor_source": "asr",
           "confidence": 0.342,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "let",
-          "start": 77.691,
+          "start": 77.611,
           "end": 77.811,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 77.78,
           "anchor_source": "asr",
           "confidence": 0.066,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "the",
@@ -2192,36 +2309,39 @@ window.TIMINGS = {
         {
           "word": "night",
           "start": 78.26,
-          "end": 78.515,
-          "source": "ctc",
+          "end": 78.465,
+          "source": "manual",
           "anchor": 78.18,
           "anchor_source": "asr",
           "confidence": 0.273,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "spin",
-          "start": 78.535,
-          "end": 79.03,
-          "source": "ctc",
+          "start": 78.475,
+          "end": 78.97,
+          "source": "manual",
           "anchor": 78.58,
           "anchor_source": "asr",
           "confidence": 0.409,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "slow",
-          "start": 79.057,
-          "end": 79.59,
-          "source": "ctc",
+          "start": 78.977,
+          "end": 79.45,
+          "source": "manual",
           "anchor": 78.98,
           "anchor_source": "asr",
           "confidence": 0.251,
-          "check": false
+          "check": false,
+          "verified": true
         }
       ],
-      "start": 75.963,
-      "end": 79.59
+      "start": 76.013,
+      "end": 79.45
     },
     {
       "line": 19,
@@ -2229,73 +2349,80 @@ window.TIMINGS = {
       "words": [
         {
           "word": "Something",
-          "start": 79.62,
-          "end": 79.77,
-          "source": "asr",
+          "start": 79.46,
+          "end": 80.06,
+          "source": "manual",
           "anchor": 79.62,
           "anchor_source": "asr",
           "confidence": 0.129,
-          "check": true
+          "check": false,
+          "verified": true
         },
         {
           "word": "in",
-          "start": 80.144,
-          "end": 80.44,
-          "source": "ctc",
+          "start": 80.084,
+          "end": 80.39,
+          "source": "manual",
           "anchor": 80.18,
           "anchor_source": "asr",
           "confidence": 0.309,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "my",
-          "start": 80.465,
-          "end": 80.9,
-          "source": "ctc",
+          "start": 80.415,
+          "end": 80.8,
+          "source": "manual",
           "anchor": 80.42,
           "anchor_source": "asr",
           "confidence": 0.341,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "head",
-          "start": 80.927,
-          "end": 81.36,
-          "source": "ctc",
+          "start": 80.807,
+          "end": 81.29,
+          "source": "manual",
           "anchor": 80.9,
           "anchor_source": "asr",
           "confidence": 0.104,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "makes",
-          "start": 81.43,
+          "start": 81.3,
           "end": 81.62,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 81.3,
           "anchor_source": "asr",
           "confidence": 0.215,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "me",
-          "start": 81.62,
-          "end": 81.85,
-          "source": "ctc",
+          "start": 81.65,
+          "end": 81.81,
+          "source": "manual",
           "anchor": 81.7,
           "anchor_source": "asr",
           "confidence": 0.384,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "lose",
           "start": 81.86,
           "end": 82.292,
-          "source": "ctc",
+          "source": "manual",
           "anchor": 81.86,
           "anchor_source": "asr",
           "confidence": 0.366,
-          "check": false
+          "check": false,
+          "verified": true
         },
         {
           "word": "control",
@@ -2308,8 +2435,9 @@ window.TIMINGS = {
           "check": false
         }
       ],
-      "start": 79.62,
+      "start": 79.46,
       "end": 83.216
     }
-  ]
+  ],
+  "edited": "2026-12-03T10:25:09"
 };
