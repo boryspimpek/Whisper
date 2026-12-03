@@ -53,8 +53,8 @@ Developed and tested on Windows; other systems should work but are less tested.
 ## Quick start
 
 ```bash
-git clone https://github.com/boryspimpek/Whisper.git
-cd Whisper
+git clone https://github.com/boryspimpek/kinetic-lyrics.git
+cd kinetic-lyrics
 pip install -r requirements.txt
 ```
 

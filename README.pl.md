@@ -54,8 +54,8 @@ Projekt jest rozwijany i testowany na Windowsie; inne systemy powinny działać,
 ## Szybki start
 
 ```bash
-git clone https://github.com/boryspimpek/Whisper.git
-cd Whisper
+git clone https://github.com/boryspimpek/kinetic-lyrics.git
+cd kinetic-lyrics
 pip install -r requirements.txt
 ```
 
