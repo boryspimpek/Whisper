@@ -278,6 +278,14 @@ function singer(l, start, end, o={}){
   row(400,[TAG(s,0,0,'NO',{size:100,enter:'stamp',...gone}), A(s,0,1,'MAP,',{size:170,cls:'sp strike',update:strike(1),...gone})],28);
   row(600,[TAG(s,0,2,'NO',{c:'tl',size:100,enter:'stamp',...gone}), A(s,0,3,'PIN,',{size:170,cls:'strike',color:'#c6ff3a',update:strike(3),...gone})],28);
   row(800,[TAG(s,0,4,'NO',{c:'ta',size:100,enter:'stamp',...gone}), A(s,0,5,'CLUE',{size:170,cls:'sa',...gone})],28);
+  /* frame 0 = thumbnail: the title as a neon sign over the dark mic; while the camera pulls back it loses power
+     (each tube drops out on its own) and dies just before the spotlight slams on */
+  const TOFF = HIT-.6, TDEAD = HIT-.06;
+  const dying = seed => (it,lt,t) => { let o = 1;
+    if(t>=TOFF){ const p=(t-TOFF)/(TDEAD-TOFF); o = rnd(Math.floor(t*30)*.53+seed) > .2+.75*p ? 1 : (rnd(Math.floor(t*30)*.91+seed)>.5 ? .2 : 0); }
+    it.el.style.opacity = o; };
+  word(s,-1,'No plan,',{size:240,cls:'neonP',y:520,x:CX,enter:'none',t1:TDEAD,maxw:860,focus:false,update:dying(3)});
+  word(s,-1,'No brakes',{size:240,cls:'neonL',y:800,x:CX,enter:'none',t1:TDEAD,maxw:860,focus:false,update:dying(8)});
   word(s,T(0,5)+.08,'?',{size:230,cls:'neonA',y:1020,x:850,enter:'none',...DECO,update:(it,lt,t)=>{ flick(it,lt); addT(it,`rotate(${(12*Math.sin(t*3)).toFixed(1)}deg)`); }});
   row(430,[A(s,0,6,'WHERE',{size:140}), A(s,0,7,'I’M',{size:140})],28);
   row(640,[A(s,0,8,'GOIN’',{size:230,cls:'neonP',enter:'flicker'})]);

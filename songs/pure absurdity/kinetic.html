@@ -131,6 +131,8 @@ function heroPose(t){
   P.head = (P.head||0) + 3*mbPulse(t,5);
   const bk = t-T_SPK; if(bk>0) P.head += 15*Math.exp(-bk*6)*Math.min(1,bk/.05);   // the plane bonks his head
   P.mouth = mouthAt(t); P.face = 1;
+  // intro: the "NOT INCLUDED" stamp lands behind him; he looks back up at it, then returns to the manual
+  { const lk = eInOut(clamp((t-T_LGS-.1)/.25)*clamp((MB[12]+.4-t)/.3)); P.head += 30*lk; }   // + = head tips back (away from the manual)
   return P;
 }
 const armTo = (P,o,p) => { const r={...P}; for(const k in o) r[k]=lerp(P[k]??0,o[k],p); return r; };
@@ -496,6 +498,7 @@ ${MOON}
   <g id="manual"><rect x="-26" y="-34" width="52" height="68" stroke="${LINE}" stroke-width="4" fill="#eaf2ff"/><path d="M-16 -20 L16 -20 M-16 -8 L16 -8 M-16 4 L10 4 M-16 16 L14 16" stroke="${BG}" stroke-width="3"/></g>
   <g id="mball" opacity="0"><path d="M-17 -6 L-11 -16 L-1 -18 L9 -15 L17 -7 L16 5 L10 15 L-2 18 L-12 13 L-18 3Z" fill="#eaf2ff" stroke="${LINE}" stroke-width="3"/><path d="M-10 -8 L-2 0 L8 -6 M-6 9 L2 2 L10 8 M-2 0 L-1 -14" stroke="${BG}" stroke-width="2.5" fill="none"/></g>
   <g id="heroG"></g>
+  <text id="hEx" font-family="Anton" font-size="96" fill="${LINE}" text-anchor="middle" opacity="0">!</text>
 </g>
 <g id="scr">
   <g id="flyB" opacity="0"><g transform="translate(100 0)">${SIGN_TXT('',LAMP,1).replace('class=""','filter="GLOW"')}</g></g>
@@ -505,6 +508,16 @@ ${MOON}
   <text id="plLbl" font-family="Space Mono" font-weight="700" font-size="22" letter-spacing="2" fill="#7f9cc4" text-anchor="middle" opacity="0">PAPER PLANE (FOLDED)</text>
   <g id="plane" opacity="0"><path d="M44 0 L-34 -20 L-18 0 L-34 16 Z" stroke="${LINE}" stroke-width="4" fill="#eaf2ff"/><path d="M44 0 L-18 0" stroke="${BG}" stroke-width="2"/></g>
   <g id="introLbl"></g>
+  <g id="lg5" opacity="0">
+    <path d="M240 652 L240 700" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/>
+    <g transform="translate(240 622)">${LBL('lg5c','5',30)}</g>
+    <rect x="150" y="700" width="180" height="180" rx="14" fill="${BG}" stroke="${LINE}" stroke-width="3" stroke-dasharray="12 9"/>
+    <text id="lgQ" x="240" y="842" font-family="Anton" font-size="130" fill="${DIM}" text-anchor="middle">?</text>
+    <text x="240" y="918" font-family="Space Mono" font-weight="700" font-size="24" letter-spacing="4" fill="${FL2}" text-anchor="middle">LOGIC</text>
+  </g>
+  <g id="lgStamp" opacity="0"><g transform="rotate(-13)">
+    <rect x="-142" y="-40" width="284" height="80" fill="none" stroke="${PAINT}" stroke-width="6"/>
+    <text y="20" font-family="Anton" font-size="56" fill="${PAINT}" text-anchor="middle">NOT INCLUDED</text></g></g>
 </g>`, {blur:6});
 const $ = id => byId(W,id);
 const hero = stick($('heroG'),{h:300, color:LINE, width:8});
@@ -533,8 +546,9 @@ function shadowFrame(t, P, hx){
 hero.head.setAttribute('fill',BG);
 
 /* ======================================================================== intro: the world is assembled like a manual (one part per main beat) */
-const IN = {ground:MB[1], sky:MB[3], lamps:MB[5], hero:MB[7]};   // one part every other main beat
-const T_LW = MB[12];                                  // then the windows of the city switch on
+const IN = {ground:MB[0], sky:MB[2], lamps:MB[4], hero:MB[6]};   // one part every other main beat, from the first accent
+const T_LW = MB[12];
+const T_LG = MB[8], T_LGS = MB[10];                  // part 5 "LOGIC" appears as an empty slot, then gets stamped                                  // then the windows of the city switch on
 const IND = {ground:.7, sky:.8, lamps:.6, hero:.12};   // drawing time; the label comes after it
 const introParts = [['1','ground',[930,1610],[930,1470]],['2','sky',[1030,700],[975,786]],['3','lamps',[lampXs[0]-80,860],[lampXs[0]+2,960]],['4','hero',[372,1068],[372,1180]]];
 $('introLbl').innerHTML = introParts.map(([n,k,[x,y],[x2,y2]])=>`<g id="il${k}" opacity="0"><path d="M${x} ${y} L${x2} ${y2}" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/><circle cx="${x2}" cy="${y2}" r="6" fill="${LINE}"/>${LBL('ilc'+k,n,30).replace('<g id=',`<g transform="translate(${x} ${y})" id=`)}</g>`).join('');
@@ -663,6 +677,12 @@ fx.push(t=>{
   wipe($('csk'), clamp((t-IN.sky)/.8));
   wipe($('clp'), clamp((t-IN.lamps)/.6));
   introParts.forEach(([n,k])=>{ const a=clamp((t-IN[k]-IND[k]-.15)/.15), b=clamp((LS(0)-.2-t)/.3); setO($('il'+k), a*b); });
+  { const b=clamp((LS(0)-.2-t)/.3);
+    setO($('lg5'), flick(t-T_LG)*b);
+    setT($('lgQ'), `translate(240 800) scale(${(1+.18*mbPulse(t,7)).toFixed(3)}) translate(-240 -800)`);
+    const st=t-T_LGS, sc=st<0?1.7:lerp(1.7,1,eOutBack(clamp(st/.14)));
+    setO($('lgStamp'), clamp(st/.06)*b);
+    setT($('lgStamp'), `translate(240 790) scale(${sc.toFixed(3)})`); }
 
   /* ---- groove: far buildings sway, lamps hop, the neon rides along */
   bld.forEach((e,i)=>{ if(groove<=0){ e.removeAttribute('transform'); return; }
@@ -770,6 +790,8 @@ fx.push(t=>{
   setO($('shadowG'), shadowFrame(t, P, heroWX(t)) * clamp((t-IN.hero)/.12) * (1-clamp((t-MB[KEND]+.05)/.3)));
   setO($('heroG'), clamp((t-IN.hero)/.12) * (1-clamp((t-MB[KEND]+.05)/.3)));
   const sp=hero.pts;
+  { const e=t-T_LGS-.12, p=eOutBack(clamp(e/.18)), o=clamp(e/.05)*(1-clamp((e-1.1)/.25));   // "!" over his head when the stamp lands
+    setO($('hEx'), o); setT($('hEx'), `translate(${f1(sp.head[0]-58)} ${f1(sp.head[1]-62)}) rotate(-14) scale(${p.toFixed(3)})`); }
 
   /* ---- the manual: in his hand, thrown over the shoulder, lies on the sidewalk */
   let m;
@@ -816,7 +838,7 @@ fx.push(t=>{
     const st=t-T_THR; $('plSnip').setAttribute('d', st>0&&st<.5 ? burst(P_N[0],P_N[1],10+st*40,6) : ''); setO($('plSnip'), st>0 ? clamp(1-st/.45) : 0); }
 
   /* ---- fade in / out */
-  fade.style.opacity = t<MB[0] ? 1 : t<MB[0]+.6 ? 1-(t-MB[0])/.6 : t>DUR-.75 ? clamp((t-(DUR-.75))/.6) : 0;
+  fade.style.opacity = t>DUR-.75 ? clamp((t-(DUR-.75))/.6) : 0;
 });
 const fade = fxEl(s,'');
 fade.id='fade';
@@ -850,16 +872,27 @@ lyric(13,[[440,[[0,'B',200]]],[590,[[1,'C',190,'slam']]],[730,[[2,'S',58],[3,'S'
 
 /* intro title (the manual cover) and the end mark */
 const OUT0 = LS(0)-.3;
-word(s, MB[8], 'Assembly instructions · night edition', {font:'sm', size:34, y:330+TY, enter:'cut', maxw:9999, focus:false, exit:{type:'erase',at:OUT0}});
-word(s, MB[9], 'PURE', {size:200, y:470+TY, enter:'wipe', focus:false, exit:{type:'erase',at:OUT0}});
-word(s, MB[10], 'ABSURDITY', {size:200, cls:'c', y:650+TY, enter:'wipe', focus:false, exit:{type:'erase',at:OUT0}});
-word(s, MB[11], 'parts: city · lamps · you · logic not incl.', {font:'sm', size:34, y:790+TY, enter:'cut', maxw:9999, focus:false, exit:{type:'erase',at:OUT0}});
+/* frame 0 = the manual cover (thumbnail): big title in the middle; on the first accent it cuts to the top */
+word(s, -1, 'Assembly instructions · night edition', {font:'sm', size:40, y:640, x:525, enter:'none', maxw:840, focus:false, t1:MB[0]});
+word(s, -1, 'PURE', {size:320, y:830, x:525, enter:'none', focus:false, t1:MB[0]});
+word(s, -1, 'ABSURDITY', {size:260, cls:'c', y:1090, x:525, maxw:860, enter:'none', focus:false, t1:MB[0]});
+word(s, -1, 'parts: city · lamps · you · logic not incl.', {font:'sm', size:34, y:1260, x:525, enter:'none', maxw:840, focus:false, t1:MB[0]});
+word(s, MB[0], 'Assembly instructions · night edition', {font:'sm', size:34, y:330+TY, enter:'cut', maxw:9999, focus:false, exit:{type:'erase',at:OUT0}});
+/* after the stamp, PURE glitches into "created by" (a sign switching text: uneven blinks, both off now and then, a small jitter) */
+const T_SW = MB[11], SWP = 'AAOAOBBOAAOBOBBOABBB';   // one char per 1/30 s: A = PURE, B = created by, O = dark
+const swC = t => { const k=Math.floor((t-T_SW)*30); return k<0 ? 'A' : k<SWP.length ? SWP[k] : 'B'; };
+const swJit = (it,t) => { const k=Math.floor((t-T_SW)*30); if(k>=0 && k<SWP.length) addT(it, `translateX(${f1((rnd(k*3.7)-.5)*36)}px)`); };
+word(s, MB[0], 'PURE', {size:200, y:470+TY, enter:'slam', focus:false, t1:T_SW+SWP.length/30,
+  update:(it,lt,t)=>{ if(t>=T_SW){ it.el.style.opacity = swC(t)==='A'?1:0; swJit(it,t); } }});
+word(s, T_SW, 'created by', {font:'sm', size:64, y:520+TY, x:525, enter:'none', maxw:860, focus:false, exit:{type:'erase',at:OUT0},
+  update:(it,lt,t)=>{ it.el.style.opacity = swC(t)==='B'?1:0; swJit(it,t); }});
+word(s, MB[0]+.08, 'ABSURDITY', {size:200, cls:'c', y:650+TY, enter:'slam', focus:false, exit:{type:'erase',at:OUT0}});
 word(s, TO1, 'PURE', {size:200, y:470+TY, enter:'wipe', focus:false});
 word(s, TO1+MB[1]-MB[0], 'ABSURDITY', {size:200, cls:'c', y:650+TY, enter:'wipe', focus:false});
 word(s, MB[KEND-3], 'step 15: go home', {font:'sm', size:40, y:800+TY, enter:'cut', maxw:9999, focus:false});
 word(s, MB[KLAST+1], '✓ assembly complete', {font:'sm', cls:'boxed', size:48, y:930+TY, enter:'stamp', maxw:9999, focus:false});
 
-kineticStart({ beatAmp: () => 0, hits: [[MB[firstMB(T(13,5)-.1)], 16], [T_BL, 6]] });
+kineticStart({ beatAmp: () => 0, hits: [[MB[0], 12], [T_LGS, 7], [T_SW, 4], [MB[firstMB(T(13,5)-.1)], 16], [T_BL, 6]] });
 </script>
 </body>
 </html>
