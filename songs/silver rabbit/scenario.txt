@@ -1,0 +1,37 @@
+# Silver Rabbit — scenariusz teledysku (wersja 1)
+#
+# STYL: "warsztat przy lampie". Noc, mały warsztat, jedna wisząca lampa z emaliowanym kloszem.
+# Ciepły brąz i sepia: tablica perforowana z narzędziami, drewniany stół, mosiądz. Jedynym chłodnym
+# kolorem jest srebrny nakręcany królik. Płaska ilustracja (SVG), światło lampy jako stożek.
+# Paleta: ściana #3d2919, drewno #8d5c33/#6f4527, mosiądz #e2b45a, papier #efe2c4, atrament #3a2616,
+# czerwień pieczątki #b8402c, srebro #e9eef4..#8e9aab, iskra #ffd36b.
+# Fonty: Fraunces 900 (duże słowa), Fraunces 300 italic (ciche słowa), Special Elite (maszyna do
+# pisania: metka, drobne słowa), Caveat (pismo ręczne: notatki, kreda).
+#
+# BOHATERKA: młoda majsterkowiczka (śpiewa kobieta). Rudo-miedziane włosy do ramion, kok z wetkniętym ołówkiem,
+# grzywka, piegi, mosiężne kolczyki, okulary-lupy (na czole albo opuszczone = ogromne oczy), kremowa koszula,
+# skórzany fartuch ze śrubokrętem w kieszeni. Stoi za stołem (widać ją od pasa w górę). Śpiewa przez cały klip.
+# W refrenie jej cień na ścianie ma kok.
+# KRÓLIK: srebrny, blaszany, z nitami i kluczykiem do nakręcania na grzbiecie. Zepsuty: oklapnięte ucho,
+# wystająca sprężyna.
+# KLAMRA: metka naprawy "REPAIR TICKET Nº 38" z pieczątką BROKEN otwiera klip; w refrenie dostaje
+# pieczątkę DONE; w finale pojawia się nowa metka Nº 39 i na słowie "done" dostaje BROKEN (klip się zapętla).
+#
+#  0.0  L0-1   Metka przypięta nad stołem, sznurek do ucha królika. Zbliżenie, odjazd na stół.
+#              BROKEN = pieczątka, SILVER RABBIT = napis na metce; WOODEN BENCH wyryte w blacie.
+#  4.7  L2-3   Majsterkowiczka w lupach goni iskrę w otwartym grzbiecie królika pęsetą (oczy za iskrą).
+#              HUGS: obejmuje królika dłońmi. PINCH: szczypie i prostuje ucho.
+#  8.9  L4     Wielkie zbliżenie: dłoń przekręca kluczyk (klik, klik, klik, TWIST).
+# 11.6  L5-6   Królik skacze i wylatuje poza kadr (SIGHT odpływa), spada z powrotem, krzywe podskoki,
+#              wyskakuje sprężyna. Majsterkowiczka drapie się po głowie, potem się śmieje.
+# 15.9  L7     Kolejne noce (co beat): księżyc w oknie, kreski na tablicy, królik zepsuty za każdym razem inaczej.
+#              Tekst kredą na tablicy.
+# 18.8  L8     Notatnik: lista napraw z ptaszkami; ołówek pisze I FIXED... i skreśla MISTAKE.
+# 20.8  L9     Idealny królik biegnie gładko przez stół i znika. Bez skoków, bez sprężyny. Ciche litery.
+# 23.5  L10-11 Pusty stół, kurz w świetle lampy, powolny najazd; potem zbliżenie twarzy (FOUND).
+# 28.3  L12-13 Refren: wspomnienie pościgu jako cienie na ścianie (cień z siatką goni cień królika).
+# 33.4  L14    Zbliżenie: śrubokręt i złote iskry (MAGIC, FIXING).
+# 35.5  L15    Metka dostaje pieczątkę DONE, lampa przygasa.
+# 37.8  L16    Finał (powtórka refrenu): królik wraca, majsterkowiczka patrzy w kamerę, wyjmuje śrubokręt,
+#              odkręca śrubkę (na FUN lampa znów jasna, ucho oklapuje, sprężyna wyskakuje), zakłada lupy,
+#              zaciera ręce. Nowa metka Nº 39 i na "done" pieczątka BROKEN. Mrugnięcie.

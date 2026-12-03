@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Silver Rabbit — teledysk (warsztat przy lampie)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,900;1,9..144,300;1,9..144,900&family=Special+Elite&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../engine/kinetic.css">
+<style>
+/* ---- style: "workshop under the lamp" (see scenario.txt) ---- */
+:root{--cream:#f3e6c8;--ink:#3a2616;--brass:#e2b45a;--red:#b8402c}
+html,body{font-family:'Special Elite',monospace}
+#start span{font-family:'Fraunces',serif;font-weight:900;background:var(--brass);color:var(--ink)}
+#controls button{background:var(--brass)}
+#seek{accent-color:var(--brass)}
+
+.bg.shop{background:#2a1a10}
+.bg.wallLit{background:radial-gradient(ellipse 85% 48% at 50% 66%,#e6ad68 0%,#c27f42 32%,#7a4a24 62%,#3a2414 86%,#24160c 100%)}
+.bg.woodtop{background:linear-gradient(180deg,#7a4b28 0%,#6a4022 100%)}
+
+.fr{font-family:'Fraunces',serif;font-weight:900;color:var(--cream);letter-spacing:-.02em;text-shadow:0 6px 0 rgba(15,8,4,.55)}
+.fri{font-style:italic}
+.thin{font-weight:300;font-style:italic;letter-spacing:.05em;color:#e9dcbc;text-shadow:0 3px 10px rgba(0,0,0,.6)}
+.tw{font-family:'Special Elite',monospace;color:var(--cream);text-shadow:0 4px 0 rgba(15,8,4,.6)}
+.cv{font-family:'Caveat',cursive;font-weight:700;color:var(--cream)}
+.muted{color:#cdb98f}
+.ink{color:var(--ink);text-shadow:none}
+.silver{background:linear-gradient(100deg,#8e9aab 0%,#e9eef4 30%,#ffffff 37%,#b8c2cf 44%,#8e9aab 58%,#dfe6ee 80%,#8e9aab 100%);background-size:320% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 0 rgba(15,8,4,.65))}
+.foil{background:linear-gradient(100deg,#46505e 0%,#6f7b8b 35%,#e8eef4 42%,#6f7b8b 50%,#46505e 70%,#5d6878 100%);background-size:320% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.brass{color:var(--brass);text-shadow:0 6px 0 #4a2c0c}
+.glow{color:#fff3d6;text-shadow:0 0 10px #ffb347,0 0 28px #ff9a1f,0 0 64px rgba(255,140,20,.7)}
+.stampR{font-family:'Special Elite',monospace;color:var(--red);border:.09em solid var(--red);border-radius:.12em;padding:.1em .22em 0;text-shadow:none;opacity:.9;letter-spacing:.04em}
+.carved{font-family:'Fraunces',serif;font-weight:900;color:#24130a;letter-spacing:.03em;text-shadow:0 3px 0 rgba(255,210,160,.5),0 -2px 0 rgba(0,0,0,.7)}
+.chalk{font-family:'Caveat',cursive;font-weight:700;color:#f1efe6;text-shadow:0 0 3px rgba(255,255,255,.35)}
+.strike::after{content:'';position:absolute;left:-5%;top:50%;height:.08em;width:calc(var(--st,0)*110%);background:#2a1a10;border-radius:.04em;transform:rotate(-4deg);transform-origin:left}
+.ticket{width:760px;height:560px;background:#efe2c4;border-radius:12px;box-shadow:0 16px 0 rgba(10,5,2,.45),inset 0 0 0 4px #d6c49c}
+.ticket::before{content:'REPAIR TICKET \00a0·\00a0 Nº ' attr(data-n);position:absolute;left:0;right:0;top:34px;text-align:center;font:50px 'Special Elite',monospace;color:#3a2616;letter-spacing:.03em}
+.ticket::after{content:'';position:absolute;left:40px;right:40px;top:108px;border-top:4px dashed #a58a5c}
+.ticket i{position:absolute;left:50%;bottom:20px;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:#2a1a10;box-shadow:0 0 0 7px #c9a04a}
+.ticket b{position:absolute;left:50%;top:-16px;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe6a0,#c9a04a 55%,#6b4a1a);box-shadow:0 6px 0 rgba(0,0,0,.4)}
+.sil *{fill:#2a160a!important;stroke:#2a160a!important}
+.dimov{position:absolute;left:-200px;top:-200px;width:1480px;height:2320px;background:#0a0503;z-index:20;pointer-events:none}
+</style>
+<script src="timings.js"></script>
+<script src="../../engine/kinetic.js"></script>
+</head>
+<body>
+<script>
+kinetic({
+  audio: 'silver_rabbit.mp3',
+  fonts: ['900 100px "Fraunces"','italic 900 100px "Fraunces"','italic 300 100px "Fraunces"','100px "Special Elite"','700 100px "Caveat"'],
+  overlays: ['grain','vignette'],
+  cam: {on:false},           // illustrated scenes: each scene moves its own camera
+  rowCx: 525,
+});
+
+/* =========================== shared SVG definitions (one hidden <svg>, so every scene can use them) */
+document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="silv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f9fc"/><stop offset=".45" stop-color="#c3ccd8"/><stop offset="1" stop-color="#8793a3"/></linearGradient>
+  <linearGradient id="brassG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4d68a"/><stop offset="1" stop-color="#a9782c"/></linearGradient>
+  <linearGradient id="coneG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdca0" stop-opacity=".42"/><stop offset=".6" stop-color="#ffcf7a" stop-opacity=".13"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></linearGradient>
+  <radialGradient id="poolG"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="wallGl"><stop offset="0" stop-color="#9a6638" stop-opacity=".55"/><stop offset="1" stop-color="#9a6638" stop-opacity="0"/></radialGradient>
+  <linearGradient id="woodTopG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08a52"/><stop offset="1" stop-color="#8d5c33"/></linearGradient>
+  <linearGradient id="woodFrontG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f4527"/><stop offset=".5" stop-color="#4e2f18"/><stop offset="1" stop-color="#3a2212"/></linearGradient>
+  <pattern id="peg" width="64" height="64" patternUnits="userSpaceOnUse"><circle cx="32" cy="32" r="6" fill="#22150c"/></pattern>
+  <filter id="glowF" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <filter id="softF" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+</defs></svg>`);
+
+/* =========================== helpers */
+const f2 = p => p[0].toFixed(1)+' '+p[1].toFixed(1);
+const lerpP = (a,b,p) => [lerp(a[0],b[0],p), lerp(a[1],b[1],p)];
+const normv = (x,y) => { const d=Math.hypot(x,y)||1; return [x/d,y/d]; };
+const arc = (t,t0,dur,h) => { const p=(t-t0)/dur; return p>0&&p<1 ? h*4*p*(1-p) : 0; };          // one hop
+const damp = (t,t0,freq=22,dec=5) => t<t0 ? 0 : Math.sin((t-t0)*freq)*Math.exp(-(t-t0)*dec);    // decaying wobble
+const ramp = (t,t0,dur,f=eInOut) => f(clamp((t-t0)/dur));
+const DECO = {maxw:9999, focus:false};
+const SM  = (s,l,w,h,o={}) => wd(s,l,w,h,{font:'tw',size:66,enter:'rise',...o});
+const BG  = (s,l,w,h,o={}) => wd(s,l,w,h,{font:'fr',size:190,enter:'pop',...o});
+const gone = (its,at) => { its.flat().forEach(it=>{ it.exit = {type:'erase', at}; }); };
+function setCam(W,c){ byId(W,'cam').setAttribute('transform',`translate(540 960) scale(${(c.z??1).toFixed(4)}) translate(${(-c.x).toFixed(1)} ${(-c.y).toFixed(1)})`); }
+const CAM0 = {x:540, y:960, z:1};
+const onCard = (C,dx,dy) => { const a=C.rot*Math.PI/180; return {x:C.x+dx*Math.cos(a)-dy*Math.sin(a), y:C.y+dx*Math.sin(a)+dy*Math.cos(a), rot:C.rot}; };
+function ticket(s,t0,C,n,o={}){ const el=div('ticket','<i></i><b></b>'); el.dataset.n=n; return decor(s,t0,el,{x:C.x,y:C.y,rot:C.rot,enter:'none',z:4,...o}); }
+
+/* =========================== the workshop (shared drawing) */
+const TOOLS = `<g fill="#22150c" opacity=".8">
+  <g class="tool" transform="translate(150 330) rotate(8)"><rect x="-11" y="0" width="22" height="270" rx="9"/><path d="M-62 -14 L62 -14 L56 34 L-62 34 Z"/></g>
+  <g class="tool" transform="translate(275 320) rotate(-6)"><rect x="-13" y="20" width="26" height="250" rx="11"/><path d="M-40 0 A40 40 0 1 1 40 0 L18 12 L18 -18 L-18 -18 L-18 12 Z"/></g>
+  <g class="tool" transform="translate(400 330) rotate(3)"><path d="M-14 0 L14 0 L22 150 L-22 150 Z"/><rect x="-5" y="150" width="10" height="120"/></g>
+  <g class="tool" transform="translate(700 300) rotate(4)"><path d="M0 0 L230 26 L230 80 L0 116 Z"/><rect x="-80" y="14" width="90" height="92" rx="24"/></g>
+  <g class="tool" transform="translate(900 330) rotate(-4)"><path d="M-30 0 L-8 160 L8 160 L30 0 L10 0 L0 110 L-10 0 Z"/><circle cx="-40" cy="230" r="34"/><circle cx="40" cy="230" r="34"/><path d="M-8 160 L-40 200 M8 160 L40 200" stroke="#22150c" stroke-width="18"/></g>
+</g><g fill="#c9a04a" opacity=".55">${[150,275,400,700,900].map(x=>`<circle cx="${x}" cy="300" r="7"/>`).join('')}</g>`;
+const SHELF = `<g><rect x="610" y="1010" width="620" height="26" fill="#5a3a22" stroke="#2a1a10" stroke-width="4"/>
+  <path d="M660 1036 L660 1090 L700 1036" fill="none" stroke="#2a1a10" stroke-width="10"/>
+  <g fill="#2a1a10" stroke="#7a5634" stroke-width="3">
+    <g class="toy"><rect x="660" y="912" width="72" height="98" rx="6"/><rect x="672" y="868" width="48" height="44" rx="6"/><path d="M696 868 L696 846" stroke-width="5"/><circle cx="696" cy="842" r="7"/><rect x="732" y="930" width="34" height="14" rx="5"/></g>
+    <g class="toy"><ellipse cx="830" cy="978" rx="52" ry="30"/><circle cx="868" cy="944" r="22"/><path d="M886 944 L906 950 L886 956 Z"/><circle cx="810" cy="1004" r="10"/></g>
+    <g class="toy"><circle cx="990" cy="962" r="44"/><circle cx="962" cy="914" r="14"/><circle cx="1018" cy="914" r="14"/><path d="M990 962 L990 934 M990 962 L1010 972" stroke-width="5"/></g>
+  </g></g>`;
+const WALL = (o={}) => `<rect x="-2000" y="-2000" width="5080" height="3500" fill="#3d2919"/>
+  <rect x="-2000" y="-2000" width="5080" height="3500" fill="url(#peg)"/>
+  <ellipse cx="540" cy="980" rx="760" ry="900" fill="url(#wallGl)"/>
+  ${o.tools===false?'':TOOLS}${o.shelf===false?'':SHELF}`;
+function BENCH(y=1330){
+  let gr=''; for(let i=0;i<8;i++){ const y0=y+90+i*62; gr+=`<path d="M-900 ${y0} C 100 ${y0-16}, 600 ${y0+20}, 1980 ${y0-8}"/>`; }
+  return `<rect x="-900" y="${y}" width="2880" height="46" fill="url(#woodTopG)"/>
+  <path d="M-900 ${y+2} L1980 ${y+2}" stroke="#e0a868" stroke-width="3" opacity=".6"/>
+  <rect x="-900" y="${y+46}" width="2880" height="1600" fill="url(#woodFrontG)"/>
+  <g stroke="#3e2412" stroke-width="4" fill="none" opacity=".7">${gr}<ellipse cx="820" cy="${y+180}" rx="40" ry="14"/></g>`;
+}
+const LAMP = () => `<rect id="dimR" x="-3000" y="-3000" width="7000" height="8000" fill="#0a0503" opacity="0"/>
+  <ellipse id="pool" cx="540" cy="1340" rx="580" ry="84" fill="url(#poolG)" style="mix-blend-mode:screen"/>
+  <g id="lampSw"><path id="cone" d="M455 262 L625 262 L1250 1345 L-170 1345 Z" fill="url(#coneG)" style="mix-blend-mode:screen"/>
+    <path d="M540 -900 L540 150" stroke="#140b06" stroke-width="6"/>
+    <path d="M478 150 L602 150 L655 255 L425 255 Z" fill="#7a2e1e" stroke="#35130a" stroke-width="6"/>
+    <path d="M492 166 L522 166 L500 240 L456 240 Z" fill="#fff" opacity=".13"/>
+    <ellipse cx="540" cy="255" rx="115" ry="15" fill="#35130a"/>
+    <circle id="bulb" cx="540" cy="262" r="30" fill="#fff3c8"/></g>`;
+function lampSet(W,o={}){ const on=o.on??1, sw=o.sway||0;
+  byId(W,'lampSw').setAttribute('transform',`rotate(${sw.toFixed(2)} 540 -420)`);
+  byId(W,'cone').setAttribute('opacity',on.toFixed(3));
+  const pl=byId(W,'pool'); pl.setAttribute('opacity',on.toFixed(3)); pl.setAttribute('cx',(540-Math.tan(sw*Math.PI/180)*1760).toFixed(1));
+  byId(W,'bulb').setAttribute('fill', on>.6 ? '#fff3c8' : '#9a8258');
+  byId(W,'dimR').setAttribute('opacity',((1-on)*.72).toFixed(3)); }
+
+/* =========================== the silver rabbit (local coords: feet on y=0, facing right, ~300 px tall) */
+const OUT = '#4f5968';
+const gearD = (cx,cy,r,n=8) => { let d=''; for(let i=0;i<n*4;i++){ const a=i/(n*4)*Math.PI*2, rr=(i%4<2)?r:r*.74; d+=(i?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1)+' '; } return d+'Z'; };
+const coil = (x0,y0,a,L,n=6,amp=14) => { const ca=Math.cos(a), sa=Math.sin(a), N=n*2; let d=`M${x0} ${y0}`;
+  for(let i=1;i<=N;i++){ const u=i/N*L, v=i<N?(i%2?amp:-amp):0; d+=` L${(x0+ca*u-sa*v).toFixed(1)} ${(y0+sa*u+ca*v).toFixed(1)}`; } return d; };
+const RABBIT = (p='rb', cls='') => `<g id="${p}" class="${cls}">
+  <ellipse id="${p}sh" cx="10" cy="4" rx="150" ry="16" fill="#000" opacity=".35"/>
+  <g id="${p}b">
+    <g id="${p}el"><path d="M55 -222 Q25 -310 50 -392 Q78 -402 88 -305 Q92 -255 84 -222 Z" fill="#a9b3c1" stroke="${OUT}" stroke-width="6"/></g>
+    <path id="${p}spr" fill="none" stroke="#b7c1cd" stroke-width="7"/>
+    <circle id="${p}sprb" r="0" fill="#dfe5ec" stroke="${OUT}" stroke-width="4"/>
+    <circle cx="-155" cy="-112" r="30" fill="#f1f4f8" stroke="${OUT}" stroke-width="6"/>
+    <g id="${p}hl"><ellipse cx="-62" cy="-55" rx="72" ry="50" fill="url(#silv)" stroke="${OUT}" stroke-width="6"/>
+      <ellipse cx="-30" cy="-10" rx="72" ry="15" fill="#9aa6b6" stroke="${OUT}" stroke-width="6"/></g>
+    <ellipse cx="-30" cy="-118" rx="132" ry="90" fill="url(#silv)" stroke="${OUT}" stroke-width="7"/>
+    <ellipse cx="-62" cy="-172" rx="62" ry="17" fill="#fff" opacity=".5"/>
+    <path d="M-32 -206 Q-48 -118 -32 -30" fill="none" stroke="#7a8595" stroke-width="5"/>
+    <g fill="#7a8595">${[[-40,-190],[-47,-150],[-49,-110],[-47,-70]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g>
+    <g id="${p}hat" opacity="0"><ellipse cx="-92" cy="-132" rx="58" ry="42" fill="#1b1e24" stroke="${OUT}" stroke-width="5"/>
+      <path id="${p}g1" d="${gearD(-108,-136,24)}" fill="#c9a04a" stroke="#6b4a1a" stroke-width="3"/>
+      <path id="${p}g2" d="${gearD(-70,-124,17,6)}" fill="#e2b45a" stroke="#6b4a1a" stroke-width="3"/></g>
+    <g id="${p}scr" opacity="0"><circle cx="-30" cy="-150" r="15" fill="url(#brassG)" stroke="#6b4a1a" stroke-width="4"/><path id="${p}scs" d="M-41 -150 L-19 -150" stroke="#3b2414" stroke-width="5"/></g>
+    <g id="${p}fl"><path d="M62 -95 L80 -12 L112 -6" fill="none" stroke="${OUT}" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 -95 L80 -12 L112 -6" fill="none" stroke="#c4cdd8" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <circle cx="98" cy="-190" r="68" fill="url(#silv)" stroke="${OUT}" stroke-width="7"/>
+    <circle cx="160" cy="-176" r="10" fill="#4a4f5a"/>
+    <g stroke="#6d7888" stroke-width="3"><path d="M150 -160 L196 -150"/><path d="M150 -166 L199 -171"/></g>
+    <ellipse id="${p}eye" cx="122" cy="-205" rx="12" ry="12" fill="#1f2329"/><circle cx="126" cy="-209" r="4" fill="#fff"/>
+    <g id="${p}er"><path d="M92 -245 Q70 -335 98 -418 Q128 -426 136 -335 Q140 -280 124 -245 Z" fill="url(#silv)" stroke="${OUT}" stroke-width="7"/><path d="M106 -268 Q98 -335 112 -392" stroke="#8d98a8" stroke-width="12" fill="none" stroke-linecap="round"/></g>
+    <g id="${p}key" transform="translate(-70 -205)"><rect x="-9" y="-58" width="18" height="62" fill="url(#brassG)" stroke="#6b4a1a" stroke-width="4"/>
+      <g id="${p}bow"><g fill="none" stroke-width="21" stroke="#6b4a1a"><circle cx="-32" cy="-80" r="24"/><circle cx="32" cy="-80" r="24"/></g>
+        <g fill="none" stroke-width="12" stroke="#e8bf66"><circle cx="-32" cy="-80" r="24"/><circle cx="32" cy="-80" r="24"/></g>
+        <rect x="-14" y="-92" width="28" height="24" rx="6" fill="url(#brassG)" stroke="#6b4a1a" stroke-width="4"/></g></g>
+  </g></g>`;
+function rabSet(W,p,P){
+  const s=P.s??1, fl=P.flip??1, hop=P.hop||0;
+  byId(W,p).setAttribute('transform',`translate(${P.x.toFixed(1)} ${P.y.toFixed(1)}) scale(${(s*fl).toFixed(3)} ${s.toFixed(3)})`);
+  byId(W,p+'b').setAttribute('transform',`translate(0 ${(-hop).toFixed(1)}) rotate(${(P.rot||0).toFixed(2)} 0 -110) scale(${(P.sx??1).toFixed(3)} ${(P.sy??1).toFixed(3)})`);
+  const sh=byId(W,p+'sh'), k=1/(1+hop/260); sh.setAttribute('transform',`scale(${k.toFixed(3)} 1)`); sh.setAttribute('opacity',(.35*k*(P.shadow??1)).toFixed(2));
+  byId(W,p+'er').setAttribute('transform',`rotate(${((P.ear||0)*115+(P.earW||0)).toFixed(1)} 108 -245)`);
+  byId(W,p+'el').setAttribute('transform',`rotate(${(-(P.ear||0)*22+(P.earW||0)*.4).toFixed(1)} 70 -225)`);
+  let kc=Math.cos(P.key||0); if(Math.abs(kc)<.08) kc = kc<0 ? -.08 : .08;
+  byId(W,p+'bow').setAttribute('transform',`translate(0 -80) scale(${kc.toFixed(3)} 1) translate(0 80)`);
+  byId(W,p+'key').setAttribute('display',P.nokey?'none':'inline');
+  const sp=P.spring||0, spr=byId(W,p+'spr'), sb=byId(W,p+'sprb');
+  if(sp>.01){ const L=30+125*sp*(1+(P.springW||0)), a=-2.5+(P.springW||0)*.5;
+    spr.setAttribute('d',coil(-140,-150,a,L)); sb.setAttribute('cx',(-140+Math.cos(a)*L).toFixed(1)); sb.setAttribute('cy',(-150+Math.sin(a)*L).toFixed(1)); sb.setAttribute('r',16); }
+  else { spr.setAttribute('d','M0 0'); sb.setAttribute('r',0); }
+  byId(W,p+'hat').setAttribute('opacity',(P.hatch||0).toFixed(2));
+  if(P.hatch>0){ const g=(P.gt||0)*140; byId(W,p+'g1').setAttribute('transform',`rotate(${g.toFixed(1)} -108 -136)`); byId(W,p+'g2').setAttribute('transform',`rotate(${(-g*1.4).toFixed(1)} -70 -124)`); }
+  byId(W,p+'scr').setAttribute('opacity',P.screw?1:0);
+  if(P.screw) byId(W,p+'scs').setAttribute('transform',`rotate(${(P.screwRot||0).toFixed(1)} -30 -150)`);
+  byId(W,p+'fl').setAttribute('transform',`rotate(${(P.leg||0).toFixed(1)} 62 -95)`);
+  byId(W,p+'hl').setAttribute('transform',`rotate(${(P.hind||0).toFixed(1)} -60 -60)`);
+  byId(W,p+'eye').setAttribute('ry', P.blink ? 2 : 12);
+}
+// a point of the rabbit (local coords) in the world
+const rabPt = (P,lx,ly) => [P.x + lx*(P.s??1)*(P.flip??1), P.y + (ly-(P.hop||0))*(P.s??1)];
+
+/* =========================== the tinkerer (behind the bench; local origin = middle of the waist, head ~ y -525) */
+const SKIN='#e3a77b', SKD='#a2603e';
+const TOOLSET = side => `
+  <g id="TPtw${side}" display="none"><path d="M-9 10 L-4 214 M9 10 L4 214" stroke="#8d8478" stroke-width="10" stroke-linecap="round"/></g>
+  <g id="TPsd${side}" display="none"><rect x="-6" y="80" width="12" height="134" fill="#a9a29a" stroke="#4a443e" stroke-width="3"/><rect x="-17" y="-12" width="34" height="96" rx="11" fill="#b5482a" stroke="#5a2210" stroke-width="5"/></g>
+  <g id="TPpc${side}" display="none"><rect x="-13" y="-30" width="26" height="190" fill="#e0a832" stroke="#6a4a12" stroke-width="4"/><path d="M-13 160 L0 212 L13 160 Z" fill="#f0d2a0" stroke="#6a4a12" stroke-width="4"/></g>`;
+const HAIR='#b4532a', HAIRD='#6e2c12';
+const TINK_BODY = p => `<g id="${p}">
+  <rect x="-28" y="-450" width="56" height="90" fill="#cf9168"/>
+  <path d="M-170 80 L-164 -292 Q-158 -364 -92 -380 L92 -380 Q158 -364 164 -292 L170 80 Z" fill="#e6cf9c" stroke="#8a6a3a" stroke-width="7"/>
+  <path d="M-38 -380 L0 -330 L38 -380" fill="#d6b97f" stroke="#8a6a3a" stroke-width="6"/>
+  <path d="M-96 -262 L-56 -376 M96 -262 L56 -376" stroke="#6b3f22" stroke-width="18"/>
+  <path d="M-122 80 L-116 -248 Q-116 -264 -100 -264 L100 -264 Q116 -264 116 -248 L122 80 Z" fill="#6b3f22" stroke="#3d2212" stroke-width="7"/>
+  <rect x="-106" y="-276" width="24" height="20" rx="4" fill="url(#brassG)"/><rect x="82" y="-276" width="24" height="20" rx="4" fill="url(#brassG)"/>
+  <g id="${p}pk"><rect x="20" y="-252" width="24" height="80" rx="9" fill="#b5482a" stroke="#5a2210" stroke-width="4"/></g>
+  <rect x="-78" y="-200" width="156" height="92" rx="8" fill="#5e371d" stroke="#3d2212" stroke-width="6"/>
+  <g id="${p}h">
+    <path d="M-120 -560 Q-132 -668 0 -672 Q132 -668 120 -560 L132 -418 Q104 -392 72 -408 L-72 -408 Q-104 -392 -132 -418 Z" fill="${HAIR}" stroke="${HAIRD}" stroke-width="6"/>
+    <circle cx="36" cy="-676" r="54" fill="${HAIR}" stroke="${HAIRD}" stroke-width="6"/>
+    <path d="M6 -700 Q36 -716 66 -694" stroke="#d9773f" stroke-width="6" fill="none"/>
+    <path d="M-30 -726 L104 -628" stroke="#6a4a12" stroke-width="18" stroke-linecap="round"/><path d="M-30 -726 L104 -628" stroke="#e0a832" stroke-width="11"/>
+    <path d="M104 -628 L124 -612" stroke="#f0d2a0" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="-98" cy="-512" r="20" fill="${SKIN}" stroke="${SKD}" stroke-width="5"/><circle cx="98" cy="-512" r="20" fill="${SKIN}" stroke="${SKD}" stroke-width="5"/>
+    <circle cx="-100" cy="-486" r="8" fill="url(#brassG)"/><circle cx="100" cy="-486" r="8" fill="url(#brassG)"/>
+    <ellipse cx="0" cy="-518" rx="100" ry="112" fill="${SKIN}" stroke="${SKD}" stroke-width="6"/>
+    <path d="M-104 -556 Q-104 -654 0 -656 Q104 -654 104 -556 Q78 -596 40 -584 Q18 -614 -14 -590 Q-56 -612 -104 -556 Z" fill="${HAIR}" stroke="${HAIRD}" stroke-width="5"/>
+    <path d="M-60 -630 Q-20 -646 30 -634" stroke="#d9773f" stroke-width="6" fill="none"/>
+    <g fill="#ec8a72" opacity=".45"><ellipse cx="-60" cy="-482" rx="24" ry="13"/><ellipse cx="60" cy="-482" rx="24" ry="13"/></g>
+    <g fill="#b8683e" opacity=".7">${[[-72,-500],[-58,-506],[-48,-494],[52,-498],[64,-506],[74,-494],[-14,-506],[12,-508]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3"/>`).join('')}</g>
+    <g id="${p}es"><ellipse id="${p}s1" cx="-40" cy="-532" rx="11" ry="13" fill="#2a1a10"/><ellipse id="${p}s2" cx="40" cy="-532" rx="11" ry="13" fill="#2a1a10"/>
+      <path d="M-51 -537 L-61 -540 M51 -537 L61 -540" stroke="#2a1a10" stroke-width="4" stroke-linecap="round"/></g>
+    <path d="M-2 -512 Q10 -498 -4 -490" stroke="${SKD}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse id="${p}m" cx="0" cy="-462" rx="21" ry="5" fill="#7a2626" stroke="#c4584a" stroke-width="5"/>
+    <path id="${p}sm" d="M-36 -474 Q0 -436 36 -474 Z" fill="#7a2626" stroke="#c4584a" stroke-width="5" stroke-linejoin="round" opacity="0"/>
+    <g id="${p}gg"><path d="M-112 -545 L112 -545" stroke="#3a2414" stroke-width="16"/>
+      <circle cx="-46" cy="-545" r="44" fill="#fbf3df" stroke="#c9a04a" stroke-width="12"/><circle cx="46" cy="-545" r="44" fill="#fbf3df" stroke="#c9a04a" stroke-width="12"/>
+      <g id="${p}eb"><circle id="${p}p1" cx="-48" cy="-545" r="19" fill="#2a1a10"/><circle id="${p}p2" cx="48" cy="-545" r="19" fill="#2a1a10"/>
+        <circle cx="-41" cy="-552" r="5" fill="#fff"/><circle cx="55" cy="-552" r="5" fill="#fff"/></g>
+      <path d="M-74 -566 Q-62 -578 -44 -580 M18 -566 Q30 -578 48 -580" stroke="#fff" stroke-width="6" fill="none" opacity=".85"/></g>
+    <g id="${p}br" fill="none" stroke="${HAIRD}" stroke-width="8" stroke-linecap="round"><path d="M-66 -590 Q-44 -612 -20 -604"/><path d="M66 -590 Q44 -612 20 -604"/></g>
+  </g></g>`;
+const TINK_ARMS = p => `<g id="${p}A">${['L','R'].map(sd=>`
+  <path id="${p}uaO${sd}" stroke="#8a6a3a" stroke-width="78" stroke-linecap="round" fill="none"/>
+  <path id="${p}faO${sd}" stroke="${SKD}" stroke-width="62" stroke-linecap="round" fill="none"/>
+  <path id="${p}ua${sd}" stroke="#d9bd84" stroke-width="64" stroke-linecap="round" fill="none"/>
+  <path id="${p}fa${sd}" stroke="${SKIN}" stroke-width="49" stroke-linecap="round" fill="none"/>
+  <path id="${p}cf${sd}" stroke="#8a6a3a" stroke-width="86" fill="none"/><path id="${p}cg${sd}" stroke="#d6b97f" stroke-width="72" fill="none"/><path id="${p}ch${sd}" stroke="#a98a55" stroke-width="4" fill="none"/>
+  <g id="${p}hd${sd}">${TOOLSET(sd).split('TP').join(p)}
+    <ellipse cx="0" cy="22" rx="40" ry="48" fill="${SKIN}" stroke="${SKD}" stroke-width="6"/>
+    <path d="M-17 64 L-17 48 M0 69 L0 50 M17 64 L17 48" stroke="${SKD}" stroke-width="4" stroke-linecap="round"/></g>`).join('')}</g>`;
+const SHL=[-140,-335], SHR=[140,-335];
+function tkSet(W,p,P){
+  const s=P.s??1, tr=`translate(${P.x.toFixed(1)} ${P.y.toFixed(1)}) scale(${s}) rotate(${(P.lean||0).toFixed(2)} 0 -200)`;
+  byId(W,p).setAttribute('transform',tr); byId(W,p+'A').setAttribute('transform',tr);
+  byId(W,p+'h').setAttribute('transform',`rotate(${(P.head||0).toFixed(2)} 0 -440) translate(0 ${(P.hy||0).toFixed(1)})`);
+  const g=clamp(P.gog??0), lk=P.look||[0,0];
+  byId(W,p+'gg').setAttribute('transform',`translate(0 ${lerp(-95,0,g).toFixed(1)}) translate(0 -545) scale(${lerp(.78,1,g).toFixed(3)}) translate(0 545)`);
+  byId(W,p+'eb').setAttribute('opacity',g>.6?1:0); byId(W,p+'es').setAttribute('opacity',g>.6?0:1);
+  [['p1',-48],['p2',48]].forEach(([k,x])=>{ const e=byId(W,p+k); e.setAttribute('cx',(x+lk[0]*17).toFixed(1)); e.setAttribute('cy',(-545+lk[1]*17).toFixed(1)); });
+  [['s1',-42],['s2',42]].forEach(([k,x],i)=>{ const e=byId(W,p+k); e.setAttribute('cx',(x+lk[0]*6).toFixed(1)); e.setAttribute('cy',(-538+lk[1]*5).toFixed(1)); e.setAttribute('ry',((i===1&&P.wink)||P.sleep)?2:10); });
+  const m=clamp(P.mouth||0), gr=clamp(P.grin||0);
+  byId(W,p+'m').setAttribute('ry',(4+20*m).toFixed(1)); byId(W,p+'m').setAttribute('opacity',(1-gr).toFixed(2));
+  byId(W,p+'sm').setAttribute('opacity',gr.toFixed(2));
+  byId(W,p+'br').setAttribute('transform',`translate(0 ${(-(P.brow||0)*18).toFixed(1)})`);
+  byId(W,p+'pk').setAttribute('opacity',P.pk===false?0:1);
+  const tips = {};
+  [['L',SHL,P.lh||[-190,-60],P.tl],['R',SHR,P.rh||[190,-60],P.tr]].forEach(([sd,sh,hd,tool])=>{
+    const sg=sd==='L'?-1:1, A=330, vx=hd[0]-sh[0], vy=hd[1]-sh[1], L=Math.max(1,Math.hypot(vx,vy));
+    const bend = L<A ? Math.sqrt(Math.max(0,(A/2)**2-(L/2)**2)) : 0;
+    let nx=-vy/L, ny=vx/L;
+    if(nx*sg<0){ nx=-nx; ny=-ny; }   // elbows always point outwards
+    const el=[(sh[0]+hd[0])/2+nx*bend, (sh[1]+hd[1])/2+ny*bend];
+    const u=`M${f2(sh)} L${f2(el)}`, fa=`M${f2(el)} L${f2(hd)}`;
+    byId(W,p+'uaO'+sd).setAttribute('d',u); byId(W,p+'ua'+sd).setAttribute('d',u);
+    byId(W,p+'faO'+sd).setAttribute('d',fa); byId(W,p+'fa'+sd).setAttribute('d',fa);
+    { const ux=hd[0]-el[0], uy=hd[1]-el[1], ul=Math.hypot(ux,uy)||1, dx=ux/ul, dy=uy/ul, a0=[el[0]-dx*8,el[1]-dy*8], a1=[el[0]+dx*34,el[1]+dy*34], m=[el[0]+dx*13,el[1]+dy*13];
+      const band=`M${f2(a0)} L${f2(a1)}`; byId(W,p+'cf'+sd).setAttribute('d',band); byId(W,p+'cg'+sd).setAttribute('d',band);
+      byId(W,p+'ch'+sd).setAttribute('d',`M${f2([m[0]-dy*34,m[1]+dx*34])} L${f2([m[0]+dy*34,m[1]-dx*34])}`); }
+    const fix = sd==='L' ? P.lang : P.rang;   // optional absolute hand angle (tool pointing exactly somewhere)
+    const auto = Math.atan2(hd[1]-el[1], hd[0]-el[0])*180/Math.PI - 90 + ((sd==='L'?P.lrot:P.rrot)||0);
+    const mix = fix==null ? 0 : ((sd==='L'?P.langMix:P.rangMix) ?? 1);   // blend from the natural angle to the aimed one
+    const ang = lerp(auto, fix??0, mix);
+    byId(W,p+'hd'+sd).setAttribute('transform',`translate(${f2(hd)}) rotate(${ang.toFixed(1)})`);
+    ['tw','sd','pc'].forEach(k=>byId(W,p+k+sd).setAttribute('display',tool===k?'inline':'none'));
+    const a=ang*Math.PI/180, lt=[hd[0]-Math.sin(a)*210, hd[1]+Math.cos(a)*210];
+    tips[sd] = [P.x+lt[0]*s, P.y+lt[1]*s];
+  });
+  return tips;
+}
+const toLocal = (TK,wx,wy) => [(wx-TK.x)/(TK.s??1), (wy-TK.y)/(TK.s??1)];
+
+/* a big hand seen close (key / screwdriver close-ups): hand at the origin, arm going to the lower left */
+const BIGHAND = (p,tool='') => `<g id="${p}">
+  <path d="M-350 160 L-1100 520" stroke="#8a6a3a" stroke-width="196" stroke-linecap="round"/><path d="M-350 160 L-1100 520" stroke="#d9bd84" stroke-width="176" stroke-linecap="round"/>
+  <path d="M-30 20 L-330 150" stroke="${SKD}" stroke-width="118" stroke-linecap="round"/><path d="M-30 20 L-330 150" stroke="${SKIN}" stroke-width="100" stroke-linecap="round"/>
+  <path d="M-312 142 L-385 175" stroke="#8a6a3a" stroke-width="216"/><path d="M-312 142 L-385 175" stroke="#d6b97f" stroke-width="198"/><path d="M-392 -6 L-300 196" stroke="#a98a55" stroke-width="7"/>
+  ${tool==='sd'?`<rect x="-9" y="120" width="18" height="230" fill="#a9a29a" stroke="#4a443e" stroke-width="4"/><rect x="-26" y="-20" width="52" height="150" rx="16" fill="#b5482a" stroke="#5a2210" stroke-width="6"/>`:''}
+  <g transform="rotate(-24)"><ellipse cx="10" cy="0" rx="80" ry="58" fill="${SKIN}" stroke="${SKD}" stroke-width="7"/>
+    <path d="M60 -28 L84 -30 M66 -6 L90 -6 M62 16 L86 18" stroke="${SKD}" stroke-width="5" stroke-linecap="round"/></g></g>`;
+const handSet = (W,p,o) => byId(W,p).setAttribute('transform',`translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${(o.rot||0).toFixed(1)}) scale(${o.s||1})`);
+
+/* golden sparks: SPARKS(id,n) markup + sparksAt(W,id,bursts,t) */
+const SPARKS = (id,n) => `<g id="${id}" filter="url(#glowF)">${[...Array(n)].map(()=>`<circle r="0" fill="#ffd36b"/>`).join('')}</g>`;
+function sparksAt(W,id,bursts,t,o={}){
+  const cs=byId(W,id).children; let b=null; for(const q of bursts) if(q.t0<=t) b=q;
+  for(let i=0;i<cs.length;i++){ const c=cs[i];
+    if(!b){ c.setAttribute('r',0); continue; }
+    const lt=t-b.t0, life=.5+.4*rnd(i*1.7+b.t0); if(lt>life){ c.setAttribute('r',0); continue; }
+    const ang=rnd(i*3.1+b.t0*7)*Math.PI*2, sp=(o.speed||420)*(.35+.65*rnd(i*5.3+b.t0));
+    c.setAttribute('cx',(b.x+Math.cos(ang)*sp*lt).toFixed(1)); c.setAttribute('cy',(b.y+Math.sin(ang)*sp*lt+(o.g??500)*lt*lt).toFixed(1));
+    c.setAttribute('r',((o.r||7)*(1-lt/life)+1).toFixed(1)); c.setAttribute('fill', i%3 ? '#ffd36b' : '#fff3d6'); }
+}
+const beatBursts = (a,b,pos) => BEATS.filter(x=>x>=a&&x<b).map((x,i)=>({t0:x, ...pos(x,i)}));
+
+/* scene builder: wall, (tinkerer body), bench, (rabbit), (tinkerer arms), extras, lamp */
+function shop(s,o={}){
+  return neonSvg(s, `<g id="cam">${o.wall===false?'':WALL(o)}${o.back||''}${o.tink?TINK_BODY('tk'):''}${o.bench===false?'':BENCH(o.benchY??1330)}${o.mid||''}${o.rabbit&&!o.rabbitFront?RABBIT('rb'):''}${o.tink?TINK_ARMS('tk'):''}${o.rabbit&&o.rabbitFront?RABBIT('rb'):''}${o.front||''}${LAMP()}</g>`);
+}
+const sing = t => mouthOpen(t);
+
+/* ======================================================================== L0-L1 — the repair ticket and the broken rabbit
+   frame 0: ticket Nº 38 pinned above the bench (title SILVER RABBIT), a string down to the rabbit's ear, close-up;
+   BROKEN is stamped, SILVER/RABBIT shine when sung; the camera pulls back to the bench, WOODEN BENCH is carved in it */
+const C1 = {x:525, y:620, rot:-3};
+{
+  const s = scene(0, LS(2), 'shop', null);
+  const W = shop(s, {rabbit:true});
+  const O = neonSvg(s, `<path id="str" stroke="#e3d2a8" stroke-width="5" fill="none"/>`, {z:3});
+  const RB = {x:610, y:1336, s:1.05};
+  const cam = camShots([{at:0, cam:{x:600,y:984,z:2.1}}, {at:LS(1)-.85, cam:CAM0, move:.8}]);
+  sceneFx(s, t=>{
+    const c = cam(t); setCam(W,c);
+    lampSet(W,{on:1, sway:1.4*Math.sin(t*1.2)});
+    const tw = -12*beatPulse(t,6);
+    const P = {...RB, rot:-6, ear:1, earW:tw, spring:.65, springW:.12*Math.sin(t*7), key:.4};
+    rabSet(W,'rb',P);
+    // string from the ticket's eyelet to the middle of the floppy ear
+    const a = (115+tw-6)*Math.PI/180, ex = 112, ey = -330+245;   // ear midpoint relative to the ear pivot
+    const ear = rabPt(P, 108+ex*Math.cos(a)-ey*Math.sin(a), -245+ex*Math.sin(a)+ey*Math.cos(a));
+    const e = worldToScreen(c, ear[0], ear[1]), h = onCard(C1,0,262);
+    byId(O,'str').setAttribute('d',`M${h.x.toFixed(1)} ${h.y.toFixed(1)} Q${((h.x+e[0])/2+30).toFixed(1)} ${(Math.max(h.y,e[1])+60).toFixed(1)} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`);
+  });
+  ticket(s,-1,C1,'38');
+  const P1 = onCard(C1,-262,-92), P2 = onCard(C1,70,-96), P3 = onCard(C1,0,42), P4 = onCard(C1,0,180);
+  wd(s,0,0,'a',{font:'cv',cls:'ink',size:110,x:P1.x,y:P1.y,rot:C1.rot,enter:'pop'});
+  wd(s,0,1,'BROKEN',{font:'tw',cls:'stampR',size:100,x:P2.x,y:P2.y,rot:-10,enter:'stamp'});
+  // the title is typed on the ticket from frame 0; when sung it turns into silver foil that shines
+  [[2,'SILVER',P3],[3,'RABBIT',P4]].forEach(([w,txt,p])=>{
+    word(s,-1,txt,{font:'fr',cls:'ink',size:150,x:p.x,y:p.y,rot:C1.rot,enter:'none',t1:T(0,w),...DECO});
+    wd(s,0,w,txt,{font:'fr',cls:'foil',size:150,x:p.x,y:p.y,rot:C1.rot,enter:'none',shine:{speed:90,period:160},maxw:9999});
+  });
+  row(1428,[SM(s,1,0,'UPON',{size:64}), SM(s,1,1,'MY',{size:64})],22);
+  row(1530,[wd(s,1,2,'WOODEN',{font:'carved',size:118,enter:'wipe'}), wd(s,1,3,'BENCH',{font:'carved',size:118,enter:'wipe'})],34,860);
+}
+
+/* ======================================================================== L2-L3 — chasing the spark
+   lenses down (huge eyes), the tweezers chase a spark through the open back; HUGS: both hands around the rabbit;
+   PINCH: the fingers straighten the floppy ear */
+{
+  const S0 = LS(2), L3 = LS(3);
+  const s = scene(S0, LS(4), 'shop', null);
+  const HEART = i => `<path id="ht${i}" d="M0 12 C -32 -14, -20 -42, 0 -24 C 20 -42, 32 -14, 0 12 Z" fill="#e2735a" stroke="#7a2e1e" stroke-width="4" opacity="0"/>`;
+  const W = shop(s, {tink:true, rabbit:true, front:`<g id="spk" filter="url(#glowF)"><path d="M-36 0 L36 0 M0 -36 L0 36 M-22 -22 L22 22 M-22 22 L22 -22" stroke="#ffc95a" stroke-width="6"/><circle r="15" fill="#fff6d8"/></g>${[0,1,2].map(HEART).join('')}`});
+  const TK = {x:540, y:1390, s:1}, RB = {x:585, y:1336, s:.8};
+  // the spark lives inside the open hatch: on every beat it jumps (smoothly) to a new spot inside it
+  const HC = rabPt(RB,-92,-132), HRX = 58*RB.s, HRY = 42*RB.s;
+  const sparkPt = k => { const a=rnd(k*3.7+.2)*Math.PI*2, r=.3+.55*rnd(k*5.1+.4); return [HC[0]+Math.cos(a)*HRX*r, HC[1]+Math.sin(a)*HRY*r]; };
+  const spark = t => { const k=beatIdx(t), e=eOutCubic(k<0 ? 1 : clamp((t-BEATS[k])/.3)), a=sparkPt(k-1), b=sparkPt(k);
+    return [lerp(a[0],b[0],e)+3*Math.sin(t*23), lerp(a[1],b[1],e)+3*Math.cos(t*19)]; };
+  const HATCH = rabPt(RB,-92,-132);
+  sceneFx(s, t=>{
+    setCam(W,{x:540, y:1000, z:lerp(1.08,1.16,clamp((t-S0)/(LS(4)-S0)))});
+    lampSet(W,{on:1, sway:1.2*Math.sin(t*1.1)});
+    const dive = clamp((t-(L3-.35))/.45);
+    let sp = lerpP(spark(t), HATCH, eInOut(dive));
+    byId(W,'spk').setAttribute('transform',`translate(${f2(sp)}) rotate(${(t*420%360).toFixed(0)}) scale(${(dive<1 ? (.85+.35*Math.abs(Math.sin(t*20)))*(1-.6*dive) : 0).toFixed(3)})`);
+    const hatch = 1-clamp((t-(L3+.1))/.25);
+    const hug = ramp(t,T(3,1)-.25,.3) * (1-ramp(t,T(3,4)-.15,.25));
+    const sq = (t>T(3,2) && t<E(3,2)+.2) ? .07*Math.abs(Math.sin((t-T(3,2))*11)) : 0;
+    const ear = lerp(1,.3,eOutBack(clamp((t-T(3,5)-.05)/.3)));
+    rabSet(W,'rb',{...RB, rot:-4, ear, earW:t<T(3,5)?6*Math.sin(t*3):5*damp(t,T(3,5)+.3,18,4), spring:.5, springW:.1*Math.sin(t*8), key:.2, hatch, gt:t, sx:1-sq, sy:1+sq*.5});
+    // hearts float up from the hug
+    for(let i=0;i<3;i++){ const lt=t-(T(3,2)+i*.18), e=byId(W,'ht'+i);
+      if(lt<0 || lt>1.1){ e.setAttribute('opacity',0); continue; }
+      e.setAttribute('opacity',clamp(1.1-lt).toFixed(2)); e.setAttribute('transform',`translate(${(RB.x-60+i*60+Math.sin(lt*6+i)*16).toFixed(1)} ${(RB.y-330-lt*240).toFixed(1)}) scale(${(.8+.3*i).toFixed(2)})`); }
+    // tinkerer: tweezers follow the spark (a little late), then the hug, then the pinch
+    const chase = 1-ramp(t,L3-.3,.3);
+    // tweezers: the tip follows the spark a little late; the hand is solved so the tip lands exactly there
+    const q = spark(t-.12), dir = normv(-.9, .55+.1*Math.sin(t*2.2));          // tweezers come in from the right, angled down
+    const rt = toLocal(TK, q[0]-dir[0]*210*TK.s, q[1]-dir[1]*210*TK.s);
+    const rang = Math.atan2(-dir[0], dir[1])*180/Math.PI;
+    let rh = lerpP(toLocal(TK,770,1325), rt, chase);
+    let lh = toLocal(TK,330,1328);
+    lh = lerpP(lh, toLocal(TK,RB.x-160-sq*250,RB.y-95), hug);
+    rh = lerpP(rh, toLocal(TK,RB.x+125+sq*250,RB.y-120), hug);
+    rh = lerpP(rh, toLocal(TK,RB.x+150,RB.y-150), ramp(t,T(3,4)-.1,.3));
+    const lk = dive<1 ? normv(sp[0]-TK.x, sp[1]-(TK.y-545)) : [.15,.7];
+    tkSet(W,'tk',{...TK, gog:1, look:lk, head:clamp((sp[0]-TK.x)*.03,-8,8)*chase, mouth:sing(t), tr:chase>.5?'tw':'', rang:chase>.98?rang:null, lh, rh, brow:.7*hug, grin:hug*(isSung(t)?0:1)});
+  });
+  const a = [row(345,[SM(s,2,0,'I'), BG(s,2,1,'CHASED',{size:150}), SM(s,2,2,'THE')],26),
+             row(482,[BG(s,2,3,'SPARK',{cls:'glow',size:210,enter:'flicker'})]),
+             row(628,[SM(s,2,4,'INSIDE'), SM(s,2,5,'HIM')],24)];
+  gone(a, L3-.12);
+  const pinch = (it,lt,t) => { const p=clamp((t-T(3,5))/.36); if(p>0&&p<1) addT(it,`scaleX(${(1-.38*Math.sin(Math.PI*p)).toFixed(3)})`); };
+  row(320,[SM(s,3,0,'WITH'), SM(s,3,1,'LITTLE')],24);
+  row(470,[BG(s,3,2,'HUGS',{cls:'fri',size:200})]);
+  row(612,[SM(s,3,3,'AND'), SM(s,3,4,'A'), BG(s,3,5,'PINCH',{cls:'brass',size:140,enter:'stamp',update:pinch})],24);
+}
+
+/* ======================================================================== L4 — the key (extreme close-up)
+   a big hand turns the wind-up key: click, click, click, then the big TWIST; let go, the key starts to unwind */
+const clicks4 = [T(4,1),T(4,2),T(4,3)], TW4 = T(4,6), REL4 = LS(5)-.45;
+const keyA4 = t => { let a=0; clicks4.forEach(c=>a+=.95*eOutCubic(clamp((t-c)/.14))); a+=Math.PI*eInOut(clamp((t-TW4)/Math.max(.35,D(4,6)))); if(t>REL4) a-=(t-REL4)*7; return a; };
+{
+  const s = scene(LS(4), LS(5), 'shop', null);
+  const RB = {x:764, y:1956, s:3.2};
+  const W = shop(s, {rabbit:true, benchY:1950, shelf:false, front:BIGHAND('bh')});
+  const BOW = rabPt(RB,-70,-285);
+  sceneFx(s, t=>{
+    setCam(W,CAM0);
+    lampSet(W,{on:1, sway:.8*Math.sin(t*1.1)});
+    const a = keyA4(t), jit = [...clicks4,TW4].reduce((v,c)=>v+4*damp(t,c,60,14),0);
+    rabSet(W,'rb',{...RB, x:RB.x+jit, ear:.3, key:a});
+    const away = ramp(t,REL4,.35);
+    handSet(W,'bh',{x:BOW[0]+jit-(32+24+10)*RB.s*Math.abs(Math.cos(a))-35-away*700, y:BOW[1]+20+away*260, s:1.35, rot:-8+10*Math.sin(a*2)});
+  });
+  [...clicks4,TW4].forEach((c,i)=>{ const big=i===3;
+    word(s,c,big?'krrrk!':'click',{font:'tw',cls:'brass',size:big?72:56,x:[800,870,760,800][i],y:[940,870,1000,930][i],enter:'pop',t1:c+.75,...DECO,
+      update:(it,lt)=>{ addT(it,`translateY(${(-lt*80).toFixed(1)}px) rotate(${(big?-8:6)}deg)`); it.el.style.opacity=clamp(1.3-lt*1.7).toFixed(2); }}); });
+  row(300,[SM(s,4,0,'I'), SM(s,4,1,'GAVE'), SM(s,4,2,'HIS')],24);
+  row(470,[BG(s,4,3,'KEY',{cls:'brass',size:230,enter:'drop'})]);
+  row(642,[SM(s,4,4,'A'), SM(s,4,5,'LITTLE')],24);
+  row(800,[BG(s,4,6,'TWIST',{size:170,cls:'fri',update:(it,lt,t)=>addT(it,`rotate(${(-14*Math.sin((keyA4(t)-keyA4(T(4,6)))*1.1)).toFixed(2)}deg)`)})]);
+}
+
+/* ======================================================================== L5-L6 — hop out of sight, a funny hop, a loose spring
+   the rabbit hops twice and shoots out of the top of the frame; the tinkerer scratches his head; it falls back,
+   lands crooked, hops lopsided, the spring pops out of its back; he laughs */
+{
+  const s = scene(LS(5), LS(7), 'shop', null);
+  const W = shop(s, {tink:true, rabbit:true});
+  const TK = {x:320, y:1410, s:.82}, RX=735, RY=1336, RS=.85;
+  const H1=T(5,1), H2=T(5,2), UP=T(5,3), DN=T(6,0)-.2, LAND=T(6,1), FH=T(6,2), SPR=T(6,5);
+  const hopY = t => {
+    if(t<UP) return arc(t,H1,.34,110)+arc(t,H2-.02,.34,150);
+    if(t<DN) return 2000*eOutCubic(clamp((t-UP)/.5));
+    if(t<LAND) return 2000*(1-Math.pow(clamp((t-DN)/(LAND-DN)),2));
+    let h = arc(t,FH,.38,170)+arc(t,T(6,3)-.04,.25,70)+arc(t,T(6,4)-.04,.25,60);
+    BEATS.forEach(b=>{ if(b>SPR+.25) h+=arc(t,b,.3,90); });
+    return h; };
+  const rotA = t => t<LAND ? (t>UP ? -15 : 0) : 14*damp(t,LAND,16,4) + 24*Math.sin(Math.PI*clamp((t-FH)/.38)) + (t>SPR ? 9*Math.sin((t-SPR)*7) : 0);
+  sceneFx(s, t=>{
+    setCam(W,CAM0);
+    lampSet(W,{on:1, sway:1.3*Math.sin(t*1.2)});
+    const hop = hopY(t), sq = t>LAND ? .13*damp(t,LAND,25,7) : 0;
+    const spr = t>SPR ? eOutBack(clamp((t-SPR)/.18)) : 0;
+    const P = {x:RX+(t>FH?28*Math.sin((t-FH)*3):0), y:RY, s:RS, hop, rot:rotA(t),
+      ear: t<LAND ? .3 : lerp(.3,.95,eOutBack(clamp((t-LAND)/.25))), earW: t>LAND ? 18*damp(t,LAND,12,3)+7*Math.sin(t*9) : 0,
+      spring:spr, springW:.35*damp(t,SPR,30,4), key:t*3, sy:1-sq, sx:1+sq, leg: hop>5 ? -25 : 0, hind: hop>5 ? 15 : 0};
+    rabSet(W,'rb',P);
+    const rw = rabPt(P,0,-150);
+    const out = t>UP+.3 && t<DN+.25;
+    const laugh = t>FH ? 1 : 0;
+    const scratch = ramp(t,UP+.4,.25)*(1-ramp(t,DN,.25));
+    let rh = lerpP([210,-100],[92,-660],scratch); rh[0] += 14*Math.sin(t*26)*scratch;
+    tkSet(W,'tk',{...TK, gog:0, look: out ? [.25,-1] : normv(rw[0]-TK.x, rw[1]-(TK.y-545*TK.s)),
+      head: out ? -10 : clamp((rw[0]-TK.x)*.02,-10,10), hy: laugh ? -7*Math.abs(Math.sin(t*14)) : 0,
+      grin: laugh&&!isSung(t) ? 1 : 0, mouth:sing(t), brow: out ? 1 : .5*laugh, lh:[-210,-100], rh});
+  });
+  const hopL = (it,lt,t) => { const dl=spread(D(5,1)+.3,6); it.letters.forEach((L,i)=>{ const d=lt-dl(i); L.style.opacity=d<0?0:1; L.style.transform=`translateY(${(d>0&&d<.32?-Math.sin(Math.PI*d/.32)*70:0).toFixed(1)}px)`; }); };
+  const a = [row(345,[SM(s,5,0,'HE'), letters(s,T(5,1),'HOPPED',{font:'fr',lcls:'fr',size:170,lanim:'none',update:hopL})],28),
+             row(480,[SM(s,5,2,'RIGHT'), SM(s,5,3,'OUT'), SM(s,5,4,'OF')],24)];
+  gone(a, LS(6)-.12);
+  row(640,[BG(s,5,5,'SIGHT',{size:190,exit:{type:'float',at:E(5,5)+.05}})]);
+  const hopB = (it,lt,t) => it.letters.forEach((L,i)=>{ if(lt<0) return; L.style.transform += ` translateY(${(-55*beatPulse(t-i*.05,8)).toFixed(1)}px)`; });
+  const springL = (it,lt,t) => { const w=damp(t,T(6,5),26,3.2); it.letters.forEach((L,i)=>{ L.style.transform += ` translateY(${(Math.sin(i*1.3+t*9)*28*Math.min(1,Math.abs(w)*2.5+.15)).toFixed(1)}px)`; }); addT(it,`scaleX(${(1+.28*w).toFixed(3)})`); };
+  row(345,[SM(s,6,0,'A'), BG(s,6,1,'FUNNY',{cls:'fri',size:150})],26);
+  row(500,[letters(s,T(6,2),'HOP,',{font:'fr',lcls:'fr',size:210,lanim:'pop',wonky:[16,.12,4],update:hopB})]);
+  row(680,[SM(s,6,3,'A'), SM(s,6,4,'LOOSE'), letters(s,T(6,5),'SPRING',{font:'fr',lcls:'fr brass',size:150,lanim:'pop',delay:spread(D(6,5),6),update:springL})],24);
+}
+
+/* ======================================================================== L7 — a brand-new game each night: timelapse by the window
+   one beat = one day: the sun and then the moon cross the window, she is caught at a different repair every day
+   (screwdriver, tweezers with lenses down, holding it up to look, winding the key) and on the last one she falls asleep
+   at the bench; coffee mugs pile up, the candle burns down, a sticky note on the glass counts the days */
+{
+  const S0 = LS(7), S1 = LS(8);
+  const s = scene(S0, S1, 'shop', null);
+  const STARS = [[690,760],[730,850],[905,745],[950,830],[860,800],[700,960],[940,960]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="#f3e6c8"/>`).join('');
+  const WIN = `<rect x="640" y="690" width="350" height="420" rx="8" fill="#5a3a22" stroke="#2a1a10" stroke-width="5"/>
+    <clipPath id="winClipL7"><rect x="660" y="710" width="310" height="380"/></clipPath>
+    <g clip-path="url(#winClipL7)">
+      <rect id="sky" x="660" y="710" width="310" height="380" fill="#f2cf8f"/>
+      <g id="stars" opacity="0">${STARS}</g>
+      <circle id="sun" r="44" fill="#ffd36b" filter="url(#glowF)"/>
+      <g id="moonW"><circle r="36" fill="#f3e6c8"/><circle id="moonCut" cx="15" cy="-9" r="32" fill="#1d1630"/></g>
+      <path d="M660 1050 L700 1050 L700 1010 L745 1010 L745 1040 L790 1040 L790 995 L850 995 L850 1035 L900 1035 L900 1015 L970 1015 L970 1090 L660 1090 Z" fill="#3a2616" opacity=".75"/>
+    </g>
+    <path d="M815 710 L815 1090 M660 900 L970 900" stroke="#5a3a22" stroke-width="12"/>
+    <rect x="628" y="1104" width="374" height="22" rx="4" fill="#6b4428" stroke="#2a1a10" stroke-width="4"/>
+    <g transform="translate(918 770) rotate(6)"><rect x="-54" y="-42" width="108" height="84" fill="#e8c95a" stroke="#a88a2a" stroke-width="3"/>
+      <text id="dayT" y="16" text-anchor="middle" font-family="Caveat" font-weight="700" font-size="52" fill="#3a2616">day 1</text></g>`;
+  const MUGC = ['#c2603d','#e6cf9c','#7d8a5a','#d9a441','#b5482a','#efe2c4'];
+  const MUGS = MUGC.map((c,i)=>`<g id="mug${i}" display="none" transform="translate(${118+i*112} 1352) scale(1.8)"><path d="M21 -42 Q40 -38 38 -22 Q36 -10 21 -12" stroke="#3a2616" stroke-width="6" fill="none"/>
+    <rect x="-22" y="-56" width="44" height="56" rx="6" fill="${c}" stroke="#3a2616" stroke-width="4"/><ellipse cx="0" cy="-56" rx="21" ry="5" fill="#3a2616"/></g>`).join('');
+  const CANDLE = `<rect x="955" y="1318" width="80" height="14" rx="5" fill="url(#brassG)" stroke="#6b4a1a" stroke-width="3"/>
+    <rect id="cdl" x="977" width="36" fill="#efe2c4" stroke="#bda97c" stroke-width="3"/><path id="wick" stroke="#2a1a10" stroke-width="4"/>
+    <ellipse id="flm" rx="11" ry="22" fill="#ffd36b" filter="url(#glowF)"/>`;
+  const ZZ = [0,1,2].map(i=>`<text id="zz${i}" font-family="Caveat" font-weight="700" font-size="${56+i*10}" fill="#f3e6c8" opacity="0">z</text>`).join('');
+  const W = shop(s, {tink:true, rabbit:true, shelf:false, back:WIN, mid:CANDLE, front:MUGS+ZZ});
+  const TK = {x:420, y:1400, s:.9}, RB0 = {x:790, y:1336, s:.75, flip:-1};
+  const k0 = beatIdx(S0);
+  const dayOf = t => Math.max(0, Math.floor((beatIdx(t)-k0)/2)), LASTN = Math.max(1, dayOf(S1-.02));   // one day = 2 beats; asleep on the last day
+  const phase = t => { const k=beatIdx(t); if(k<0) return 0; const f=clamp((t-BEATS[k])/Math.max(.2,(BEATS[k+1]??BEATS[k]+.6)-BEATS[k])); return (Math.max(0,k-k0)%2 + f)/2; };
+  const hex = c => c.match(/\w\w/g).map(h=>parseInt(h,16));
+  const mixC = (a,b,p) => '#'+hex(a).map((v,i)=>Math.round(lerp(v,hex(b)[i],p)).toString(16).padStart(2,'0')).join('');
+  const aim = (P,R,pt,d) => { const q=rabPt(R,pt[0],pt[1]); return toLocal(TK, q[0]-d[0]*210*TK.s, q[1]-d[1]*210*TK.s); };
+  const DEG = d => Math.atan2(-d[0],d[1])*180/Math.PI;
+  function dayPose(n,t){
+    const P = {...TK, gog:0, mouth:sing(t), lh:[-190,-64], rh:[200,-70], look:[.7,.3], head:0};
+    let R = {...RB0, key:.4};
+    switch(n>=LASTN ? 9 : n%4){
+      case 0: { R = {...R, ear:.3, spring:.6, screw:1, screwRot:-t*300}; const d=normv(.8,.6);   // screwdriver
+        Object.assign(P,{tr:'sd', rh:aim(P,R,[-30,-150],d), rang:DEG(d)+4*Math.sin(t*24)}); break; }
+      case 1: { R = {...R, ear:1, hatch:1, gt:t}; const d=normv(.85,.5);                       // tweezers, lenses down
+        Object.assign(P,{tr:'tw', gog:1, rh:aim(P,R,[-92+10*Math.sin(t*9),-132+8*Math.cos(t*11)],d), rang:DEG(d), look:[.8,.45]}); break; }
+      case 2: { R = {...R, x:640, ear:.2, nokey:true, hop:120, rot:-8};                       // holding it up to have a look
+        const b = rabPt(R,0,-20); Object.assign(P,{gog:1, rh:toLocal(TK,b[0],b[1]+30), look:[.95,.05], head:7, brow:.6}); break; }
+      case 3: { R = {...R, ear:.6, spring:.9, springW:.12*Math.sin(t*9), key:t*6};              // winding the key
+        const k = rabPt(R,-70,-285); Object.assign(P,{rh:toLocal(TK,k[0]-40,k[1]+20), rrot:18*Math.sin(t*16), look:[.75,-.2]}); break; }
+      default: { R = {...R, ear:0};                                                             // asleep at the bench
+        Object.assign(P,{sleep:true, mouth:0, head:16, hy:8, lh:[-70,-96], rh:[70,-92], brow:-.2}); }
+    }
+    return {P,R};
+  }
+  sceneFx(s, t=>{
+    const n = dayOf(t), p = phase(t);
+    // a little stop-motion jolt on every new day
+    setCam(W,{x:540+(rnd(n*3.1)-.5)*10, y:975+(rnd(n*5.7)-.5)*8, z:lerp(1.02,1.07,clamp((t-S0)/(S1-S0)))});
+    lampSet(W,{on:1, sway:.8*Math.sin(t*1.1)});
+    // sky: day → dusk → night → dawn inside one beat
+    const day = p<.42 ? 1 : p<.55 ? 1-(p-.42)/.13 : p<.9 ? 0 : (p-.9)/.1;
+    const sky = mixC('#1d1630','#f2cf8f',day);
+    byId(W,'sky').setAttribute('fill',sky); byId(W,'moonCut').setAttribute('fill',sky);
+    byId(W,'stars').setAttribute('opacity',(1-day).toFixed(2));
+    const arcP = q => [lerp(670,965,q), 1060-300*Math.sin(Math.PI*q)];
+    const su = arcP(clamp(p/.5)), mo = arcP(clamp((p-.5)/.5));
+    byId(W,'sun').setAttribute('cx',su[0].toFixed(1)); byId(W,'sun').setAttribute('cy',su[1].toFixed(1)); byId(W,'sun').setAttribute('opacity',p<.52?1:0);
+    byId(W,'moonW').setAttribute('transform',`translate(${f2(mo)})`); byId(W,'moonW').setAttribute('opacity',p>.48?1:0);
+    byId(W,'dayT').textContent = 'day '+(n+1);
+    for(let i=0;i<MUGC.length;i++) byId(W,'mug'+i).setAttribute('display', i<=n ? 'inline' : 'none');
+    // the candle burns down over the days
+    const h = lerp(170,40,clamp((n+p)/(LASTN+1))), top = 1318-h;
+    byId(W,'cdl').setAttribute('y',top.toFixed(1)); byId(W,'cdl').setAttribute('height',h.toFixed(1));
+    byId(W,'wick').setAttribute('d',`M995 ${top.toFixed(1)} L995 ${(top-12).toFixed(1)}`);
+    byId(W,'flm').setAttribute('transform',`translate(${(995+2*Math.sin(t*17)).toFixed(1)} ${(top-30).toFixed(1)}) scale(${(1+.12*Math.sin(t*23)).toFixed(3)} ${(1+.15*Math.sin(t*19)).toFixed(3)})`);
+    // her and the rabbit
+    const {P,R} = dayPose(n,t);
+    rabSet(W,'rb',R);
+    tkSet(W,'tk',P);
+    for(let i=0;i<3;i++){ const e=byId(W,'zz'+i), lt=((t*.9+i*.33)%1);
+      e.setAttribute('opacity', P.sleep ? (Math.sin(Math.PI*lt)).toFixed(2) : 0);
+      e.setAttribute('x',(TK.x+125+lt*60+i*10).toFixed(1)); e.setAttribute('y',(TK.y-560-lt*100).toFixed(1)); }
+  });
+  row(340,[SM(s,7,0,'A'), SM(s,7,1,'BRAND-NEW',{size:76})],24);
+  row(490,[BG(s,7,2,'GAME',{cls:'fri brass',size:210,enter:'stamp'})]);
+  row(640,[wd(s,7,3,'each',{font:'fr',cls:'thin',size:110,enter:'blurIn'}), wd(s,7,4,'night',{font:'fr',cls:'thin',size:110,enter:'blurIn'})],30);
+}
+
+/* ======================================================================== L8 — the very last mistake
+   the repair notebook: everything ticked off; the pencil writes I FIXED THE VERY LAST and strikes out MISTAKE */
+{
+  const s = scene(LS(8), LS(9), 'woodtop', null);
+  let lines=''; for(let y=430;y<1600;y+=80) lines+=`<path d="M150 ${y} L930 ${y}"/>`;
+  const N = neonSvg(s, `<g id="nb" transform="rotate(-2 540 960)">
+    <rect x="128" y="290" width="824" height="1330" rx="10" fill="#000" opacity=".35" transform="translate(16 20)"/>
+    <rect x="128" y="290" width="824" height="1330" rx="10" fill="#f4ead2"/>
+    <g stroke="#d8c6a0" stroke-width="3">${lines}</g><path d="M232 290 L232 1620" stroke="#c77a5a" stroke-width="4"/>
+    <g fill="#3b2414">${[...Array(9)].map((_,i)=>`<circle cx="${210+i*82}" cy="318" r="12"/>`).join('')}</g></g>`);
+  const P = neonSvg(s, `<path id="chk" d="M770 1180 L820 1236 L930 1090" stroke="#2a1a10" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="320" stroke-dashoffset="320"/>
+    <g id="pen"><g transform="rotate(32)"><rect x="-15" y="-300" width="30" height="250" fill="#e0a832" stroke="#6a4a12" stroke-width="4"/><rect x="-15" y="-330" width="30" height="34" fill="#d98a7a" stroke="#6a4a12" stroke-width="4"/>
+      <path d="M-15 -50 L0 0 L15 -50 Z" fill="#f0d2a0" stroke="#6a4a12" stroke-width="4"/><path d="M-5 -16 L0 0 L5 -16 Z" fill="#333"/></g></g>`, {z:8});
+  const done = [['ear','fixed ✓',720],['spring','fixed ✓',810],['key','fixed ✓',900],['funny hop','fixed ✓',990]];
+  done.forEach(([a,b,y],i)=>{ word(s,LS(8)-.2,`${a} .......... ${b}`,{font:'cv',cls:'ink',size:66,x:520,y,rot:-2,enter:'none',...DECO}); });
+  const INK = {font:'cv',cls:'ink',enter:'draw',drawWidth:3,rot:-2};
+  const W1 = [row(450,[wd(s,8,0,'I',{...INK,size:150}), wd(s,8,1,'fixed',{...INK,size:150})],34),
+              row(600,[wd(s,8,2,'the',{...INK,size:96}), wd(s,8,3,'very',{...INK,size:96}), wd(s,8,4,'last',{...INK,size:96})],26)].flat();
+  const ST0 = T(8,5)+.25, ST1 = Math.min(ST0+.25, LS(9)-.28);
+  const MIS = wd(s,8,5,'mistake',{...INK,size:170,cls:'ink strike',drawDur:.3,update:(it,lt,t)=>it.el.style.setProperty('--st',ramp(t,ST0,ST1-ST0,eOutCubic).toFixed(3))});
+  row(1180,[MIS],0,960,470);
+  const WS = [...W1, MIS];
+  sceneFx(s, t=>{
+    // pencil tip: writing the current word, then the strike, then the tick
+    let tip = [700,1400];
+    const cur = WS.filter(it=>t>=it.t0-.15).pop();
+    if(cur){ const w=cur.el.offsetWidth*cur.fit, p=clamp((t-cur.t0)/Math.max(.3,cur.drawDur));
+      tip = [cur.x-w/2+w*p, cur.y+28+10*Math.sin(t*40)*(p<1?1:0)]; }
+    if(t>=ST0){ const w=MIS.el.offsetWidth*MIS.fit, p=ramp(t,ST0,ST1-ST0,eOutCubic); tip=[MIS.x-w/2+w*1.1*p, MIS.y+4-p*12]; }
+    const ck = ramp(t,ST1+.02,.3,eOutCubic);
+    byId(P,'chk').setAttribute('stroke-dashoffset',(320*(1-ck)).toFixed(1));
+    if(ck>0){ const L=[[770,1180],[820,1236],[930,1090]], q=ck*2; tip = q<1 ? lerpP(L[0],L[1],q) : lerpP(L[1],L[2],q-1); }
+    byId(P,'pen').setAttribute('transform',`translate(${f2(tip)})`);
+  });
+}
+
+/* ======================================================================== L9 — he ran without a sound
+   the fixed rabbit (ears straight, no spring) glides across the bench, smooth and silent, and is gone */
+{
+  const S0 = LS(9);
+  const s = scene(S0, LS(10), 'shop', 'fade');
+  const W = shop(s, {tink:true, rabbit:true, rabbitFront:true});   // the rabbit runs in front of her hands
+  const TK = {x:540, y:1400, s:.9}, RUN1 = T(9,4)+.35;
+  sceneFx(s, t=>{
+    setCam(W,CAM0);
+    lampSet(W,{on:1, sway:1.1*Math.sin(t*1.1)});
+    const x = lerp(-220,1320,clamp((t-S0+.15)/(RUN1-S0+.15)));
+    const P = {x, y:1336, s:.8, ear:0, spring:0, key:t*5, leg:28*Math.sin(t*15), hind:-18*Math.sin(t*15), hop:5*Math.abs(Math.sin(t*15))};
+    rabSet(W,'rb',P);
+    const rw = rabPt(P,0,-150), seen = x<1150;
+    tkSet(W,'tk',{...TK, gog:0, look: seen ? normv(rw[0]-TK.x, rw[1]-(TK.y-545*TK.s)) : [1,.15], head:clamp((Math.min(x,1150)-TK.x)*.012,-8,8),
+      brow:.5, mouth:sing(t), lh:[-215,-80], rh:[215,-80]});
+  });
+  row(330,[BG(s,9,0,'HE',{size:150,enter:'rise'}), BG(s,9,1,'RAN',{size:150,enter:'rise'})],34);
+  const Q = {font:'fr',cls:'thin',size:110,enter:'blurIn'};
+  row(510,[wd(s,9,2,'without',Q), wd(s,9,3,'a',Q), wd(s,9,4,'sound',Q)],30);
+}
+
+/* ======================================================================== L10-L11 — the quietness
+   the empty bench, dust in the lamp light, a slow push-in; then a close-up of his face */
+{
+  const S0 = LS(10), L11 = LS(11);
+  const s = scene(S0, LS(12), 'shop', null);
+  const DUST = [...Array(22)].map((_,i)=>`<circle id="du${i}" r="${(2+rnd(i+.4)*3.5).toFixed(1)}" fill="#ffe2a8"/>`).join('');
+  const W = shop(s, {tink:true, front:`<g opacity=".7">${DUST}</g>`});
+  const TK = {x:540, y:1400, s:.9};
+  const cam = camShots([{at:0, cam:t=>({x:540, y:lerp(960,1000,clamp((t-S0)/(L11-S0))), z:lerp(1,1.12,clamp((t-S0)/(L11-S0)))})},
+                        {at:L11-.05, cam:t=>({x:540, y:905, z:2.15+.18*clamp((t-L11)/(LS(12)-L11))}), move:.01}]);
+  sceneFx(s, t=>{
+    setCam(W,cam(t));
+    const sw = 3.2*Math.sin((t-S0)*1.0);
+    lampSet(W,{on:.92, sway:sw});
+    for(let i=0;i<22;i++){ const y = 300+((rnd(i+.3)*1050 + (t-S0)*(18+30*rnd(i+.6))) % 1050), sp = (y-260)/1085;
+      byId(W,'du'+i).setAttribute('transform',`translate(${(540+Math.tan(sw*Math.PI/180)*(y+420)+(rnd(i+.9)-.5)*1100*sp+Math.sin(t*.7+i)*14).toFixed(1)} ${y.toFixed(1)})`); }
+    const close = t>=L11-.05;
+    tkSet(W,'tk',{...TK, gog:0, look: close ? [-.1,.55] : [.45,.6], head: close ? -4 : -6, hy: 3*Math.sin(t*1.3), brow: close ? .35 : .2,
+      mouth:sing(t), lh:[-200,-80], rh:[205,-85]});
+  });
+  const a = [row(330,[SM(s,10,0,'AND',{cls:'muted',size:62}), SM(s,10,1,'SUDDENLY',{cls:'muted',size:62}), SM(s,10,2,'THE',{cls:'muted',size:62})],24),
+             row(520,[wd(s,10,3,'quietness',{font:'fr',cls:'thin',size:160,enter:'blurIn',maxw:860,css:{letterSpacing:'.1em'}})])];
+  gone(a, L11-.1);
+  row(360,[SM(s,11,0,'WAS',{cls:'muted',size:64}), SM(s,11,1,'ALL',{cls:'muted',size:64}), SM(s,11,2,'I',{cls:'muted',size:64}), SM(s,11,3,'EVER',{cls:'muted',size:64})],24);
+  row(530,[wd(s,11,4,'found',{font:'fr',cls:'thin',size:170,enter:'blurIn'})]);
+}
+
+/* ======================================================================== L12-L13 — chorus: the hunt, as shadows on the wall
+   the lamp throws the memory on the wall: a shadow with a butterfly net chases a hopping shadow rabbit */
+{
+  const S0 = LS(12), L13 = LS(13);
+  const s = scene(S0, LS(14), 'wallLit', null);
+  const W = neonSvg(s, `<rect x="-200" y="-200" width="1480" height="2320" fill="url(#peg)" opacity=".35"/>
+    <g opacity=".22">${TOOLS}</g>
+    <path d="M-100 1562 L1180 1562" stroke="#3a2414" stroke-width="6" opacity=".3"/>
+    <g id="shd" opacity=".86" filter="url(#softF)">${RABBIT('sr','sil')}<g id="man"></g><circle id="bun" r="40" fill="#2a160a"/>
+      <g id="net"><path id="pole" stroke="#2a160a" stroke-width="16" stroke-linecap="round"/><ellipse id="hoop" rx="62" ry="86" stroke="#2a160a" stroke-width="13" fill="#2a160a" fill-opacity=".35"/></g></g>`);
+  const man = stick(byId(W,'man'), {h:640, color:'#2a160a', width:46, fill:'#2a160a'});
+  const C1T = T(12,1);
+  sceneFx(s, t=>{
+    const second = t>=L13, t0 = second ? L13 : S0, t1 = second ? LS(14) : L13, p = clamp((t-t0)/(t1-t0+.25));
+    const dir = second ? -1 : 1;
+    const rx = second ? lerp(1180,-160,p) : lerp(260,1250,p), mx = second ? lerp(1500,180,p) : lerp(-260,900,p);
+    const bp = beatProgress(t), fr = bp%1;
+    const hop = 150*Math.sin(Math.PI*fr) + (Math.abs(t-C1T)<.3 ? 160*Math.cos((t-C1T)/.3*Math.PI/2) : 0);
+    rabSet(W,'sr',{x:rx, y:1562, s:1.15, flip:dir, hop, ear:second?.6:.25, earW:10*Math.sin(t*9), spring:second?.7:0, springW:.2*Math.sin(t*10), key:t*4, rot:-10*Math.sin(Math.PI*fr)*dir});
+    let P = walkPose(Math.PI*bp*1.5, 1.5);
+    const swing = second ? 0 : clamp((t-(C1T-.12))/.28), sw = Math.sin(Math.PI*swing);
+    P = poseTo(P,{ra1:150-110*sw, ra2:10, lean:6+12*sw}, 1);
+    if(second){ const j=T(13,6); P.dy = (P.dy||0) - 110*arc(t,j,.45,1); if(t>j) P = poseTo(P,{la1:-150,la2:-10},ramp(t,j,.15)); }
+    P.face = 1;
+    stickPose(man, dir>0 ? P : poseMirror(P), mx, 1562);
+    { const hc=man.pts.head; byId(W,'bun').setAttribute('cx',(hc[0]-dir*30).toFixed(1)); byId(W,'bun').setAttribute('cy',(hc[1]-man.pts.R*1.1).toFixed(1)); }
+    const hnd = man.pts.rh, ang = (dir>0?1:-1)*(P.ra1+P.ra2)*Math.PI/180;
+    const end = [hnd[0]+Math.sin(ang)*280, hnd[1]+Math.cos(ang)*280];
+    byId(W,'pole').setAttribute('d',`M${f2(hnd)} L${f2(end)}`);
+    byId(W,'hoop').setAttribute('cx',(end[0]+Math.sin(ang)*70).toFixed(1)); byId(W,'hoop').setAttribute('cy',(end[1]+Math.cos(ang)*70).toFixed(1));
+    byId(W,'hoop').setAttribute('transform',`rotate(${(-ang*180/Math.PI).toFixed(1)} ${(end[0]+Math.sin(ang)*70).toFixed(1)} ${(end[1]+Math.cos(ang)*70).toFixed(1)})`);
+  });
+  const a = [row(320,[BG(s,12,0,'WHY',{size:120}), BG(s,12,1,'CATCH',{size:120}), BG(s,12,2,'THE',{size:120})],30,860),
+             row(510,[BG(s,12,3,'SILVER',{cls:'silver',size:220,shine:{speed:90,period:160}})]),
+             row(700,[BG(s,12,4,'RABBIT',{cls:'silver',size:220,shine:{speed:90,period:160}})])];
+  gone(a, L13-.12);
+  row(320,[SM(s,13,0,'WHEN',{size:76}), SM(s,13,1,'THE',{size:76})],24);
+  row(480,[BG(s,13,2,'HUNT',{cls:'brass',size:230,enter:'stamp'})]);
+  row(645,[SM(s,13,3,'IS',{size:76}), SM(s,13,4,'ALL',{size:76}), SM(s,13,5,'THE',{size:76})],24);
+  row(815,[BG(s,13,6,'FUN?',{cls:'fri',size:220,update:(it,lt,t)=>addT(it,`translateY(${(-34*beatPulse(t,8)).toFixed(1)}px) rotate(${(5*Math.sin(t*5)).toFixed(1)}deg)`)})]);
+}
+
+/* ======================================================================== L14 — the magic lives in fixing (close-up)
+   the screwdriver turns a brass screw in the rabbit's side, golden sparks on every beat */
+{
+  const S0 = LS(14);
+  const s = scene(S0, LS(15), 'shop', null);
+  const RB = {x:600, y:1830, s:2.4};
+  const W = shop(s, {rabbit:true, benchY:1826, shelf:false, front:`${BIGHAND('bh','sd')}${SPARKS('spM',26)}`});
+  const SCR = rabPt(RB,-30,-150);
+  const bursts = beatBursts(S0-.05, LS(15), ()=>({x:SCR[0], y:SCR[1]-10}));
+  sceneFx(s, t=>{
+    setCam(W,{x:540, y:960, z:lerp(1,1.06,clamp((t-S0)/(LS(15)-S0)))});
+    lampSet(W,{on:1, sway:.8*Math.sin(t*1.1)});
+    rabSet(W,'rb',{...RB, ear:.5, earW:4*Math.sin(t*3), key:.6, screw:1, screwRot:-(t-S0)*260});
+    handSet(W,'bh',{x:SCR[0]+6*Math.sin(t*16), y:SCR[1]-350, s:1, rot:8*Math.sin((t-S0)*8)});
+    sparksAt(W,'spM',bursts,t,{speed:520});
+  });
+  const tw = (it,lt,t) => { it.el.style.opacity = (.45+.55*Math.abs(Math.sin(t*5+it.x*.01))).toFixed(2); addT(it,`rotate(${(t*60%360).toFixed(0)}deg)`); };
+  [[300,300],[850,320],[200,450],[890,440],[620,270]].forEach(([x,y],i)=>word(s,T(14,1)+i*.07,'✦',{font:'fr',cls:'glow',size:56+(i%2)*14,x,y,enter:'pop',...DECO,update:tw}));
+  row(365,[SM(s,14,0,'THE',{size:70}), BG(s,14,1,'MAGIC',{cls:'glow',size:210,enter:'flicker'})],28);
+  row(520,[SM(s,14,2,'LIVES',{size:76}), SM(s,14,3,'IN',{size:76})],24);
+  row(690,[BG(s,14,4,'FIXING',{cls:'brass',size:200,enter:'stamp'})]);
+}
+
+/* ======================================================================== L15 — and dies when it is done
+   ticket Nº 38 again: BROKEN gets crossed out, DONE is stamped, the lamp goes down */
+{
+  const S0 = LS(15);
+  const s = scene(S0, LS(16), 'shop', null);
+  const W = shop(s, {shelf:false});
+  const C = {x:530, y:880, rot:2}, DN = T(15,5);
+  const dim = fxEl(s,'','dimov');
+  sceneFx(s, t=>{
+    setCam(W,CAM0);
+    const off = ramp(t,DN+.25,LS(16)-DN-.25);
+    lampSet(W,{on:1-.55*off, sway:.9*Math.sin(t*1.1)});
+    dim.style.opacity = (.45*off).toFixed(3);
+  });
+  ticket(s,S0-.2,C,'38');
+  const p3=onCard(C,0,8), p4=onCard(C,0,112), pb=onCard(C,70,-96), pd=onCard(C,165,200);
+  word(s,S0-.2,'SILVER',{font:'fr',cls:'ink',size:112,x:p3.x,y:p3.y,rot:C.rot,enter:'none',...DECO});
+  word(s,S0-.2,'RABBIT',{font:'fr',cls:'ink',size:112,x:p4.x,y:p4.y,rot:C.rot,enter:'none',...DECO});
+  word(s,S0-.2,'BROKEN',{font:'tw',cls:'stampR strike',size:100,x:pb.x,y:pb.y,rot:-10,enter:'none',...DECO,
+    update:(it,lt,t)=>it.el.style.setProperty('--st',ramp(t,T(15,1),.3,eOutCubic).toFixed(3))});
+  row(330,[SM(s,15,0,'AND',{size:76}), SM(s,15,1,'DIES',{size:76})],24);
+  row(450,[SM(s,15,2,'WHEN',{size:76}), SM(s,15,3,'IT',{size:76}), SM(s,15,4,'IS',{size:76})],24);
+  wd(s,15,5,'DONE',{font:'tw',cls:'stampR',size:105,x:pd.x,y:pd.y,rot:-14,enter:'stamp',z:6});
+}
+
+/* ======================================================================== L16 (repeated chorus) — the finale
+   the fixed rabbit comes back; he looks at the camera, takes the screwdriver out of his apron and loosens a screw:
+   the lamp comes back to life, the ear flops, the spring pops out; lenses down, rubbing his hands;
+   a new ticket Nº 39 drops in and on "done" it gets the stamp BROKEN (same as frame 0: the clip loops) */
+{
+  const S0 = LS(16);
+  const s = scene(S0, DUR, 'shop', null);
+  const W = shop(s, {tink:true, rabbit:true, front:`${SPARKS('spF',24)}${SPARKS('spC',40)}<g id="fscr"><circle r="15" fill="url(#brassG)" stroke="#6b4a1a" stroke-width="4"/><path d="M-11 0 L11 0" stroke="#3b2414" stroke-width="5"/></g>`});
+  const TK = {x:430, y:1470, s:.85}, RS=.72, RY=1336, RX0=745;
+  const W5=T(16,5), H=T(16,6)+(T(16,7)-T(16,6))*.42, FUN=T(16,10), MAG=T(16,11), AND=T(16,16), DONE=T(16,21);
+  const rabX = t => t<T(16,3) ? lerp(1260,RX0,eOutCubic(clamp((t-S0+.1)/(T(16,3)-S0+.1)))) : RX0 + (t>MAG ? 55*Math.sin((t-MAG)*2.6) : 0);
+  const rabHop = t => { if(t<T(16,3)) return 40*Math.abs(Math.sin(Math.PI*beatProgress(t)));
+    if(t<FUN+.3) return 0; let h=0; BEATS.forEach(b=>{ if(b>=FUN+.3) h+=arc(t,b,.32,105); }); return h; };
+  const cam = camShots([{at:0, cam:{x:570,y:1120,z:1.2}}, {at:W5-.15, cam:{x:620,y:1190,z:1.35}, move:.6}, {at:MAG-.25, cam:{x:570,y:1120,z:1.2}, move:.6}, {at:AND-.3, cam:{x:540,y:1000,z:1}, move:.6}]);
+  const bursts = beatBursts(MAG-.05, AND, (x,i)=>({x:RX0+(i%2?-60:80), y:RY-200}));
+  const TOOLG = [...W.querySelectorAll('.tool')], TOOLB = TOOLG.map(g=>g.getAttribute('transform'));
+  const TOYG = [...W.querySelectorAll('.toy')];
+  sceneFx(s, t=>{
+    setCam(W,cam(t));
+    // until FUN the workshop is perfectly still (as quiet as the fixed rabbit); on FUN it wakes up:
+    // the lamp starts swinging, the tools on the pegboard swing on the beats, the toys on the shelf hop
+    const wake = ramp(t,FUN,.35,eOutCubic), bp = beatPulse(t,6);
+    lampSet(W,{on:1, sway:wake*(4*Math.sin((t-FUN)*3.1)+2*bp)});
+    TOOLG.forEach((g,i)=>g.setAttribute('transform',`${TOOLB[i]} rotate(${(wake*(9*Math.sin((t-FUN)*5.2+i*1.7)*(.6+.4*bp))).toFixed(2)})`));
+    TOYG.forEach((g,i)=>g.setAttribute('transform',`translate(0 ${(-wake*26*beatPulse(t-i*.07,9)).toFixed(1)})`));
+    sparksAt(W,'spC',[{t0:FUN, ...(p=>({x:p[0],y:p[1]}))(rabPt({x:rabX(FUN),y:RY,s:RS,flip:-1},-30,-150))}],t,{speed:900,r:9,g:900});
+    const after = t>=FUN, hop = rabHop(t);
+    const P = {x:rabX(t), y:RY, s:RS, flip:-1, hop, ear: after ? eOutBack(clamp((t-FUN)/.25)) : 0, earW: after ? 16*damp(t,FUN,12,3)+6*Math.sin(t*9) : 0,
+      spring: after ? eOutBack(clamp((t-FUN-.05)/.18)) : 0, springW:.35*damp(t,FUN+.05,30,4), key:t*4, screw:!after, screwRot:(t>H ? -(t-H)*500 : 0),
+      rot: after ? 10*Math.sin((t-FUN)*6)+(hop>5?-12:0) : 0, leg: hop>5 ? -25 : 0};
+    rabSet(W,'rb',P);
+    const scr = rabPt(P,-30,-150);
+    // the screw flies off on FUN
+    const fl = t-FUN, fs = byId(W,'fscr');
+    if(fl<0 || fl>1.2) fs.setAttribute('opacity',0);
+    else { fs.setAttribute('opacity',1); fs.setAttribute('transform',`translate(${(scr[0]+380*fl).toFixed(1)} ${(scr[1]-820*fl+1500*fl*fl).toFixed(1)}) rotate(${(fl*900).toFixed(0)})`); }
+    sparksAt(W,'spF',bursts,t,{speed:440});
+    // the tinkerer
+    const rw = rabPt(P,0,-150), toCam = t>=W5-.05 && t<H-.15, atCam2 = t>=DONE-.2;
+    const look = toCam||atCam2 ? [0,.1] : (t>=AND+.2 && t<DONE-.2) ? [.2,-.9] : normv(rw[0]-TK.x, rw[1]-(TK.y-545*TK.s));
+    const gog = ramp(t,MAG+.1,.3)*(1-ramp(t,AND,.3));
+    const toPocket = ramp(t,W5+.05,.25)*(1-ramp(t,W5+.42,.25));
+    const toScrew = ramp(t,H-.25,.3)*(1-ramp(t,FUN+.05,.25));
+    let rh = lerpP([210,-110],[40,-235],toPocket);
+    // screwdriver aimed at the screw: comes in from the left, angled down; the tip sits on the screw head
+    const sdir = normv(.8,.6), tw = toScrew>.9 ? 5*Math.sin(t*24) : 0;
+    const sAng = Math.atan2(-sdir[0], sdir[1])*180/Math.PI + tw;
+    rh = lerpP(rh, toLocal(TK, scr[0]-sdir[0]*210*TK.s, scr[1]-sdir[1]*210*TK.s), toScrew);
+    const cheer = ramp(t,FUN+.05,.2)*(1-ramp(t,MAG-.1,.25));
+    rh = lerpP(rh,[250,-470],cheer);
+    let lh = [-210,-110];
+    const rub = (t>=MAG+.3 && t<AND) ? 1 : ramp(t,MAG,.3)*(1-ramp(t,AND,.25));
+    if(gog>0 && gog<1 && t<AND){ rh = lerpP(rh,[60,-600],Math.sin(Math.PI*gog)); }
+    lh = lerpP(lh,[-40+18*Math.sin(t*22),-230],rub); rh = lerpP(rh,[45-18*Math.sin(t*22),-225],rub*(gog>=1?1:0));
+    tkSet(W,'tk',{...TK, gog, look, head: toCam ? 7 : (atCam2 ? -6 : 0), brow: toCam||atCam2 ? 1 : (after ? .4 : 0),
+      grin: (toCam || (after && !isSung(t)) || atCam2) ? 1 : 0, wink: t>=DONE+.05, mouth:sing(t),
+      pk: t<W5+.3, tr: (t>=W5+.3 && t<MAG) ? 'sd' : '', rang: sAng, rangMix: toScrew, lh, rh});
+  });
+  const F1 = [row(320,[BG(s,16,0,'WHY',{size:110}), BG(s,16,1,'CATCH',{size:110}), BG(s,16,2,'THE',{size:110})],28,860),
+              row(500,[BG(s,16,3,'SILVER',{cls:'silver',size:170,shine:{speed:90,period:160}}), BG(s,16,4,'RABBIT',{cls:'silver',size:170,shine:{speed:90,period:160}})],34,860)];
+  gone(F1, W5-.12);
+  const HUNT = word(s,H,'HUNT',{font:'fr',cls:'brass',size:160,enter:'stamp',e:H+.32});
+  const F2 = [row(338,[SM(s,16,5,'WHEN',{size:72}), SM(s,16,6,'THE',{size:72}), HUNT],24),
+              row(500,[SM(s,16,7,'IS',{size:72}), SM(s,16,8,'ALL',{size:72}), SM(s,16,9,'THE',{size:72}),
+                       BG(s,16,10,'FUN!',{cls:'fri',size:200,update:(it,lt,t)=>addT(it,`translateY(${(-30*beatPulse(t,8)).toFixed(1)}px) rotate(${(6*Math.sin(t*5)).toFixed(1)}deg)`)})],24)];
+  gone(F2, MAG-.12);
+  const F3 = [row(355,[SM(s,16,11,'THE',{size:72}), BG(s,16,12,'MAGIC',{cls:'glow',size:200,enter:'flicker'})],26),
+              row(525,[SM(s,16,13,'LIVES',{size:72}), SM(s,16,14,'IN',{size:72}), BG(s,16,15,'FIXING',{cls:'brass',size:150,enter:'stamp'})],24)];
+  gone(F3, AND-.12);
+  row(300,[16,17,18,19,20].map((w,i)=>SM(s,16,w,['AND','DIES','WHEN','IT','IS'][i],{size:60})),20,860);
+  const C = {x:530, y:640, rot:-3};
+  ticket(s,AND,C,'39',{enter:'drop'});
+  const p3=onCard(C,0,42), p4=onCard(C,0,180), pb=onCard(C,70,-96);
+  word(s,AND+.3,'SILVER',{font:'fr',cls:'ink',size:150,x:p3.x,y:p3.y,rot:C.rot,enter:'pop',...DECO});
+  word(s,AND+.36,'RABBIT',{font:'fr',cls:'ink',size:150,x:p4.x,y:p4.y,rot:C.rot,enter:'pop',...DECO});
+  wd(s,16,21,'BROKEN',{font:'tw',cls:'stampR',size:100,x:pb.x,y:pb.y,rot:-10,enter:'stamp',z:6});
+}
+
+kineticStart({
+  hits: [[T(0,1),9], [T(6,1),9], [T(15,5),15], [T(16,10),8], [T(16,21),15]],
+  flashes: [],
+  beatAmp: s => 1+2.4*s,
+});
+</script>
+</body>
+</html>
