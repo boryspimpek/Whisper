@@ -54,20 +54,24 @@ const K = {
   rowCx: 540,                  // default horizontal centre of row(...)
   sceneExit: .16,              // seconds of the scene exit transition
   flashAlpha: .55,
+  fadeIn: null,                // .6 = from black over 0.6 s at the start; [at, dur] = black until 'at', then fades in over dur
+  fadeOut: null,               // .75 = into black over the last 0.75 s (fully black 0.15 s before the end)
+  fadeColor: '#000',
 };
 const scenes = [], items = [], fx = [];
-let stage, camera, hudT, dot, grain, grain2, flash, audio, seek, tc, playBtn, startEl;
+let kfade, stage, camera, hudT, dot, grain, grain2, flash, audio, seek, tc, playBtn, startEl;
 
 function kinetic(cfg={}){
   Object.assign(K, cfg, {ransom:{...K.ransom,...(cfg.ransom||{})}, cam:{...K.cam,...(cfg.cam||{})}});
   const ov = K.overlays.map(o=>`<div id="${o}"></div>`).join('');
   const hud = K.hud ? `<div id="hud"><div class="chip" id="hudL">${K.hud.left||''}&nbsp;&nbsp;<span id="hudT">00:00</span></div><div class="chip" id="hudR">${K.hud.right||''}<span id="dot"></span></div></div>` : '';
   document.body.insertAdjacentHTML('afterbegin', `
-<div id="viewport"><div id="stage"><div id="camera"></div>${ov}<div id="flash"></div>${hud}</div></div>
+<div id="viewport"><div id="stage"><div id="camera"></div>${ov}<div id="flash"></div>${hud}${(K.fadeIn!=null||K.fadeOut!=null)?`<div id="kfade" style="background:${K.fadeColor}"></div>`:''}</div></div>
 <div id="start"><span>▶ PLAY</span></div>
 <div id="controls"><button id="play">PLAY</button><input id="seek" type="range" min="0" max="${DUR}" step="0.01" value="0"><span id="tc">0.00 s</span></div>
 <audio id="audio" preload="auto"></audio>`);
   const $ = id => document.getElementById(id);
+  kfade=$('kfade');
   stage=$('stage'); camera=$('camera'); hudT=$('hudT'); dot=$('dot'); grain=$('grain'); grain2=$('grain2'); flash=$('flash');
   audio=$('audio'); seek=$('seek'); tc=$('tc'); playBtn=$('play'); startEl=$('start');
   if(K.audio) audio.src = K.audio;
@@ -81,6 +85,10 @@ function scene(start,end,bg,exit,opts={}){
   const s = {start,end,el,bg:b,content:c,exit,idx:scenes.length,opts};
   if(K.onScene) K.onScene(b,s);
   el.style.zIndex = 100-s.idx;
+  if(exit==='page'){   // the turned-over part of the page: shadow wrapper + clipped paper
+    s.flap = div('pgflap'); s.flap.style.zIndex = 100-s.idx;
+    s.flapIn = div('pgflapIn'); s.flap.appendChild(s.flapIn); camera.appendChild(s.flap);
+  }
   scenes.push(s); return s;
 }
 
@@ -94,10 +102,35 @@ function word(s,t0,html,o={}){
   if(o.css) Object.assign(el.style,o.css);
   const x = o.x??540;
   if(o.z!=null) el.style.zIndex = o.z;
+  let kfill = null;
+  if(o.karaoke && !o.el){   // karaoke: a coloured copy of the text over it, revealed left → right while the word is sung
+    kfill = document.createElement('span'); kfill.className = 'kfill'; kfill.innerHTML = html;
+    const kc = typeof o.karaoke==='object' ? o.karaoke.color : o.karaoke;
+    kfill.style.color = (kc && kc!==true) ? kc : '#ffd166';
+    el.appendChild(kfill);
+  }
   s.content.appendChild(el);
   const it = {s,t0,el,x,y:o.y,rot:o.rot||0,enter:o.enter||'slam',maxw:o.maxw??920,fit:1,update:o.update,t1:o.t1,e:o.e,grow:o.grow||.28,
-    exit:o.exit, focus:o.focus ?? (!o.el && (o.size||160)>=K.cam.focusSize)};
+    exit:o.exit, focus:o.focus ?? (!o.el && (o.size||160)>=K.cam.focusSize),
+    flick:o.flick??.42,                                                    // enter:'flicker' duration
+    kfill, kA:o.karaoke?.from ?? t0, kB:o.karaoke?.to ?? o.e ?? t0+.3,     // karaoke fill time span
+    shine:o.shine==null ? null : (typeof o.shine==='number' ? {speed:o.shine,period:140} : {speed:80,period:140,...o.shine})};
   items.push(it); return it;
+}
+
+/* decoration element (shape, icon, badge): decor(s, t0, 'cssClass', {html, x, y, ...}) or decor(s, t0, element, {...})
+   pops in, never shrunk to maxw, camera ignores it */
+const decor = (s,t0,cls,o={}) => word(s,t0,'',{el: cls instanceof Element ? cls : div(cls,o.html||''), enter:'pop', maxw:9999, focus:false, ...o});
+
+/* a run of small words of line l (w0..w1) in one element; each word shows up (rises) on its own start
+   o: like word(), plus rise (px, default 18). Words are <span class="ws"> */
+function wordSeq(s,l,w0,w1,y,o={}){
+  const html = LN[l].words.slice(w0,w1+1).map(w=>`<span class="ws">${w.word}</span>`).join(' ');
+  const rise = o.rise ?? 18;
+  return word(s,T(l,w0),html,{size:62,y,enter:'none',...o,update:(it,lt,t)=>{
+    [...it.el.children].forEach((sp,i)=>{ const d=t-T(l,w0+i);
+      sp.style.opacity = d<0?0:1; sp.style.transform = `translateY(${d<0?0:rise*(1-eOutCubic(clamp(d/.16)))}px)`; });
+    if(o.update) o.update(it,lt,t); }});
 }
 
 /* word bound to the lyrics: starts and ends with word w of line l (pulses while sung) */
@@ -142,12 +175,55 @@ function letters(s,t0,text,o={}){
     if(o.update) o.update(it,lt,t);
   }});
   it.letters = [...it.el.children];
+  if(o.wonky){   // wonky:[rot°, dy em, seed=1] → each letter slightly tilted and shifted
+    const [wr,wdy,ws=1] = o.wonky;
+    it.letters.forEach((L,i)=>{ L.dataset.r=((rnd(ws+i*3.7)-.5)*wr).toFixed(1); L.dataset.dy=((rnd(ws+i*5.3)-.5)*wdy).toFixed(3); });
+  }
   return it;
 }
 
 /* free decoration element inside a scene (moved by an fx function) */
 function fxEl(s,html,cls='fxl'){ const e=div(cls,html); s.content.appendChild(e); return e; }
+/* fx function that runs only while scene s is visible (cheaper render): sceneFx(s, t => {...}) */
+const sceneFx = (s,f) => fx.push(t=>{ if(s.vis) f(t); });
+
+/* soft fog blobs drifting through scene s between t0 and t1
+   o: color (centre of each blob, default violet 'rgba(200,170,230,.20)'), n (6), fade (fade-in s, 1.2; 0 = none), y0 (300), dy (270) */
+function fogLayer(s,t0,t1,o={}){
+  const n=o.n??6, col=o.color||'rgba(200,170,230,.20)', fade=o.fade??1.2, y0=o.y0??300, gy=o.dy??270;
+  const F = [...Array(n)].map((_,i)=>{ const e=fxEl(s,''); Object.assign(e.style,{width:'1100px',height:'520px',borderRadius:'50%',zIndex:i%2?8:1,
+    background:`radial-gradient(ellipse,${col} 0%,transparent 65%)`}); return e; });
+  fx.push(t=>{ const on = t>=t0-.3 && t<t1, lt=t-t0;
+    F.forEach((e,i)=>{ e.style.display = on?'block':'none'; if(!on) return;
+      e.style.opacity = fade>0 ? clamp(lt/fade).toFixed(2) : 1;
+      place(e,((rnd(i+.3)*1600 + lt*(40+rnd(i)*50))%1800)-360, y0+i*gy); }); });
+  return F;
+}
 const place = (e,x,y,rot=0,sc=1,extra='') => { e.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) rotate(${rot}deg) scale(${sc}) ${extra}`; };
+
+/* =========================== line block: one lyric line laid out in rows of words; all of it is erased before the next line
+   lineBlock(s, l, [[y, [[w, style, size, enter], ...], gap], ...], o)
+   style: a key of o.styles ({B:{font:'anton'}, S:{font:'sm', enter:'pop'}, ...}) or an options object
+   o: styles, out (when the block leaves; default LS(l+1)-.2, last line: stays), exitType ('erase'), dy (shift all rows),
+      gap (24), maxw (960), cx, focus, text: (word, style) => shown text      → returns the items */
+function lineBlock(s,l,rows,o={}){
+  const out = o.out ?? (l+1<LN.length ? LS(l+1)-.2 : null), ST = o.styles || {}, all = [];
+  rows.forEach(([y,ws,gap])=>{
+    const its = ws.map(spec=>{
+      const [w,st,size,en] = Array.isArray(spec) ? spec : [spec];
+      const opt = {...((typeof st==='object' ? st : ST[st]) || {})};
+      if(size) opt.size = size;
+      if(en) opt.enter = en;
+      if(o.focus!=null) opt.focus = o.focus;
+      if(out!=null && !opt.exit) opt.exit = {type:o.exitType||'erase', at:out};
+      const raw = LN[l].words[w].word;
+      return wd(s,l,w, o.text ? o.text(raw,st) : raw, opt);
+    });
+    row(y+(o.dy||0), its, gap ?? o.gap ?? 24, o.maxw ?? 960, o.cx);
+    all.push(...its);
+  });
+  return all;
+}
 
 /* =========================== rows: words laid out side by side after fonts load (measured widths)
    row(y, [items], gap=30, maxw=960, cx=K.rowCx) → sets y now, x of each item in kineticStart */
@@ -167,6 +243,18 @@ const addT = (it,str) => { it.el.style.transform += ' '+str; };
 /* =========================== beats as a function of time */
 const beatIdx = t => { let lo=0,hi=BEATS.length-1,k=-1; while(lo<=hi){ const m=(lo+hi)>>1; if(BEATS[m]<=t){k=m;lo=m+1;} else hi=m-1; } return k; };
 const beatPulse = (t,dec=7) => { const k=beatIdx(t); return k<0 ? 0 : Math.exp(-(t-BEATS[k])*dec)*(0.55+0.45*(BSTR[k]??.5)); };   // 1 on a beat → 0
+const _bsearch = (A,t) => { let lo=0,hi=A.length-1,k=-1; while(lo<=hi){ const m=(lo+hi)>>1; if(A[m]<=t){k=m;lo=m+1;} else hi=m-1; } return k; };   // last index with A[k] <= t
+/* every n-th beat (when sync_lyrics found double time). Picks the offset with the stronger accents unless phase is given.
+   const MB = beatGrid(2);  MB.beats, MB.str, MB.idx(t), MB.pulse(t,dec=7), MB.first(t) (first beat index >= t), MB.progress(t) */
+function beatGrid(n=2, phase){
+  if(phase==null){ const sum=Array(n).fill(0); BSTR.forEach((s,i)=>sum[i%n]+=s); phase=0; sum.forEach((v,i)=>{ if(v>=sum[phase]) phase=i; }); }
+  const ids = BEATS.map((_,i)=>i).filter(i=>i%n===phase), beats = ids.map(i=>BEATS[i]), str = ids.map(i=>BSTR[i]??.5);
+  const idx = t => _bsearch(beats,t);
+  return { beats, str, idx,
+    pulse: (t,dec=7) => { const k=idx(t); return k<0 ? 0 : Math.exp(-(t-beats[k])*dec)*(0.55+0.45*str[k]); },
+    first: t => { const k=idx(t); return beats[k]>=t ? k : k+1; },
+    progress: t => { const k=idx(t); return k<0 ? 0 : k + clamp((t-beats[k])/Math.max(.2,(beats[k+1]??beats[k]+.9)-beats[k])); } };
+}
 
 /* =========================== neon line drawing: a full-frame SVG layer inside a scene
    neonSvg(s, markup, {z, blur}) → <svg> 1080x1920; write filter="GLOW" on groups that should glow.
@@ -202,6 +290,29 @@ const walkPose = (ph,amp=1) => { const s=Math.sin(ph);
   return {lean:3*amp, head:0, la1:-8-22*s*amp, la2:-15*amp, ra1:8-22*s*amp, ra2:15*amp,
           ll1:26*s*amp, ll2:-28*amp*Math.max(0,Math.sin(ph-1.2)), rl1:-26*s*amp, rl2:-28*amp*Math.max(0,Math.sin(ph+Math.PI-1.2)),
           dy:-6*amp*Math.abs(Math.cos(ph))}; };
+/* singing / dancing driven by lyrics and beats */
+const _ALLW = LN.flatMap(L=>L.words);
+const isSung = (t,l) => (l==null ? _ALLW : LN[l].words).some(w=>t>=w.start && t<(w.end??w.start+.3));   // any word (of line l, or of the song) sung at t
+const mouthOpen = (t,l,speed=14) => isSung(t,l) ? .45+.55*Math.abs(Math.sin(t*speed)) : 0;  // pose.mouth while singing (line l or any)
+// pose helpers: pull some joints towards targets / mirror left-right
+const poseTo = (P,o,p) => { const r={...P}; for(const k in o) r[k]=lerp(P[k]??0,o[k],p); return r; };
+const poseMirror = P => { const r={...P}; ['lean','head','la1','la2','ra1','ra2','ll1','ll2','rl1','rl2'].forEach(k=>r[k]=-(P[k]||0)); r.face=-(P.face??1); return r; };
+/* walking in step with the beats: one step per beat, a foot lands on every beat.
+   beatWalk(t, {beats: BEATS | beatGrid(2), from: first beat index, to: last beat index, stride: px per step (116), amp, phase})
+   → {pose, steps (float), dist (px from the start), walking (bool)} */
+function beatWalk(t,o={}){
+  const B = o.beats ? (o.beats.beats || o.beats) : BEATS, k0 = o.from ?? 0, k1 = Math.min(o.to ?? B.length-1, B.length-1);
+  let st = 0;
+  if(t>B[k0]){ const k=_bsearch(B,t); st = k>=k1 ? k1-k0 : k-k0 + clamp((t-B[k])/(B[k+1]-B[k])); }
+  return {pose: walkPose(Math.PI*st + (o.phase ?? Math.PI/2), o.amp ?? 1), steps:st, dist:(o.stride ?? 116)*st, walking: t>B[k0] && st<k1-k0};
+}
+const beatProgress = t => { const k=beatIdx(t); return k<0 ? 0 : k + clamp((t-BEATS[k])/Math.max(.2,(BEATS[k+1]??BEATS[k]+.46)-BEATS[k])); };  // beat index + fraction
+// a new pose on every beat (alternating a/b) with a small hop
+const beatDance = (t,a=POSE.dance1,b=POSE.dance2,hop=16) => { const k=beatIdx(t), cur=k%2?a:b, prev=k%2?b:a;
+  const P = mixPose(prev,cur,eOutCubic(k<0?1:clamp((t-BEATS[k])/.14))); P.dy = -hop*beatPulse(t,9); return P; };
+// head angle turning left/right on the beats: pose.head = beatLook(t)
+const beatLook = (t,amp=16) => { const k=beatIdx(t), cur=(k%2?1:-1)*amp; return lerp(-cur,cur,eOutCubic(k<0?1:clamp((t-BEATS[k])/.2))); };
+
 function stick(parent, o={}){
   const NS='http://www.w3.org/2000/svg', mk=(n,a)=>{ const e=document.createElementNS(NS,n); for(const k in a) e.setAttribute(k,a[k]); return e; };
   const c=o.color||'#c6ff3a', w=o.width||Math.max(4,(o.h||320)/34);
@@ -261,16 +372,79 @@ function sceneCam(s,t){
   return c;
 }
 
+/* =========================== one continuous world: a camera made of shots + layers with parallax
+   (turn the per-scene camera off: kinetic({cam:{on:false}}); usually one scene(0, DUR, ...) holds the whole world)
+   A camera value is {x, y, z}: the world point in the centre of the frame and the zoom. {x:540, y:960, z:1} = no move.
+   const cam = camShots([
+     {at:0,   cam: t => ({x: heroX(t)+160, y:960, z:1})},     // follow (a function of t) ...
+     {at:20,  cam: {x:2400, y:1100, z:.6}, move:1.5},          // ... then a wide shot, reached in 1.5 s
+   ]);
+   worldLayer(svgGroupOrDiv, cam)               // the world itself
+   worldLayer(skylineGroup, cam, {par:.12})     // far away: moves at 12 % of the camera, zooms less */
+const camMix = (a,b,p) => ({x:lerp(a.x,b.x,p), y:lerp(a.y,b.y,p), z:lerp(a.z??1,b.z??1,p)});
+function camShots(shots){
+  const S = shots.map(s=>({at:s.at??0, move:s.move??1, ease:s.ease||eInOut, cam: typeof s.cam==='function' ? s.cam : (()=>s.cam)}));
+  const val = (k,t) => { const c = {z:1, ...S[k].cam(t)};
+    if(k>0 && t<S[k].at+S[k].move) return camMix(val(k-1,t), c, S[k].ease(clamp((t-S[k].at)/Math.max(.01,S[k].move))));
+    return c; };
+  return t => { let k=0; for(let i=0;i<S.length;i++) if(S[i].at<=t) k=i; return val(k,t); };
+}
+// the camera as seen by a layer with parallax par (1 = the world, 0 = fixed to the screen); zoom follows par unless o.zpar
+const _layerCam = (c,par=1,zpar=par) => ({x:540+(c.x-540)*par, y:960+(c.y-960)*par, z:1+((c.z??1)-1)*zpar});
+const worldToScreen = (c,x,y,par=1) => { const l=_layerCam(c,par); return [(x-l.x)*l.z+540, (y-l.y)*l.z+960]; };
+const screenToWorld = (c,x,y,par=1) => { const l=_layerCam(c,par); return [(x-540)/l.z+l.x, (y-960)/l.z+l.y]; };
+/* moves element el (an SVG <g> or an HTML element in a scene) with the camera every frame.
+   o: par (parallax, 1), zpar (zoom parallax, = par), pulse (t => extra zoom, e.g. t => .012*beatPulse(t)) */
+function worldLayer(el, cam, o={}){
+  const svg = el instanceof SVGElement && el.tagName.toLowerCase()!=='svg';
+  if(!svg){ el.style.transformOrigin='0 0'; el.style.position = el.style.position || 'absolute'; el.style.left='0'; el.style.top='0'; }
+  fx.push(t=>{
+    const l = _layerCam(cam(t), o.par??1, o.zpar), z = l.z*(1+(o.pulse ? o.pulse(t) : 0));
+    if(svg) el.setAttribute('transform', `translate(540 960) scale(${z.toFixed(4)}) translate(${(-l.x).toFixed(1)} ${(-l.y).toFixed(1)})`);
+    else el.style.transform = `translate(540px,960px) scale(${z.toFixed(4)}) translate(${(-l.x).toFixed(1)}px,${(-l.y).toFixed(1)}px)`;
+  });
+  return el;
+}
+
+/* =========================== scene exits with their own length: scene(..., 'fade'|'zoom'|'page', {exitDur}) */
+const _EXDEF = {fade:.5, zoom:.45, page:1};
+const _exitDur = s => s.opts.exitDur ?? _EXDEF[s.exit] ?? K.sceneExit;
+// keep the part of polygon P where f(point) >= 0
+const _clipHalf = (P,f) => { const out=[]; for(let i=0;i<P.length;i++){ const a=P[i], b=P[(i+1)%P.length], fa=f(a), fb=f(b);
+  if(fa>=0) out.push(a); if((fa>=0)!==(fb>=0)){ const k=fa/(fa-fb); out.push([a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k]); } } return out; };
+const _poly = P => P.length<3 ? 'polygon(0 0,0 0,0 0)' : 'polygon('+P.map(q=>q[0].toFixed(1)+'px '+q[1].toFixed(1)+'px').join(',')+')';
+const _PGR = [[-200,-200],[1280,-200],[1280,2120],[-200,2120]], _PK = -.2;
+// page turn: the old page folds over from the right edge to the left, the next scene shows underneath
+function _pageTurn(s,e){
+  if(e<=0){ s.el.style.clipPath='none'; s.flap.style.display='none'; return; }
+  const pu = e*e*(3-2*e), fx = lerp(1560,-460,pu), gx = y => fx+(y-960)*_PK;
+  s.el.style.clipPath = _poly(_clipHalf(_PGR, q=>gx(q[1])-q[0]));
+  const ul=Math.hypot(_PK,1), ux=_PK/ul, uy=1/ul;
+  const refl = q => { const vx=q[0]-fx, vy=q[1]-960, d=vx*ux+vy*uy; return [fx+2*d*ux-vx, 960+2*d*uy-vy]; };
+  const flap = _clipHalf(_PGR, q=>q[0]-gx(q[1])).map(refl), col = s.opts.pageColor || K.pageColor || '#e9e4d8';
+  s.flap.style.display='block';
+  s.flapIn.style.clipPath = _poly(flap);
+  s.flapIn.style.background = `linear-gradient(90deg, ${col} ${(fx-520).toFixed(0)}px, ${col} ${(fx-140).toFixed(0)}px, rgba(0,0,0,.28) ${fx.toFixed(0)}px), ${col}`;
+}
+
 /* =========================== render (pure function of t) */
+const FLICKER = [1,0,1,.25,0,1,1,0,.7,1,0,1,1,1];   // opacity per 1/30 s for enter:'flicker'
 function renderAt(t){
   t = clamp(t,0,DUR);
   const SX = K.sceneExit;
   scenes.forEach(s=>{
-    const last = s.idx===scenes.length-1;
-    const vis = t>=s.start-(SX+0.01) && (last || t<s.end);
+    const last = s.idx===scenes.length-1, pv0 = scenes[s.idx-1];
+    const lead = pv0 ? Math.max(SX, _exitDur(pv0)) : SX;          // shown earlier when the previous scene has a long exit
+    const vis = t>=s.start-(lead+0.01) && (last || t<s.end);
     s.el.style.display = vis?'block':'none';
+    s.vis = vis;
+    if(s.flap && !vis) s.flap.style.display='none';
     if(!vis) return;
-    let e = last ? 0 : clamp((t-(s.end-SX))/SX), ee=e*e, tr='none';
+    const XD = _exitDur(s);
+    let e = last ? 0 : clamp((t-(s.end-XD))/XD), ee=e*e, tr='none';
+    if(s.exit==='fade') s.el.style.opacity = (1-eInOut(e)).toFixed(3);                       // cross-fade into the next scene
+    else if(s.exit==='zoom'){ s.el.style.opacity = (1-clamp((e-.35)/.65)).toFixed(3); if(e>0) tr=`scale(${(1+2.6*ee).toFixed(4)})`; }   // flies into the camera
+    else if(s.exit==='page') _pageTurn(s,e);
     if(e>0){
       if(s.exit==='up') tr=`translateY(${-2150*ee}px) rotate(${-5*e}deg)`;
       else if(s.exit==='left') tr=`translateX(${-1350*ee}px) rotate(${4*e}deg)`;
@@ -303,9 +477,10 @@ function renderAt(t){
       case 'growY': { sy=eOutCubic(clamp(lt/it.grow)); break; }
       case 'cut':  { op = lt<.07 ? (Math.floor(lt*60)%2) : 1; break; }
       case 'wipe': { clip = `inset(-20% ${(1-eOutCubic(clamp(lt/.3)))*120-10}% -20% -20%)`; break; }   // revealed like tape pulled off
+      case 'flicker': { if(lt<it.flick) op = FLICKER[Math.floor(lt*30)%FLICKER.length]; break; }      // neon tube starting up
     }
     // ---- individual exits
-    let gone=false;
+    let gone=false, filt=null;
     if(it.exit && t>=it.exit.at){
       const et=t-it.exit.at, dir=it.exit.dir ?? (rnd(it.t0*7.3)>.5?1:-1);
       switch(it.exit.type){
@@ -314,10 +489,14 @@ function renderAt(t){
         case 'erase': clip = `inset(-20% -20% -20% ${clamp(et/.32)*120-10}%)`; gone = et>.4; break;                    // wiped off left to right
         case 'crumple': { const q=clamp(et/.28); sx*=lerp(1,.1,q); sy*=lerp(1,.2,q); rot+=dir*q*340;
           if(et>.28){ const f=et-.28; dy+=-200*f+2900*f*f; dx+=dir*260*f; } gone = et>1.3; break; }
+        case 'blur': filt = `blur(${(clamp(et/(it.exit.dur??1.4))*(it.exit.max??6)).toFixed(2)}px)`; break;          // slowly goes out of focus, stays
       }
     }
     if(gone){ it.el.style.visibility='hidden'; continue; }
     if(it.usesClip) it.el.style.clipPath = clip || 'none';
+    if(it.usesFilter) it.el.style.filter = filt || 'none';
+    if(it.kfill){ const p = clamp((t-it.kA)/Math.max(.05,it.kB-it.kA)); it.kfill.style.clipPath = `inset(-30% ${((1-p)*100).toFixed(2)}% -30% -10%)`; }
+    if(it.shine) it.el.style.backgroundPosition = `${100-((lt*it.shine.speed)%it.shine.period)}% 0`;   // light sweeping over the text (gradient class from the song)
     // while the word is being sung it stays slightly 'pumped', then settles
     if(it.e!=null && lt>.12){ const on = t<it.e ? 1 : clamp(1-(t-it.e)/.18); const k=1+0.035*on*(0.6+0.4*Math.cos((t-it.t0)*9)); sx*=k; sy*=k; }
     it.el.style.opacity = op;
@@ -334,6 +513,12 @@ function renderAt(t){
   if(grain2) grain2.style.transform = `translate(${Math.floor(rnd(f+.2)*240)-120}px,${Math.floor(rnd(f+.7)*240)-120}px)`;
   let fl=0; FLASHES.forEach(h=>{const d=t-h; if(d>=0&&d<.12) fl=Math.max(fl,K.flashAlpha*(1-d/.12));});
   flash.style.opacity = fl;
+  if(kfade){   // fade from / into black (kinetic({fadeIn, fadeOut}))
+    let op = 0;
+    if(K.fadeIn!=null){ const [a,d] = Array.isArray(K.fadeIn) ? K.fadeIn : [0,K.fadeIn]; op = t<a ? 1 : clamp(1-(t-a)/Math.max(.01,d)); }
+    if(K.fadeOut!=null) op = Math.max(op, clamp((t-(DUR-K.fadeOut))/Math.max(.05,K.fadeOut-.15)));
+    kfade.style.opacity = op.toFixed(3);
+  }
 
   if(hudT){
     hudT.textContent = `00:${String(Math.floor(t)).padStart(2,'0')}`;
@@ -352,7 +537,7 @@ function kineticStart(opts={}){
 
   const fitAll = () => {
     scenes.forEach(s=>s.el.style.display='block');
-    items.forEach(it=>{ const w=it.el.offsetWidth; it.fit = w>it.maxw ? it.maxw/w : 1; it.usesClip = it.enter==='wipe' || (it.exit && it.exit.type==='erase'); });
+    items.forEach(it=>{ const w=it.el.offsetWidth; it.fit = w>it.maxw ? it.maxw/w : 1; it.usesClip = it.enter==='wipe' || (it.exit && it.exit.type==='erase'); it.usesFilter = !!(it.exit && it.exit.type==='blur'); });
     if(ROWS.length) layoutRows();
     buildCams();
   };

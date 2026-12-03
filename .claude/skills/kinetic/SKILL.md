@@ -29,7 +29,11 @@ Utwórz `songs/<piosenka>/kinetic.html`, który zawiera **tylko**:
 - `<script src="timings.js">` i `<script src="../../engine/kinetic.js">` w `<head>`,
 - w `<body>` jeden `<script>`: `kinetic({...})` → sceny → `kineticStart({hits, flashes})`.
 
-**Nie kopiuj kodu silnika do strony piosenki.** Gdy piosenka potrzebuje czegoś nowego:
+**Nie kopiuj kodu silnika do strony piosenki.** Zanim napiszesz własną funkcję pomocniczą, sprawdź w README, czy
+silnik jej już nie ma (np. `decor`, `wordSeq`, `fogLayer`, `sceneFx`, `enter:'flicker'`, `exit:{type:'blur'}`, `shine`,
+`letters({wonky})`, `beatDance`, `mouthOpen`, `lineBlock`, `beatGrid`, `beatWalk`, `poseTo`, `poseMirror`,
+`kinetic({fadeIn, fadeOut})`, opcja `karaoke`, przejścia scen `'fade'`/`'zoom'`/`'page'`, tryb jednego świata:
+`camShots` + `worldLayer`). Gdy piosenka potrzebuje czegoś nowego:
 - efekt tylko dla tej piosenki: `fxEl` + `fx.push(t=>...)` albo `update` w stronie piosenki,
 - coś, co przyda się też później (nowe wejście, wyjście, przejście sceny): dopisz do `engine/kinetic.js`
   zgodnie z zasadami w `engine/README.md` (tylko dokładamy nowe nazwy), opisz to w README, a potem uruchom
