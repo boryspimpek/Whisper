@@ -18,8 +18,11 @@ pomysłów i rekomendacji, a sam ocenia efekt na żywo.
 4. Animacja: `songs/<piosenka>/kinetic*.html` na wspólnym silniku `engine/`, robiona skillem `/kinetic`.
 5. Render MP4: `node render.js "songs/<piosenka>/kinetic.html"` (z głównego folderu) → `<Nazwa mp3>.mp4` obok strony,
    1080x1920, 30 fps, H.264 + AAC. Chrome bez okna rysuje klatki przez `renderAt(t)` w kilku kartach naraz
-   (`--tabs 4`), klatki idą prosto do ffmpeg. Opcje: `--fps 60`, `--from 10 --to 14` (próbka), `--out plik.mp4`,
-   `--png` (bez strat, ok. 3x wolniej). Bez pakietów npm (protokół DevTools przez wbudowany WebSocket Node'a).
+   (`--tabs 4`), klatki idą prosto do ffmpeg. Opcje: `--fps 60`, `--from 10 --to 14` (próbka; dźwięk wycinka jest
+   wyciszany na brzegach, `--afade in,out`), `--out plik.mp4`,
+   `--png` (bez strat, ok. 3x wolniej).
+6. Kontrole kadru i tempa (tylko raport): `python engine/safecheck.py <strona>` (słowa pod interfejsem platformy),
+   `python engine/deadcheck.py <mp4>` (odcinki > 4 s bez wyraźnej zmiany w obrazie). Bez pakietów npm (protokół DevTools przez wbudowany WebSocket Node'a).
 
 ## Pliki
 

@@ -57,6 +57,8 @@ const K = {
   fadeIn: null,                // .6 = from black over 0.6 s at the start; [at, dur] = black until 'at', then fades in over dur
   fadeOut: null,               // .75 = into black over the last 0.75 s (fully black 0.15 s before the end)
   fadeColor: '#000',
+  // safe area for important text (TikTok / Reels / Shorts UI: top ~120, bottom ~320, right rail ~120 px)
+  safe: {x0:90, x1:960, y0:260, y1:1600},
 };
 const scenes = [], items = [], fx = [];
 let kfade, stage, camera, hudT, dot, grain, grain2, flash, audio, seek, tc, playBtn, startEl;
@@ -109,11 +111,19 @@ function word(s,t0,html,o={}){
     kfill.style.color = (kc && kc!==true) ? kc : '#ffd166';
     el.appendChild(kfill);
   }
+  let dtext = null;
+  if(o.enter==='draw' && !o.el){   // draw: the HTML text stays for layout (invisible); an SVG copy over it draws its outline
+    const plain = div('',html).textContent;
+    el.innerHTML = `<span class="dhtml"><span class="dbase"></span>${html}</span><svg class="dsvg"><text>${plain.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text></svg>`;
+    dtext = el.querySelector('.dsvg text');
+  }
   s.content.appendChild(el);
   const it = {s,t0,el,x,y:o.y,rot:o.rot||0,enter:o.enter||'slam',maxw:o.maxw??920,fit:1,update:o.update,t1:o.t1,e:o.e,grow:o.grow||.28,
     exit:o.exit, focus:o.focus ?? (!o.el && (o.size||160)>=K.cam.focusSize),
     flick:o.flick??.42,                                                    // enter:'flicker' duration
     kfill, kA:o.karaoke?.from ?? t0, kB:o.karaoke?.to ?? o.e ?? t0+.3,     // karaoke fill time span
+    txt: o.el ? null : div('',html).textContent.trim(),                    // plain text (safe-area check)
+    dtext, drawDur:o.drawDur ?? (o.e!=null ? clamp(o.e-t0,.4,1.6) : .8), drawFill:o.drawFill ?? true, drawWidth:o.drawWidth,   // enter:'draw'
     shine:o.shine==null ? null : (typeof o.shine==='number' ? {speed:o.shine,period:140} : {speed:80,period:140,...o.shine})};
   items.push(it); return it;
 }
@@ -166,6 +176,11 @@ function letters(s,t0,text,o={}){
       else if(anim==='pour'){ const p=clamp(d/.32); dy=-420*(1-eOutBounce(p)); }
       else if(anim==='pop'){ sc=eOutBack(clamp(d/.16)); }
       let extra='';
+      if(anim==='rise'){   // rises from under an invisible edge (mask reveal)
+        const ry = 1.15*(1-eOutExpo(clamp(d/.4)));
+        L.style.clipPath = `inset(${(-ry-.1).toFixed(3)}em -15% ${(ry-.12).toFixed(3)}em -15%)`;
+        extra = ` translateY(${ry.toFixed(3)}em)`;
+      }
       if(it.exit && it.exit.type==='scatter' && t>=it.exit.at){   // letters fly apart
         const et=t-it.exit.at, vx=(rnd(i*3.1+it.t0)-.5)*1500, vy=-450-rnd(i*5.3+it.t0)*650;
         extra=` translate(${vx*et}px,${vy*et+2600*et*et}px) rotate(${(rnd(i*7.7)-.5)*900*et}deg)`;
@@ -465,7 +480,7 @@ function renderAt(t){
     const vis = lt>=0 && (it.t1==null || t<it.t1);
     if(!vis){ it.el.style.visibility='hidden'; continue; }
     it.el.style.visibility='visible';
-    let sx=1, sy=1, dx=0, dy=0, rot=it.rot, op=1, skew=0, clip=null;
+    let sx=1, sy=1, dx=0, dy=0, rot=it.rot, op=1, skew=0, clip=null, filt=null;
     // ---- entrances
     switch(it.enter){
       case 'slam': { const p=clamp(lt/.09); const s=lerp(1.9,1,eOutCubic(p)) + (p>=1 ? .05*Math.exp(-(lt-.09)*16) : 0); sx=sy=s; break; }
@@ -477,10 +492,16 @@ function renderAt(t){
       case 'growY': { sy=eOutCubic(clamp(lt/it.grow)); break; }
       case 'cut':  { op = lt<.07 ? (Math.floor(lt*60)%2) : 1; break; }
       case 'wipe': { clip = `inset(-20% ${(1-eOutCubic(clamp(lt/.3)))*120-10}% -20% -20%)`; break; }   // revealed like tape pulled off
+      case 'rise': { const h=it.h||100, dl=1.15*h*(1-eOutExpo(clamp(lt/.42)));                          // rises from under an invisible edge (mask reveal)
+        dy = dl*it.fit; clip = `inset(${(-dl-.1*h).toFixed(1)}px -20% ${(dl-.12*h).toFixed(1)}px -20%)`; break; }
+      case 'blurIn': { const p=eOutCubic(clamp(lt/.45)); filt=`blur(${(14*(1-p)).toFixed(2)}px)`; op=clamp(lt/.22); sx=sy=lerp(1.06,1,p); break; }   // focus pull
+      case 'draw': { if(!it.dtext) break; const p=clamp(lt/it.drawDur), L=it.dlen||1000;                // outline drawn stroke by stroke, then filled
+        it.dtext.style.strokeDashoffset = (L*(1-eInOut(p))).toFixed(1);
+        it.dtext.style.fillOpacity = it.drawFill ? clamp((p-.7)/.3).toFixed(3) : 0; break; }
       case 'flicker': { if(lt<it.flick) op = FLICKER[Math.floor(lt*30)%FLICKER.length]; break; }      // neon tube starting up
     }
     // ---- individual exits
-    let gone=false, filt=null;
+    let gone=false;
     if(it.exit && t>=it.exit.at){
       const et=t-it.exit.at, dir=it.exit.dir ?? (rnd(it.t0*7.3)>.5?1:-1);
       switch(it.exit.type){
@@ -527,6 +548,27 @@ function renderAt(t){
   }
 }
 
+/* =========================== safe-area check (?render=1&safecheck=1, used by engine/safecheck.py)
+   Every text item is checked shortly after its entrance and in the middle of its time on screen;
+   items reaching outside K.safe by more than 8 px are listed. Decorations (o.el) are skipped. */
+function safeCheck(){
+  const S = K.safe, st = stage.getBoundingClientRect(), out = [];
+  for(const it of items){
+    if(!it.txt) continue;
+    const end = Math.min(it.t1 ?? 1e9, it.exit ? it.exit.at : 1e9, it.s.idx===scenes.length-1 ? DUR : it.s.end-K.sceneExit-.1) ;
+    const a = it.t0+.6; if(a>=end) continue;
+    for(const t of [a, (a+end)/2]){
+      renderAt(t);
+      if(it.el.style.visibility!=='visible' || +it.el.style.opacity===0) continue;
+      const r = it.el.getBoundingClientRect(), x0=r.left-st.left, x1=r.right-st.left, y0=r.top-st.top, y1=r.bottom-st.top;
+      const o = {left:S.x0-x0, right:x1-S.x1, top:S.y0-y0, bottom:y1-S.y1};
+      const bad = Object.entries(o).filter(([k,v])=>v>8).map(([k,v])=>`${k} ${Math.round(v)}px`);
+      if(bad.length){ out.push({t:+t.toFixed(2), t0:it.t0, text:it.txt.slice(0,40), over:bad.join(', ')}); break; }
+    }
+  }
+  return out;
+}
+
 /* =========================== start: shake list, fonts → fit widths → camera, player
    opts: {hits:[[time,amp],...], flashes:[time,...], beatAmp: strength => amp} */
 function kineticStart(opts={}){
@@ -537,7 +579,13 @@ function kineticStart(opts={}){
 
   const fitAll = () => {
     scenes.forEach(s=>s.el.style.display='block');
-    items.forEach(it=>{ const w=it.el.offsetWidth; it.fit = w>it.maxw ? it.maxw/w : 1; it.usesClip = it.enter==='wipe' || (it.exit && it.exit.type==='erase'); it.usesFilter = !!(it.exit && it.exit.type==='blur'); });
+    items.forEach(it=>{ const w=it.el.offsetWidth; it.fit = w>it.maxw ? it.maxw/w : 1; it.usesClip = it.enter==='wipe' || it.enter==='rise' || (it.exit && it.exit.type==='erase'); it.usesFilter = it.enter==='blurIn' || !!(it.exit && it.exit.type==='blur');
+      if(it.enter==='rise') it.h = it.el.offsetHeight;
+      if(it.dtext){   // put the SVG text exactly on the HTML text's baseline, set the dash length from the font size
+        const b = it.el.querySelector('.dbase'), fs = parseFloat(getComputedStyle(it.el).fontSize);
+        it.dtext.setAttribute('x', b.offsetLeft); it.dtext.setAttribute('y', b.offsetTop);
+        it.dlen = fs*16; it.dtext.style.strokeDasharray = it.dlen; it.dtext.style.strokeWidth = it.drawWidth ?? Math.max(2, fs/40);
+      } });
     if(ROWS.length) layoutRows();
     buildCams();
   };
@@ -545,8 +593,14 @@ function kineticStart(opts={}){
   window.ready = (async()=>{
     await document.fonts.ready;
     await Promise.all(K.fonts.map(f=>document.fonts.load(f)));
-    fitAll(); renderAt(+(params.get('t')||0)); return true;
+    fitAll();
+    if(params.has('safecheck')){ const r = safeCheck(); document.body.insertAdjacentHTML('beforeend', `<pre id="safecheck">${JSON.stringify(r).replace(/</g,'&lt;')}</pre>`); }
+    renderAt(+(params.get('t')||0)); return true;
   })();
+  if(params.has('safe')){   // preview: show the safe area and the platform UI bands
+    const S = K.safe;
+    stage.insertAdjacentHTML('beforeend', `<div class="safeov"><i style="left:0;right:0;top:0;height:120px"></i><i style="left:0;right:0;bottom:0;height:320px"></i><i style="right:0;width:120px;top:120px;bottom:320px"></i><b style="left:${S.x0}px;top:${S.y0}px;width:${S.x1-S.x0}px;height:${S.y1-S.y0}px"></b></div>`);
+  }
 
   let PT = +(params.get('t')||0);
   if(params.has('render')){ document.body.classList.add('render'); return; }

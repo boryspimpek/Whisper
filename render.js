@@ -8,6 +8,9 @@
      node render.js "songs/x/kinetic.html" --out "C:/somewhere/test.mp4"
      --tabs 4    how many Chrome tabs draw frames in parallel (default 4; frames are a pure function of t)
      --png       lossless PNG frames instead of JPEG 95 (about 3x slower, practically the same result)
+     --afade in,out   audio fade in / out in seconds. Fragments (--from/--to) get 0.05,0.4 by default so the
+                      music does not cut mid-note; whole song: none.
+                      --afade 0 = no fade.
 
    Output (default): next to the page, named after the mp3 (e.g. "Future Built slow.mp4").
    No npm packages: talks to Chrome over the DevTools protocol with Node's built-in WebSocket. */
@@ -17,7 +20,7 @@ const { pathToFileURL } = require('url');
 
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const args = process.argv.slice(2);
-const FLAGS_WITH_VALUE = ['--fps', '--from', '--to', '--out', '--tabs'];
+const FLAGS_WITH_VALUE = ['--fps', '--from', '--to', '--out', '--tabs', '--afade'];
 const opt = (name, def) => { const i = args.indexOf('--'+name); return i >= 0 ? args[i+1] : def; };
 const page = args.find((a, i) => !a.startsWith('--') && !FLAGS_WITH_VALUE.includes(args[i-1]));
 if (!page || !fs.existsSync(page)) { console.error('Usage: node render.js <page.html> [--fps 30] [--from s] [--to s] [--out file.mp4] [--tabs 4] [--png]'); process.exit(1); }
@@ -75,11 +78,14 @@ async function main() {
   const out = opt('out', path.join(path.dirname(path.resolve(page)),
     (audio ? path.basename(audio, path.extname(audio)) : path.basename(page, '.html')) + part + '.mp4'));
   console.log(`${page}: ${(t1-t0).toFixed(2)} s, ${nFrames} klatek @ ${FPS} fps, ${TABS} kart → ${out}`);
+  // audio fades (fragments only, unless --afade says otherwise)
+  const [fin, fout] = String(opt('afade', part ? '0.05,0.4' : '0')).split(',').map(v => Math.max(0, +v || 0));
+  const afade = [fin > 0 ? `afade=t=in:st=0:d=${fin}` : '', (fout ?? fin) > 0 ? `afade=t=out:st=${Math.max(0, t1 - t0 - (fout ?? fin)).toFixed(3)}:d=${fout ?? fin}` : ''].filter(Boolean).join(',');
 
   // ---- ffmpeg: image frames from stdin + the mp3 (cut to the same fragment)
   const ff = spawn('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error',
     '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', PNG ? 'png' : 'mjpeg', '-i', '-',
-    ...(audio && fs.existsSync(audio) ? ['-ss', String(t0), '-t', String(t1 - t0), '-i', audio, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '192k'] : []),
+    ...(audio && fs.existsSync(audio) ? ['-ss', String(t0), '-t', String(t1 - t0), '-i', audio, '-map', '0:v', '-map', '1:a', ...(afade ? ['-af', afade] : []), '-c:a', 'aac', '-b:a', '192k'] : []),
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-maxrate', '16M', '-bufsize', '32M', '-pix_fmt', 'yuv420p', '-r', String(FPS),
     '-movflags', '+faststart', '-shortest', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const ffDone = new Promise((res, rej) => ff.on('exit', c => c === 0 ? res() : rej(new Error('ffmpeg exit ' + c))));

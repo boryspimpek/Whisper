@@ -56,6 +56,7 @@ kineticStart({ hits:[[T(0,0),20]], flashes:[T(0,0)] });
 | `fadeIn` | `null` | wejście z czerni: `.6` = przez 0,6 s od początku; `[czas, dł]` = czarno do `czas`, potem rozjaśnienie przez `dł` |
 | `fadeOut` | `null` | wyjście w czerń przez ostatnie `n` s (całkiem czarno 0,15 s przed końcem). Zasłania też HUD |
 | `fadeColor` | `'#000'` | kolor wejścia i wyjścia |
+| `safe` | `{x0:90, x1:960, y0:260, y1:1600}` | bezpieczne pole dla `safecheck.py` i `?safe=1` |
 
 ## Budowanie scen
 
@@ -73,7 +74,7 @@ kineticStart({ hits:[[T(0,0),20]], flashes:[T(0,0)] });
 - `word(s, t0, html, o)`: dowolny element (dekoracja, kształt): `o.el = div('')` + `o.css`.
 - `letters(s, t0, text, o)`: słowo z osobno animowanych liter:
   - `ransom:true`: litery wycinane z gazet (`K.ransom`), `seed` do losowania,
-  - `lanim`: `'slam'`, `'pour'` (spadają z odbiciem), `'pop'`, `'type'` (maszyna do pisania),
+  - `lanim`: `'slam'`, `'pour'` (spadają z odbiciem), `'pop'`, `'type'` (maszyna do pisania), `'rise'` (wysuwają się spod krawędzi),
   - `delay: i => sekundy`, `stagger`, `lcls` (klasa liter).
 - `fxEl(s, html)` + `fx.push(t => {...})` + `place(el,x,y,rot,scale)`: własne efekty liczone z czasu
   (samolot, robaki, bąbelki, auta). Używaj `rnd(seed)`, nigdy `Math.random()`.
@@ -103,7 +104,12 @@ nie działa z `o.el` ani `letters`).
 
 `slam` (domyślne, uderzenie z przeskalowaniem) · `pop` · `drop` (spada z góry z odbiciem) · `slideR` (wjazd z prawej) ·
 `stamp` (pieczątka) · `cut` (miga i jest) · `wipe` (odsłania się od lewej) · `growX` / `growY` (rysuje się kreska) ·
-`flicker` (neonówka, która się zapala: nierówne mruganie przez `flick` s) · `none`.
+`flicker` (neonówka, która się zapala: nierówne mruganie przez `flick` s) ·
+`rise` (wysuwa się spod niewidocznej krawędzi, jak spod linijki: spokojne, „premium”; też `letters({lanim:'rise'})`) ·
+`blurIn` (wyostrza się z rozmycia: miękkie, do wolnych fragmentów) ·
+`draw` (obrys liter rysuje się kreska po kresce, potem się wypełnia; trwa tyle, ile śpiewane słowo (0,4–1,6 s),
+albo `drawDur`; `drawFill:false` = zostaje sam obrys; `drawWidth` = grubość kreski; kolor z `color`/klasy słowa,
+więc nie łącz z klasami o przezroczystym kolorze typu `hollow`) · `none`.
 
 ### Wyjścia `exit: {type, at, dir}`
 
@@ -207,6 +213,31 @@ Pełny przykład takiego klipu (pisany jeszcze bez tych funkcji): `songs/pure ab
 
 Strona obsługuje `?t=12.5` (start od 12,5 s) i `?render=1&t=12.5` (pełny kadr bez odtwarzacza, do zrzutów i renderu).
 `window.renderAt(t)` i `window.ready` są dla renderu klatka po klatce.
+
+## Arkusz klatek: `engine/sheet.py`
+
+Kilka klatek strony na jednym obrazku (z czasem pod każdą), do oceny sceny jednym rzutem oka:
+
+```
+python engine/sheet.py "songs/no plan/kinetic.html" --lines 3-5     # początek / środek / koniec linijek 3..5
+python engine/sheet.py "songs/no plan/kinetic.html" 12.5 13 14.2    # wybrane chwile
+```
+
+Domyślnie zapisuje `sheet.png` obok strony (nie trafia do gita). Opcje: `--cols 6`, `--out plik.png`,
+`--safe` (rysuje bezpieczne pole: niebieska przerywana ramka, a na czerwono pasy zasłaniane przez interfejs).
+
+## Kontrole kadru i tempa (tylko raportują, niczego nie zmieniają)
+
+- **Bezpieczne pole:** `python engine/safecheck.py "songs/<piosenka>/kinetic.html"` wypisuje słowa, które wystają
+  poza `K.safe` (domyślnie x 90–960, y 260–1600; u góry ~120 px, na dole ~320 px i ~120 px z prawej zasłania
+  interfejs). Każde słowo jest sprawdzane tuż po wejściu i w środku swojego czasu na ekranie (z ruchem kamery).
+  Dekoracje (`o.el`) są pomijane. Inne pole: `kinetic({safe:{x0, x1, y0, y1}})`.
+  Podgląd stref na żywo: `kinetic.html?safe=1`.
+- **Martwe miejsca:** `python engine/deadcheck.py "songs/<piosenka>/<Nazwa>.mp4"` szuka odcinków dłuższych niż
+  4 s (`--gap`) bez wyraźnej zmiany w obrazie (nowe słowo, cięcie, zbliżenie). Ciągły ruch, np. przesuwający się
+  świat, nie liczy się jako zmiana. To heurystyka: zgłoszone miejsca obejrzyj. `--plot` pokazuje krzywą zmian.
+- **Fragment:** `node render.js "songs/<piosenka>/kinetic.html" --from 32 --to 52`. Wycinki mają automatycznie
+  wyciszanie dźwięku na początku i końcu (0,05 s / 0,4 s, `--afade in,out`, `--afade 0` = bez).
 
 ## Zmiany w silniku: zasady
 

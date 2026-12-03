@@ -18,3 +18,4 @@ desktop.ini
 
 # regression baselines (regenerate: python engine/regress.py --update)
 engine/baseline/
+sheet.png
