@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pure Absurdity — teledysk (instrukcja montażu nocą)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../engine/kinetic.css">
+<style>
+/* ---- style: "assembly instructions at night" (see scenario.txt) ---- */
+:root{--bg:#0b1a33;--line:#cfe3ff;--grid:#1d3a66;--lamp:#ffd166;--paint:#ff4f6d}
+html,body{font-family:'Space Mono',monospace}
+#start span{font-family:'Anton',Impact,sans-serif;background:var(--lamp);color:var(--bg)}
+#controls button{background:var(--lamp)}
+#seek{accent-color:var(--lamp)}
+#stage{background:var(--bg)}
+
+.bg.blueprint{background-color:var(--bg);
+  background-image:radial-gradient(ellipse 120% 38% at 50% 72%,rgba(40,80,140,.35),transparent 70%),
+    linear-gradient(rgba(29,58,102,.8) 2px,transparent 2px),linear-gradient(90deg,rgba(29,58,102,.8) 2px,transparent 2px),
+    linear-gradient(rgba(29,58,102,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(29,58,102,.35) 1px,transparent 1px);
+  background-size:100% 100%,160px 160px,160px 160px,32px 32px,32px 32px;background-position:0 0,-1px -1px,-1px -1px,-1px -1px,-1px -1px}
+
+.anton{font-family:'Anton',Impact,sans-serif;text-transform:uppercase;color:var(--line)}
+.sm{font-family:'Space Mono',monospace;font-weight:700;text-transform:uppercase;color:var(--line);letter-spacing:.04em}
+.y{color:var(--lamp)}
+.c{color:var(--paint)}
+.hollow{color:transparent;-webkit-text-stroke:3px var(--line)}
+.step{font-weight:400;color:#7f9cc4;letter-spacing:.3em}
+.step:before,.step:after{content:'';display:inline-block;width:70px;height:2px;background:#7f9cc4;vertical-align:middle;margin:0 18px}
+.lines{border-top:3px solid var(--line);border-bottom:3px solid var(--line);padding:.06em .1em 0}
+.boxed{border:4px solid var(--line);padding:.12em .4em .06em}
+#fade{position:absolute;left:0;top:0;width:1080px;height:1920px;background:#000;z-index:40;pointer-events:none}
+</style>
+<script src="timings.js"></script>
+<script src="../../engine/kinetic.js"></script>
+</head>
+<body>
+<script>
+kinetic({
+  audio: 'Pure%20Absurdity.mp3',
+  fonts: ['100px "Anton"','700 100px "Space Mono"','400 100px "Space Mono"'],
+  overlays: ['grain','vignette'],
+  cam: {on:false},           // the page has its own camera: one continuous side-scrolling world
+});
+
+/* ======================================================================== time base
+   Song is 76 BPM; sync_lyrics found the double-time grid (152). Main beats = every other beat,
+   the parity with the stronger accents (the kick is on these). */
+const PAR = (()=>{ let a=0,b=0; BSTR.forEach((s,i)=>{ if(i%2) b+=s; else a+=s; }); return b>=a ? 1 : 0; })();
+const MB = BEATS.filter((_,i)=>i%2===PAR);
+const mbIdx = t => { let lo=0,hi=MB.length-1,k=-1; while(lo<=hi){ const m=(lo+hi)>>1; if(MB[m]<=t){k=m;lo=m+1;} else hi=m-1; } return k; };
+const MBS = MB.map(b=>{ const i=BEATS.indexOf(b); return BSTR[i]??.5; });
+const mbPulse = (t,dec=6) => { const k=mbIdx(t); return k<0 ? 0 : Math.exp(-(t-MB[k])*dec)*(0.55+0.45*MBS[k]); };
+const firstMB = t => { const k=mbIdx(t); return MB[k]>=t ? k : k+1; };      // first main beat >= t
+const WORDS = LN.flatMap(L=>L.words);
+const singing = t => WORDS.some(w=>t>=w.start && t<(w.end??w.start+.3));
+const mouthAt = t => singing(t) ? .45+.55*Math.abs(Math.sin(t*14)) : 0;
+
+/* ======================================================================== world geometry */
+const GY=1450, BACK=1410, FRONT=1490, CURB=1520, BOT=3600;   // feet line, sidewalk back/front edge, curb, bottom
+const HX0=300, HSX=378, STRIDE=116, PF=.12;                  // hero start x, hero screen x (35%), step length, far parallax
+const LINE='#cfe3ff', GRID='#1d3a66', LAMP='#ffd166', PAINT='#ff4f6d', BG='#0b1a33', DIM='#3d5a86';
+
+const K0   = firstMB(T(0,0)-.15);                 // first step out of the door
+const KLAST = MB.length-2;                        // the closing shot: camera pulls out, final stamp
+const KEND = KLAST-4;                             // last step: at the door (a few beats before the end, so the door is seen up close)
+const KE   = firstMB(T(10,0)-.05);                // this footfall is already in the air ("Impossible?")
+const KX   = firstMB(E(13,6)-.1);                 // first footfall on the far bank
+const steps = t => { if(t<=MB[K0]) return 0; const k=mbIdx(t); if(k>=KEND) return KEND-K0;
+  return k-K0 + clamp((t-MB[k])/(MB[k+1]-MB[k])); };
+const dist = t => STRIDE*steps(t);
+const heroWX = t => HX0 + dist(t);
+const hipAt = k => HX0 + STRIDE*(k-K0);           // hero x at main beat k (k >= K0)
+const E0 = hipAt(KE) + 51 - 45;                   // edge of the abyss (front foot lands 45 px past it)
+const E1 = hipAt(KX) + 51 - 30;                   // far bank
+const SEG = (E1-E0)/5;                            // neon plank: 5 folding segments "2","+","2","=","5"
+const DOORX = hipAt(KEND);                        // new house: hero reaches the door on the last step
+
+/* hero screen position: the camera stands still while he leaves the house, then slowly
+   catches up until he is at 35% of the frame (tracking shot) */
+const heroSX = t => lerp(HX0+dist(t), HSX, eInOut(clamp((t-(LS(0)+1.1))/(LS(1)+1.9-(LS(0)+1.1)))));
+const camFollow = t => ({z:1, cx:heroWX(t)+540-heroSX(t), cy:960});
+const ZW = 1080/(E1-E0+520);
+const camWide = {z:ZW, cx:(E0+E1)/2, cy:GY-(1210-960)/ZW};
+const ZO = .62;
+const camOutro = t => ({z:ZO, cx:heroWX(t)+(540-400)/ZO, cy:GY-(1360-960)/ZO});
+const ZF = 1080/(DOORX+420-(E0-260));
+const camFinal = {z:ZF, cx:(E0-260+DOORX+420)/2, cy:GY-(1240-960)/ZF};
+const mixC = (a,b,p) => ({z:lerp(a.z,b.z,p), cx:lerp(a.cx,b.cx,p), cy:lerp(a.cy,b.cy,p)});
+const TW0=T(10,3), TW1=E(10,6)-.1, TO0=MB[KX]+.3, TO1=MB[KX]+2.6, TF0=MB[KLAST-1], TF1=MB[KLAST+1]+.1;
+function cam(t){
+  if(t<TW0) return camFollow(t);
+  if(t<TW1) return mixC(camFollow(t), camWide, eInOut((t-TW0)/(TW1-TW0)));
+  if(t<TO0) return camWide;
+  if(t<TO1) return mixC(camWide, camOutro(t), eInOut((t-TO0)/(TO1-TO0)));
+  if(t<TF0) return camOutro(t);
+  return mixC(camOutro(t), camFinal, eInOut(clamp((t-TF0)/(TF1-TF0))));
+}
+const toScr = (c,x,y) => [(x-c.cx)*c.z+540, (y-c.cy)*c.z+960];
+const toWorld = (c,x,y) => [(x-540)/c.z+c.cx, (y-960)/c.z+c.cy];
+// far layer (skyline + neon): its own coordinates = screen coordinates at the start of the clip
+const farZ = c => 1-(1-c.z)*.55;
+const farScr = (c,x,y) => { const z=farZ(c), gs=(BACK-c.cy)*c.z+960; return [(x-540-PF*(c.cx-540))*z+540, (y-BACK)*z+gs]; };
+
+/* ======================================================================== hero pose */
+const READ = {...POSE.stand, head:16, ra1:28, ra2:105, la1:-8, la2:-6};
+const TTHROW = T(0,5);
+// L8 "fate readin' off the wrong page": the manual flutters back, he reads it, turns the page (the sky turns with it), crumples and throws it
+const R0 = T(8,0)-.25, TC = T(8,4)-.05, TW = T(8,8), TPG = T(8,9);
+const pf = stick(document.createElementNS('http://www.w3.org/2000/svg','g'),{h:300});   // invisible copy for foot positions
+function heroPose(t){
+  const st = steps(t);
+  const W = walkPose(Math.PI*st+Math.PI/2);
+  let P = mixPose(READ, W, eInOut(clamp((t-(MB[K0]-.4))/.4)));
+  if(t>=MB[KEND]) P = mixPose(W, POSE.stand, clamp((t-MB[KEND])/.25));
+  // holds the manual until "threw", then throws it backwards over the shoulder
+  if(t<TTHROW) P = armTo(P,{ra1:28,ra2:105},1);
+  else { const a=clamp((t-TTHROW)/.14), b=clamp((t-TTHROW-.14)/.35);
+    P = armTo(P,{ra1:28,ra2:105},1-a); P = armTo(P,{ra1:-150,ra2:-15},a*(1-b)); }
+  // L8: catches the manual, reads it, flings it forward on "page"
+  { const hold = clamp((t-(TC-.35))/.3)*(1-clamp((t-TPG)/.1));
+    P = armTo(P,{ra1:28,ra2:105},hold);
+    if(t>=TPG){ const a=clamp((t-TPG)/.12), b=clamp((t-TPG-.12)/.35); P = armTo(P,{ra1:125,ra2:15},a*(1-b)); }
+    P.head = (P.head||0) + 14*clamp((t-TC)/.25)*(1-clamp((t-TPG)/.25)) + 9*Math.sin(clamp((t-T(8,5))/(TW-T(8,5)))*Math.PI); }
+  // small reactions: looks up at the neon, at the plane, down at nothing on the bridge
+  const look = (t0,t1,v) => { const p=clamp((t-t0)/.3)*clamp((t1-t)/.4); P.head=(P.head||0)+v*eInOut(p); };
+  look(T(2,0),T(2,4)+.2,-14); look(T(7,0)-.1,E(7,8),-10);
+  P.head = (P.head||0) + 3*mbPulse(t,5);
+  const bk = t-T_SPK; if(bk>0) P.head += 15*Math.exp(-bk*6)*Math.min(1,bk/.05);   // the plane bonks his head
+  P.mouth = mouthAt(t); P.face = 1;
+  return P;
+}
+const armTo = (P,o,p) => { const r={...P}; for(const k in o) r[k]=lerp(P[k]??0,o[k],p); return r; };
+const footAt = (t,which) => { stickPose(pf, heroPose(t), heroWX(t), GY); return pf.pts[which]; };
+
+/* ======================================================================== drawings */
+const NS='http://www.w3.org/2000/svg';
+const f1 = v => (+v).toFixed(1);
+// far skyline: outlined buildings (cornice, window grid, rooftop props); one of them carries the neon sign
+const NEON_FX = (()=>{ const c=camFollow(T(7,0)); return 430 + PF*(c.cx-540); })();
+const NEON_FY = 850, NS_ = .78;
+const NEON_ROOF = NEON_FY + Math.round(135*NS_);            // roof under the sign's truss
+const WIN = '#2c4a7a';
+function building(x,w,h,seed,cls='bld'){
+  const top=BACK-h, R=k=>rnd(seed*7.31+k*1.37);
+  let win='';
+  const cols=Math.max(1,Math.floor((w-26)/36)), rows=Math.max(1,Math.floor((h-70)/50)), x0=x+(w-cols*36+14)/2;
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){ const lit=R(20+r*cols+c)>.8;
+    win+=`<rect ${lit?`class="lw" data-d="${(R(90+r*cols+c)*.8).toFixed(2)}" `:''}x="${f1(x0+c*36)}" y="${top+38+r*50}" width="16" height="24" stroke="${WIN}" stroke-width="1.5" fill="${lit?LAMP:'none'}" fill-opacity="${lit?.32:0}"/>`; }
+  let roof='', kind=R(1);
+  if(cls!=='bld') kind=-1;
+  if(kind>.72){ const tx=x+w*(.25+.4*R(2)), th=46;     // water tank on legs
+    roof=`<path d="M${f1(tx-18)} ${top} L${f1(tx-14)} ${top-26} M${f1(tx+18)} ${top} L${f1(tx+14)} ${top-26} M${f1(tx-16)} ${top-4} L${f1(tx+16)} ${top-22} M${f1(tx+16)} ${top-4} L${f1(tx-16)} ${top-22}" stroke="${LINE}" stroke-width="2" opacity=".6"/>
+      <path d="M${f1(tx-22)} ${top-26} L${f1(tx-22)} ${top-26-th} L${f1(tx)} ${top-44-th} L${f1(tx+22)} ${top-26-th} L${f1(tx+22)} ${top-26} Z" stroke="${LINE}" stroke-width="3" fill="${BG}" opacity=".75"/>
+      <path d="M${f1(tx-22)} ${top-42} L${f1(tx+22)} ${top-42} M${f1(tx-22)} ${top-58} L${f1(tx+22)} ${top-58}" stroke="${LINE}" stroke-width="1.5" opacity=".5"/>`; }
+  else if(kind>.5){ const ax=x+w*(.3+.4*R(3)), ah=60+R(4)*70;   // antenna
+    roof=`<path d="M${f1(ax)} ${top} L${f1(ax)} ${f1(top-ah)} M${f1(ax-14)} ${f1(top-ah*.55)} L${f1(ax+14)} ${f1(top-ah*.55)} M${f1(ax-9)} ${f1(top-ah*.8)} L${f1(ax+9)} ${f1(top-ah*.8)}" stroke="${LINE}" stroke-width="2.5" opacity=".7"/><circle cx="${f1(ax)}" cy="${f1(top-ah-5)}" r="4" fill="${LAMP}" opacity=".8"/>`; }
+  else if(kind>.3){ const sw=w*(.45+.2*R(5)), sx=x+(w-sw)*R(6), sh=36+R(7)*40;   // setback
+    roof=`<rect x="${f1(sx)}" y="${f1(top-sh)}" width="${f1(sw)}" height="${f1(sh)}" stroke="#7f9cc4" stroke-width="3" fill="#0a1830"/>`; }
+  return `<g class="${cls}" data-x="${f1(x+w/2)}">${roof}
+    <path d="M${x} ${BACK} L${x} ${top} L${x+w} ${top} L${x+w} ${BACK}" stroke="#7f9cc4" stroke-width="3" fill="#0a1830"/>
+    <path d="M${x-6} ${top} L${x+w+6} ${top} M${x-6} ${top+10} L${x+w+6} ${top+10}" stroke="#7f9cc4" stroke-width="2.5"/>${win}</g>`;
+}
+function skyline(){
+  let x=-900, i=0, out='';
+  const XMAX = 540+PF*(heroWX(DUR)+600)+2200, NX0=NEON_FX-16-210, NX1=NEON_FX-16+210;
+  while(x<XMAX){
+    let w=120+Math.floor(rnd(11+i*3.1)*130), h=200+Math.floor(rnd(5+i*5.7)*230);
+    if(x+w>NX0 && x<NX1){ out+=building(NX0,NX1-NX0,BACK-NEON_ROOF,99,'bld neonB'); x=NX1+18; i++; continue; }
+    if(x+w>NX0-10 && x<NX0) w=Math.max(60,NX0-10-x);
+    out+=building(x,w,h,i);
+    x+=w+(rnd(i*2.3)>.6?18+Math.floor(rnd(i*4.1)*30):0); i++;
+  }
+  return out;
+}
+// very far layer: faint tall silhouettes, moves even slower (depth)
+const PF2 = .05;
+function skyline2(){
+  let x=-900, i=0, out='';
+  while(x<2600){ const w=90+Math.floor(rnd(31+i*2.7)*120); let h=420+Math.floor(rnd(17+i*4.3)*300);
+    // a building that would hide the moon (from its drawing to the end) is cut down so its roof stays below it
+    for(let t=M_D0; t<DUR; t+=.1){ const c=cam(t), z=1-(1-c.z)*.4, gs=(BACK-c.cy)*c.z+960, s0=(x-540-PF2*(c.cx-540))*z+540, s1=s0+w*z;
+      if(s1>MC[0]-MR-15 && s0<MC[0]+MR+15){ const hm=(gs-(MC[1]+MR+15))/z; if(hm<h) h=Math.max(160,Math.floor(hm)); } }
+    out+=`<path d="M${x} ${BACK} L${x} ${BACK-h} L${x+w} ${BACK-h} L${x+w} ${BACK}" stroke="#2a4670" stroke-width="2" fill="#0e1f3b"/>`;
+    if(rnd(i*5.9)>.7) out+=`<path d="M${f1(x+w/2)} ${BACK-h} L${f1(x+w/2)} ${BACK-h-50}" stroke="#2a4670" stroke-width="2"/>`;
+    x+=w+Math.floor(rnd(i*3.3)*40); i++; }
+  return out;
+}
+// neon sign "2 + 2 = 4" (local coords, centre 0,0); the 4 is a separate tile on a hinge (left edge, x=120)
+const SIGN_TXT = (cls,col,op) => `<g class="${cls}" opacity="${op}">
+  <rect x="-300" y="-95" width="400" height="190" rx="14" stroke="${col}" stroke-width="6"/>
+  <text x="-108" y="46" font-family="Anton" font-size="112" letter-spacing="0" fill="none" stroke="${col}" stroke-width="4" text-anchor="middle">2 + 2 =</text></g>`;
+const TILE_TXT = (col,lit) => `<rect x="120" y="-80" width="140" height="160" rx="10" stroke="${col}" stroke-width="6" fill="${BG}"/>
+  <text class="d4" x="190" y="52" font-family="Anton" font-size="140" fill="none" stroke="${col}" stroke-width="4" text-anchor="middle">4</text>
+  <text class="d5" x="190" y="52" font-family="Anton" font-size="140" fill="none" stroke="${col}" stroke-width="4" text-anchor="middle" transform="translate(380 0) scale(-1 1)" opacity="0">5</text>`;
+const SIGN = `<g id="sign">
+  <path d="M-260 95 L-260 135 M60 95 L60 135 M240 95 L240 135 M-260 95 L60 135 M60 95 L-260 135 M60 95 L240 135 M240 95 L60 135" stroke="${LINE}" stroke-width="4" opacity=".6"/>
+  <path d="M100 -95 L100 -132 L290 -132 L290 135 M290 -62 L224 -132 M100 -112 L120 -132" stroke="${LINE}" stroke-width="3" opacity=".45"/>
+  <path id="thrL" d="M120 -80 L120 -132" stroke="${LINE}" stroke-width="2"/>
+  <path id="thrR" d="M260 -80 L260 -132" stroke="${LINE}" stroke-width="2"/>
+  ${SIGN_TXT('sOff',DIM,1)}<g id="sOn" filter="GLOW">${SIGN_TXT('',LAMP,1)}</g>
+  <g id="tile"><g id="tOff">${TILE_TXT(DIM)}</g><g id="tOn" filter="GLOW">${TILE_TXT(LAMP)}</g></g>
+</g>`;
+// clock minute hand, local coords: tip at (0,0), shaft down to the pivot (0,L), counterweight to (0,1.25L)
+const HL = 98;
+const HAND = `<path d="M0 0 L-26 -22 L-220 -22 L-220 22 L-26 22 Z" stroke="${LINE}" stroke-width="4" fill="${BG}"/>
+  <circle cx="-208" cy="0" r="4" fill="${LINE}"/>
+  <text x="-118" y="9" font-family="Space Mono" font-weight="700" font-size="25" letter-spacing="1" fill="${LINE}" text-anchor="middle">THIS WAY</text>`;
+const LBL = (id,txt,r=30) => `<g id="${id}"><circle r="${r}" stroke="${LINE}" stroke-width="3" fill="${BG}"/><text y="${r*.36}" font-family="Space Mono" font-weight="700" font-size="${r*1.05}" fill="${LINE}" text-anchor="middle">${txt}</text></g>`;
+
+/* house (cardboard box), local coords: centre of the base on the back edge */
+const HOUSE = (id) => `<g id="${id}"><g class="hsq">
+  <rect x="-160" y="-330" width="320" height="330" stroke="${LINE}" stroke-width="5" fill="${BG}"/>
+  <path d="M-160 -330 L160 0 M160 -330 L-160 0" stroke="${LINE}" stroke-width="1.5" opacity=".18"/>
+  <rect x="-55" y="-270" width="110" height="270" stroke="${LINE}" stroke-width="4" fill="#06101f"/>
+  <path class="door" d="M-55 0 L-55 -270 L0 -255 L0 12 Z" stroke="${LINE}" stroke-width="4" fill="${BG}"/>
+  <rect x="85" y="-250" width="50" height="60" stroke="${LAMP}" stroke-width="3" fill="${LAMP}" fill-opacity=".25"/>
+  <g class="rfL"><path d="M-180 -330 L0 -470 L0 -330 Z" fill="${BG}"/><path d="M-180 -330 L0 -470" stroke="${LINE}" stroke-width="6"/></g>
+  <g class="rfR"><path d="M180 -330 L0 -470 L0 -330 Z" fill="${BG}"/><path d="M180 -330 L0 -470" stroke="${LINE}" stroke-width="6"/></g></g></g>`;
+// p = 1 standing, 0 folded and sunk under the sidewalk. door: 0 open .. 1 shut
+function houseAt(g, x, p, door=0){
+  const roof = clamp((p-.62)/.38), sq = clamp((p-.25)/.37), sink = clamp(p/.25);
+  g.setAttribute('transform',`translate(${f1(x)} ${f1(BACK+(1-sink)*120)})`);
+  g.setAttribute('opacity', p<=0 ? 0 : 1);
+  g.querySelector('.hsq').setAttribute('transform',`scale(1 ${lerp(.06,1,eInOut(sq)).toFixed(3)})`);
+  // roof flaps rotate down around the eaves into a flat lid
+  g.querySelector('.rfL').setAttribute('transform',`rotate(${f1(lerp(38,0,eInOut(roof)))} -180 -330)`);
+  g.querySelector('.rfR').setAttribute('transform',`rotate(${f1(lerp(-38,0,eInOut(roof)))} 180 -330)`);
+  const d=g.querySelector('.door'), w=lerp(55,110,door);
+  d.setAttribute('d',`M-55 0 L-55 -270 L${f1(-55+w)} ${f1(-270+15*(1-door))} L${f1(-55+w)} ${f1(12*(1-door))} Z`);
+}
+
+/* outro: a free-standing door ("DOOR · HOUSE NOT INCL."), local coords: centre of the base on the back edge */
+const DOORM = `<g id="door2" opacity="0"><g class="dsq">
+  <path d="M-150 0 L150 0" stroke="${LINE}" stroke-width="5"/>
+  <path d="M80 -250 L190 0 M80 -120 L136 -120 M150 0 L230 0" stroke="${LINE}" stroke-width="5" fill="none"/>
+  <rect x="-80" y="-300" width="160" height="300" stroke="${LINE}" stroke-width="7" fill="#06101f"/>
+  <path class="dlight" d="M-68 0 L68 0 L150 ${GY-BACK+50} L-150 ${GY-BACK+50} Z" fill="${LAMP}" opacity="0"/>
+  <rect class="dglow" x="-70" y="-292" width="140" height="292" fill="${LAMP}" opacity="0"/>
+  <path class="dpanel" stroke="${LINE}" stroke-width="5" fill="${BG}"/>
+  <circle class="dknob" r="7" fill="${LAMP}"/>
+  <rect x="-24" y="-352" width="48" height="34" stroke="${LINE}" stroke-width="3" fill="${BG}"/>
+  <text x="0" y="-327" font-family="Space Mono" font-weight="700" font-size="22" fill="${LINE}" text-anchor="middle">47</text>
+  <path d="M0 -318 L0 -300" stroke="${LINE}" stroke-width="3"/></g>
+  <g class="dcap" opacity="0" font-family="Space Mono" font-weight="700" fill="#7f9cc4">
+    <path d="M84 -230 L150 -290 L210 -290" stroke="#7f9cc4" stroke-width="3" fill="none"/><circle cx="84" cy="-230" r="5"/>
+    <text x="218" y="-300" font-size="40" letter-spacing="3">DOOR</text>
+    <text x="218" y="-262" font-size="26" letter-spacing="2">(HOUSE NOT INCL.)</text></g></g>`;
+// p: 0 flat in the sidewalk .. 1 standing; open: 0 shut .. 1 wide open (hinge on the left)
+function doorAt(g, x, p, open, fold=0){
+  g.setAttribute('transform',`translate(${f1(x)} ${BACK})`);
+  g.setAttribute('opacity', p<=0 || fold>=1 ? 0 : 1);
+  const fb = (2.7*fold-1.7)*fold*fold;                    // ease-in-back: a little stretch up, then it squashes flat
+  g.querySelector('.dsq').setAttribute('transform',`translate(0 ${f1(40*fold*fold)}) scale(1 ${(lerp(.04,1,eOutBack(clamp(p)))*(1-.97*fb)).toFixed(3)})`);
+  const w = 140*Math.cos(open*Math.PI*.46), sk = 22*Math.sin(open*Math.PI*.46);
+  g.querySelector('.dpanel').setAttribute('d',`M-70 0 L-70 -292 L${f1(-70+w)} ${f1(-292-sk)} L${f1(-70+w)} ${f1(sk*.6)} Z`);
+  const kn = g.querySelector('.dknob'); kn.setAttribute('cx', f1(-70+w*.86)); kn.setAttribute('cy', f1(-140-sk*.2)); kn.setAttribute('opacity', w>30?1:0);
+  g.querySelector('.dglow').setAttribute('opacity',(.22*open).toFixed(3));
+  g.querySelector('.dlight').setAttribute('opacity',(.12*open).toFixed(3));
+}
+
+/* lamp post, local coords: base on the back edge (0,0), light at (70,-560) */
+const LAMPM = (id, H=585) => `<g id="${id}" class="lamp"><path d="M0 0 L0 ${25-H} Q0 ${-H} 25 ${-H} L70 ${-H}" stroke="${LINE}" stroke-width="6"/>
+  <path d="M-16 0 L16 0" stroke="${LINE}" stroke-width="6"/>
+  <path d="M70 ${25-H} L-40 ${GY-BACK+40} L180 ${GY-BACK+40} Z" fill="${LAMP}" opacity=".06" stroke="none"/>
+  <g filter="GLOW"><path d="M48 ${-H} L92 ${-H} L84 ${20-H} L56 ${20-H} Z" stroke="${LAMP}" stroke-width="5" fill="${LAMP}" fill-opacity=".5"/></g></g>`;
+const GAG_H = 440;                                   // the dancing shadow's lamp is shorter: its head stays under the neon sign
+
+
+/* ======================================================================== layout of props in the world */
+// lamp grid anchor: one lamp stands right where the shadow goes crazy (L7 "happenin' is inside your head")
+const T_SH0 = T(7,4)-.05, T_SH1 = T(7,8);
+const SH_X = heroWX(T_SH1), LAMP0 = SH_X - 70;   // the shadow runs ahead to this lamp; he gets there on "head"
+const T_SHB = TC-.5;                              // it keeps dancing there and only comes back with the manual (caught on "fate")
+const T_GON = T(7,0)+.45;                         // the lamp turns coral right after the neon flips to 5
+/* signpost: enters on "Weird stuff", its arrows spin from "middle of the day", the top one flies off on "Same wild trick", sticks on "tonight" */
+const CK0 = T(1,5), CKD = T(3,0), CKS = T(3,5);
+const CLOCKX = heroWX(CKD) - 175;              // just behind the hero when the hand flies off
+const CLOCKY = 1130, CR = 122;
+/* signpost (local x around 0, absolute y): a post with four arrow boards that spin around it like weather vanes */
+const SP_Y = [1010, 1066, 1122, 1178], SP_L = 220;
+const SP = [{txt:'THIS WAY', a0:0, d:-1, s:1.25}, {txt:'HOME', a0:180, d:1, s:.8}, {txt:'LOGIC', a0:180, d:-1, s:1}, {txt:'THAT WAY', a0:0, d:1, s:1.55}];
+const spBoard = (txt) => `<path d="M0 -22 L${SP_L-26} -22 L${SP_L} 0 L${SP_L-26} 22 L0 22 Z" stroke="${LINE}" stroke-width="4" fill="${BG}"/>
+  <circle cx="12" cy="0" r="4" fill="${LINE}"/>
+  <g class="spTx" transform="translate(${(SP_L-10)/2} 0)"><text y="9" font-family="Space Mono" font-weight="700" font-size="25" letter-spacing="1" fill="${LINE}" text-anchor="middle">${txt}</text></g>`;
+const CLOCK = `<path d="M-40 ${BACK} L-30 ${BACK-26} L30 ${BACK-26} L40 ${BACK} Z" stroke="${LINE}" stroke-width="5" fill="${BG}"/>
+  <rect x="-9" y="${SP_Y[0]-50}" width="18" height="${BACK-26-SP_Y[0]+50}" stroke="${LINE}" stroke-width="4" fill="${BG}"/>
+  <circle cx="0" cy="${SP_Y[0]-62}" r="12" stroke="${LINE}" stroke-width="4" fill="${BG}"/>
+  <rect x="-62" y="1236" width="124" height="40" stroke="${LINE}" stroke-width="3" fill="${BG}"/>
+  <text x="0" y="1254" font-family="Space Mono" font-weight="700" font-size="12" letter-spacing="2" fill="${LINE}" text-anchor="middle">DIRECTIONS</text>
+  <text x="0" y="1269" font-family="Space Mono" font-weight="700" font-size="11" letter-spacing="2" fill="${LINE}" opacity=".7" text-anchor="middle">(APPROX.)</text>
+  ${SP.map((b,i)=>`<g id="spB${i}">${spBoard(b.txt)}</g>`).join('')}`;
+// spin: still until "middle", then faster and faster; after the top board flies off the rest slow down and stop wherever
+const spinU = t => { if(t<CK0) return 0; if(t<CKD){ const u=t-CK0; return 60*u+200*u*u; }
+  const uD=CKD-CK0, w=60+400*uD, v=t-CKD, k=1.3; return 60*uD+200*uD*uD + w*(1-Math.exp(-k*v))/k; };
+const spAng = (i,t) => SP[i].a0 + SP[i].d*SP[i].s*spinU(t);
+const XA_LAND = heroWX(CKS) + (620-HSX);       // the hand lands ahead of him on "tonight"
+const lampXs = [];
+for(let x=LAMP0-620*Math.ceil((LAMP0-480)/620); x<E0-120; x+=620) if(x>480 && Math.abs(x-CLOCKX)>300) lampXs.push(x);
+lampXs[0] = 470;       // the first lamp is pinned in the gap left of the neon building (independent of the lamp grid)
+for(let x=E1+260; x<DOORX+900; x+=620) if(Math.abs(x-DOORX)>260) lampXs.push(x);
+const XMIN=-1600, XMAX=DOORX+3500;
+/* the abyss as a section drawing: a depth ruler, cut pipes and dangling cables in the walls, motion lines falling down */
+const WAT0 = [E0+110, BACK+652], SPK0 = [E1-110, BACK+330+260+46];
+const AB_FALL = Array.from({length:16},(_,i)=>[E0+180+(E1-E0-300)*(i+rnd(i*7.1)*.8)/16, 80+rnd(i*2.3)*120]);
+const ABYSS_ART = (()=>{ const DIM='#7f9cc4', ST='#4a78b8', RX=E0+70; let out='';
+  // falling motion lines
+  out += AB_FALL.map(([x,len],i)=>`<path class="abF" d="M${f1(x)} ${BACK} L${f1(x)} ${BOT}" stroke="#24497e" stroke-width="3" stroke-dasharray="${f1(len)} ${f1(len*2.6)}" fill="none"/>`).join('');
+  // pipes cut by the walls (stubs sticking out, open end as an ellipse), left wall points right, right wall points left
+  const pipe = (x,y,dir,len,r) => { const e=x+dir*len;
+    return `<path d="M${f1(x)} ${y-r} L${f1(e)} ${y-r} M${f1(x)} ${y+r} L${f1(e)} ${y+r}" stroke="${ST}" stroke-width="4"/>
+      <rect x="${f1(Math.min(x,e))}" y="${y-r}" width="${len}" height="${2*r}" fill="#0b1a33"/>
+      <path d="M${f1(x)} ${y-r} L${f1(e)} ${y-r} M${f1(x)} ${y+r} L${f1(e)} ${y+r}" stroke="${ST}" stroke-width="4"/>
+      <ellipse cx="${f1(e)}" cy="${y}" rx="${r*.35}" ry="${r}" fill="#02050b" stroke="${ST}" stroke-width="4"/>`; };
+  const cable = (x,y,dir,drop,col) => `<path d="M${f1(x)} ${y} C${f1(x+dir*90)} ${y+20} ${f1(x+dir*150)} ${y+drop*.6} ${f1(x+dir*110)} ${y+drop}" stroke="${col}" stroke-width="8" fill="none"/>
+      <path d="M${f1(x+dir*110-11)} ${y+drop} L${f1(x+dir*110+11)} ${y+drop} L${f1(x+dir*110+8)} ${y+drop+30} L${f1(x+dir*110-8)} ${y+drop+30}Z" fill="${col}"/>
+      <path d="M${f1(x+dir*110-5)} ${y+drop+30} L${f1(x+dir*110-5)} ${y+drop+46} M${f1(x+dir*110+5)} ${y+drop+30} L${f1(x+dir*110+5)} ${y+drop+46}" stroke="${col}" stroke-width="4"/>`;
+  const B=BACK;
+  out += pipe(E1, B+170, -1, 90, 34) + pipe(E0, B+640, 1, 110, 34) + pipe(E1, B+900, -1, 60, 22) + pipe(E1, B+1400, -1, 110, 40) + pipe(E0, B+1750, 1, 80, 30);
+  out += cable(E1, B+330, -1, 260, '#ff4f6d') + cable(E1, B+360, -1, 180, LAMP) + cable(E0, B+1080, 1, 300, DIM) + cable(E1, B+1150, -1, 240, DIM);
+  // water pouring out of the top pipe (open end at E1-90), sparks from the coral cable's plug
+  out += `<path id="abWater" stroke="#6fa6e8" stroke-opacity=".55" stroke-width="30" stroke-linecap="round" fill="none"/>
+    <path id="abWater2" stroke="#cfe3ff" stroke-opacity=".7" stroke-width="6" stroke-dasharray="26 30" fill="none"/>
+    <circle id="abFlash" cx="${f1(SPK0[0])}" cy="${f1(SPK0[1])}" r="34" fill="#ffd166" filter="url(#mglow)" opacity="0"/>
+    <g id="abSpark">${Array.from({length:18},()=>'<path stroke="#fff1b8" stroke-width="8" stroke-linecap="round"/>').join('')}</g>`;
+  // depth ruler down the left wall
+  let tk=''; for(let y=BACK+100; y<BOT; y+=100){ const big=(y-BACK)%500===0; tk+=`M${RX} ${y} L${RX+(big?40:20)} ${y} `; }
+  out += `<g id="abDim" opacity="0"><path d="M${RX} ${BACK+30} L${RX} ${BOT} ${tk}" stroke="${DIM}" stroke-width="3" fill="none"/>
+    <path d="M${RX-14} ${BACK+62} L${RX} ${BACK+30} L${RX+14} ${BACK+62}" stroke="${DIM}" stroke-width="3" fill="none"/>
+    ${[['−1 m',500],['−10 m',1000],['−1 km',1500],['−???',2000]].map(([l,d])=>`<text x="${RX+54}" y="${BACK+d+12}" font-family="Space Mono" font-weight="700" font-size="34" fill="${DIM}">${l}</text>`).join('')}
+    <text x="${RX+54}" y="${BACK+190}" font-family="Space Mono" font-weight="700" font-size="54" letter-spacing="4" fill="${DIM}">DEPTH: <tspan font-size="84" font-family="Arial" dy="8">∞</tspan></text>
+    <text x="${RX+56}" y="${BACK+240}" font-family="Space Mono" font-weight="700" font-size="32" letter-spacing="4" fill="${DIM}">(APPROX.)</text></g>`;
+  return `<g id="abyssArt" opacity="0" clip-path="url(#cpAbyss)">${out}</g>`; })();
+
+/* buried things: cartoon finds in the ground section under the sidewalk (labelled like manual figures) */
+const FL2 = '#7f9cc4';
+const FIND = {
+  fish: `<path d="M-80 0 Q-60 -34 -20 -30 L-20 30 Q-60 34 -80 0 Z" stroke="${LINE}" stroke-width="4" fill="${BG}"/><circle cx="-55" cy="-8" r="6" stroke="${LINE}" stroke-width="3"/>
+    <path d="M-20 0 L62 0 ${[-6,8,22,36,50].map(x=>`M${x} -22 L${x+7} 0 L${x} 22`).join(' ')} M62 0 L90 -26 L82 0 L90 26 Z" stroke="${LINE}" stroke-width="4"/>`,
+  bone: `${[[-62,-12],[-62,12],[62,-12],[62,12]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="15" stroke="${LINE}" stroke-width="4" fill="${BG}"/>`).join('')}
+    <rect x="-60" y="-10" width="120" height="20" fill="${BG}"/><path d="M-58 -10 L58 -10 M-58 10 L58 10" stroke="${LINE}" stroke-width="4"/>`,
+  boot: `<path d="M-30 -62 L12 -62 L14 8 L58 18 Q72 24 68 40 L-34 40 Z" stroke="${LINE}" stroke-width="4" fill="${BG}"/>
+    <path d="M-34 30 L68 30 M-22 -46 L8 -40 M-22 -32 L8 -26 M-22 -18 L8 -12 M-30 -70 L12 -70" stroke="${LINE}" stroke-width="3"/>`,
+  key: `<circle cx="-52" cy="0" r="20" stroke="${LINE}" stroke-width="4" fill="${BG}"/><circle cx="-52" cy="0" r="7" stroke="${LINE}" stroke-width="3"/>
+    <path d="M-32 0 L58 0 M50 0 L50 16 M38 0 L38 12 M26 0 L26 16" stroke="${LINE}" stroke-width="5"/>`,
+  chest: `<path d="M-56 0 L-56 -20 Q0 -52 56 -20 L56 0 Z" stroke="${LINE}" stroke-width="4" fill="${BG}"/>
+    <rect x="-56" y="0" width="112" height="52" stroke="${LINE}" stroke-width="4" fill="${BG}"/>
+    <path d="M-30 -36 L-30 52 M30 -36 L30 52" stroke="${LINE}" stroke-width="3"/>
+    <rect x="-9" y="-6" width="18" height="16" stroke="${LAMP}" stroke-width="3" fill="${BG}"/>
+    ${[[-78,46],[-92,52],[74,48],[88,42],[-66,54]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" stroke="${LAMP}" stroke-width="3" fill="${BG}"/>`).join('')}
+    <path d="M70 -40 L70 -28 M64 -34 L76 -34" stroke="${LAMP}" stroke-width="3"/>`,
+  duck: `<path d="M-52 10 Q-56 -14 -30 -14 L6 -14 Q4 -50 30 -50 Q54 -50 52 -26 L72 -24 L52 -16 Q66 6 46 26 Q20 44 -20 40 Q-48 36 -52 10 Z" stroke="${LAMP}" stroke-width="4" fill="${BG}"/>
+    <circle cx="34" cy="-34" r="4" fill="${LAMP}"/><path d="M-20 4 Q0 22 20 4" stroke="${LAMP}" stroke-width="3"/>`,
+  piece: `<path d="M-42 -42 L-12 -42 A13 13 0 1 1 12 -42 L42 -42 L42 -12 A13 13 0 1 1 42 12 L42 42 L-42 42 Z" stroke="${LINE}" stroke-width="4" fill="${BG}"/>
+    <text x="0" y="12" font-family="Anton" font-size="38" fill="none" stroke="${LINE}" stroke-width="2" text-anchor="middle">?</text>`,
+  sock: `<path d="M-22 -54 L22 -54 L22 8 Q22 40 -8 40 L-50 40 Q-66 40 -62 24 Q-58 14 -40 12 L-22 8 Z" stroke="${LINE}" stroke-width="4" fill="${BG}"/>
+    <path d="M-22 -42 L22 -42 M-22 -30 L22 -30" stroke="${LINE}" stroke-width="3"/>`,
+};
+const CAP = {fish:'FISH (FORMER)', bone:'BONE · SPARE', boot:'BOOT, LEFT', key:'KEY TO ???', chest:'TREASURE · NOT INCL.', duck:'DUCK', piece:'MISSING PIECE', sock:'SOCK (THE OTHER ONE)'};
+const cavity = (seed,rx,ry) => { let d=''; for(let i=0;i<18;i++){ const a=i/18*Math.PI*2, k=.86+.22*rnd(seed+i*1.7);
+  d+=`${i?'L':'M'}${f1(Math.cos(a)*rx*k)} ${f1(Math.sin(a)*ry*k)} `; } return d+'Z'; };
+const FIND_AT = (()=>{ const a=['fish','bone','boot','key','chest'], b=['duck','piece','sock'], out=[];
+  const x0=1250, st=(E0-200-x0)/(a.length-1);
+  a.forEach((k,i)=>out.push([k, x0+i*st, i%2?1790:1660, (rnd(i*3.7)-.5)*24]));
+  { let j=0; out.forEach((o,i)=>{ if(Math.abs(o[1]-XA_LAND)<Math.abs(out[j][1]-XA_LAND)) j=i; }); out[j][1]=XA_LAND; out[j][2]=1700; }   // the flown arrow points at it
+  const y0=E1+420, st2=(DOORX+700-y0)/(b.length-1);
+  b.forEach((k,i)=>out.push([k, y0+i*st2, i%2?1650:1770, (rnd(i*5.3)-.5)*24]));
+  return out; })();
+const FINDS = FIND_AT.map(([k,x,y,r],i)=>`<g class="find" data-x="${f1(x)}" data-y="${y}" data-r="${f1(r)}" transform="translate(${f1(x)} ${y})">
+  <path d="${cavity(i*11+3,128,78)}" fill="${BG}" stroke="#2a4c80" stroke-width="3" stroke-dasharray="7 7"/>
+  <g class="fb">${FIND[k]}</g>
+  <text y="98" font-family="Space Mono" font-weight="700" font-size="17" letter-spacing="2" fill="${FL2}" text-anchor="middle">${CAP[k]}</text></g>`).join('');
+
+/* ======================================================================== the moon, drawn with a compass in L4 (screen-fixed, behind the city) */
+const MC = [905, 712], MR = 68;
+const M_D0 = T(4,0)-.1, M_D1 = T(4,2)+.55;               // "No real reason": the compass draws it
+const M_LB = T(4,3)-.1, M_LE = T(5,4)+.3;                // caption "MOON (APPROX.)"
+const ST0 = T(4,6)-.12, STD = .55;                       // "streak": shooting star
+const moonPt = u => { const a=(-90+u*372)*Math.PI/180, r=MR+7*u; return [MC[0]+Math.cos(a)*r, MC[1]+Math.sin(a)*r]; };
+const MOON_D = (()=>{ let d=''; for(let i=0;i<=150;i++){ const [x,y]=moonPt(i/150); d+=`${i?'L':'M'}${f1(x)} ${f1(y)} `; } return d; })();
+const ST_A = [70, 575], ST_B = [640, 735];
+const MOON = `<g id="moon" opacity="0">
+  <mask id="mmask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1500" height="2400"><rect x="-200" y="-200" width="1500" height="2400" fill="#fff"/><circle id="mshd" cx="${MC[0]+400}" cy="${MC[1]-12}" r="${MR+4}" fill="#000"/></mask>
+  <circle id="moonBack" cx="${MC[0]}" cy="${MC[1]}" r="${MR+4}" fill="${BG}" opacity="0"/>
+  <g id="moonFill" opacity="0" transform-origin="${MC[0]} ${MC[1]}" mask="url(#mmask)">
+    <circle cx="${MC[0]}" cy="${MC[1]}" r="${MR+10}" fill="${LAMP}" opacity=".12" filter="url(#mglow)"/>
+    <circle cx="${MC[0]}" cy="${MC[1]}" r="${MR+3}" fill="${LAMP}" opacity=".88"/>
+    <g fill="none" stroke="#c99a3a" stroke-width="3" stroke-dasharray="6 5" opacity=".8">
+      <circle cx="${MC[0]-24}" cy="${MC[1]-18}" r="15"/><circle cx="${MC[0]+22}" cy="${MC[1]+20}" r="11"/><circle cx="${MC[0]+28}" cy="${MC[1]-26}" r="6"/></g>
+  </g>
+  <path id="moonArc" d="${MOON_D}" pathLength="1" fill="none" stroke="${LINE}" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+  <g id="moonCap" opacity="0" font-family="Space Mono" font-weight="700" fill="${FL2}" text-anchor="end">
+    <path d="M${MC[0]-62} ${MC[1]-34} L${MC[0]-112} ${MC[1]-64} L${MC[0]-150} ${MC[1]-64}" fill="none" stroke="${FL2}" stroke-width="2.5"/>
+    <circle cx="${MC[0]-62}" cy="${MC[1]-34}" r="4" fill="${FL2}"/>
+    <text x="${MC[0]-158}" y="${MC[1]-70}" font-size="22" letter-spacing="3">MOON</text>
+    <text x="${MC[0]-158}" y="${MC[1]-44}" font-size="17" letter-spacing="2">(APPROX.)</text>
+  </g>
+  <g id="compass" opacity="0" stroke="${LINE}" stroke-linecap="round" fill="none">
+    <path id="cmpL" stroke-width="6"/><path id="cmpR" stroke-width="6"/>
+    <path id="cmpH" stroke-width="7"/><circle id="cmpJ" r="9" fill="${BG}" stroke-width="4"/>
+    <circle id="cmpTip" r="4" fill="${LAMP}" stroke="none"/>
+  </g>
+</g>
+<g id="star" opacity="0">
+  <path id="stTrail" d="M${ST_A[0]} ${ST_A[1]} L${ST_B[0]} ${ST_B[1]}" stroke="${FL2}" stroke-width="2.5" stroke-dasharray="10 9" fill="none"/>
+  <path id="stHead" stroke="url(#stg)" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <g id="stDot"><path d="M0 -13 L3 -3 L13 0 L3 3 L0 13 L-3 3 L-13 0 L-3 -3Z" fill="${LAMP}"/></g>
+</g>`;
+
+const s = scene(0, DUR, 'blueprint', null);
+/* ======================================================================== the sky turns like a page on "wrong" (layer under the whole world) */
+const PG0 = TW-.1, PGD = 1.25, PK = -.2;
+const PAGE = neonSvg(s, `<defs>
+  <pattern id="pdots" patternUnits="userSpaceOnUse" width="32" height="32"><circle cx="16" cy="16" r="2.2" fill="#24497e"/></pattern>
+  <pattern id="pcross" patternUnits="userSpaceOnUse" width="160" height="160"><path d="M80 66 L80 94 M66 80 L94 80" stroke="#2c5590" stroke-width="3"/></pattern>
+  <radialGradient id="pglow"><stop offset="0" stop-color="rgb(40,80,140)" stop-opacity=".35"/><stop offset=".7" stop-color="rgb(40,80,140)" stop-opacity="0"/></radialGradient>
+  <clipPath id="pgClip"><path id="pgClipP" d="M0 0Z"/></clipPath>
+  <filter id="pgBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+</defs>
+<g clip-path="url(#pgClip)">
+  <rect x="-160" y="-160" width="1400" height="2240" fill="${BG}"/>
+  <ellipse cx="540" cy="1453" rx="1680" ry="851" fill="url(#pglow)"/>
+  <rect x="-160" y="-160" width="1400" height="2240" fill="url(#pdots)"/>
+  <rect x="-160" y="-160" width="1400" height="2240" fill="url(#pcross)"/>
+  <text x="1040" y="76" text-anchor="end" font-family="Space Mono" font-weight="700" font-size="22" letter-spacing="4" fill="#7f9cc4">PAGE 47 / 12</text>
+  <path id="pgShade" stroke="#000" stroke-opacity=".45" stroke-width="70" fill="none" filter="url(#pgBlur)"/>
+</g>
+<path id="pgFlap" fill="#15305a"/>
+<path id="pgFlapHi" fill="none" stroke="#2f5a94" stroke-width="2" stroke-dasharray="4 10"/>
+<path id="pgEdge" stroke="${LINE}" stroke-opacity=".45" stroke-width="3" fill="none"/>`, {z:0});
+const pgX = (fx,y) => fx+(y-960)*PK;
+const clipHalf = (poly, f) => { const out=[]; for(let i=0;i<poly.length;i++){ const a=poly[i], b=poly[(i+1)%poly.length], fa=f(a), fb=f(b);
+  if(fa>=0) out.push(a); if((fa>=0)!==(fb>=0)){ const k=fa/(fa-fb); out.push([a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k]); } } return out; };
+const polyD = pts => pts.length<3 ? 'M0 0Z' : 'M'+pts.map(q=>f1(q[0])+' '+f1(q[1])).join(' L')+'Z';
+const PG_RECT = [[-160,-160],[1240,-160],[1240,2080],[-160,2080]];
+function pageTurn(t){            // returns the fold x at screen height y=960
+  const pu0 = clamp((t-PG0)/PGD), pu = pu0*pu0*(3-2*pu0), fx = lerp(1470,-390,pu);
+  const $p = id => PAGE.querySelector('#'+id);
+  if(t<PG0){ $p('pgClipP').setAttribute('d','M0 0Z'); ['pgFlap','pgFlapHi','pgEdge','pgShade'].forEach(i=>$p(i).setAttribute('d','')); return 1e4; }
+  const f = q => q[0]-pgX(fx,q[1]);
+  const nw = pu>=1 ? PG_RECT : clipHalf(PG_RECT, f);
+  $p('pgClipP').setAttribute('d', polyD(nw));
+  const ul = Math.hypot(PK,1), ux=PK/ul, uy=1/ul;
+  const refl = q => { const vx=q[0]-fx, vy=q[1]-960, d=vx*ux+vy*uy; return [fx+2*d*ux-vx, 960+2*d*uy-vy]; };
+  const flap = pu>=1 ? [] : nw.map(refl);
+  $p('pgFlap').setAttribute('d', flap.length ? polyD(flap) : '');
+  $p('pgFlapHi').setAttribute('d', flap.length ? polyD(flap) : '');
+  const line = `M${f1(pgX(fx,-160))} -160 L${f1(pgX(fx,2080))} 2080`;
+  $p('pgEdge').setAttribute('d', pu>=1 ? '' : line); $p('pgShade').setAttribute('d', pu>=1 ? '' : line);
+  return fx;
+}
+
+const W = neonSvg(s, `
+<defs>
+  <radialGradient id="lpoolC"><stop offset="0" stop-color="${PAINT}" stop-opacity=".55"/><stop offset=".6" stop-color="${PAINT}" stop-opacity=".22"/><stop offset="1" stop-color="${PAINT}" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lpool"><stop offset="0" stop-color="${LAMP}" stop-opacity=".30"/><stop offset=".6" stop-color="${LAMP}" stop-opacity=".12"/><stop offset="1" stop-color="${LAMP}" stop-opacity="0"/></radialGradient>
+  <pattern id="hatch" patternUnits="userSpaceOnUse" width="34" height="34" patternTransform="rotate(45)"><path d="M0 0 L0 34" stroke="#2a4c80" stroke-width="3"/></pattern>
+  <pattern id="seam" patternUnits="userSpaceOnUse" width="180" height="80" y="${BACK}" patternTransform="skewX(-20)"><path d="M0 0 L0 80" stroke="#2a4c80" stroke-width="3"/></pattern>
+  <clipPath id="cpGround"><rect id="cgr" x="-99999" y="-99999" width="199999" height="199999"/></clipPath>
+  <clipPath id="cpSky"><rect id="csk" x="-99999" y="-99999" width="199999" height="199999"/></clipPath>
+  <clipPath id="cpAbyss"><rect x="${f1(E0)}" y="${BACK}" width="${f1(E1-E0)}" height="${BOT-BACK}"/></clipPath>
+  <clipPath id="cpLamp"><rect id="clp" x="-99999" y="-99999" width="199999" height="199999"/></clipPath>
+</defs>
+<filter id="mglow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="18"/></filter>
+<linearGradient id="stg" gradientUnits="userSpaceOnUse" x1="${ST_A[0]}" y1="${ST_A[1]}" x2="${ST_B[0]}" y2="${ST_B[1]}"><stop offset="0" stop-color="${LAMP}" stop-opacity="0"/><stop offset="1" stop-color="${LAMP}" stop-opacity="1"/></linearGradient>
+${MOON}
+<g id="far2"><g clip-path="url(#cpSky)">${skyline2()}</g></g>
+<g id="far"><g clip-path="url(#cpSky)">${skyline()}
+  <g id="neonAt" transform="translate(${f1(NEON_FX)} ${NEON_FY}) scale(${NS_})">${SIGN}</g></g></g>
+<g id="world">
+  <g clip-path="url(#cpLamp)">${lampXs.map((x,i)=>`<g transform="translate(${f1(x)} ${BACK})">${LAMPM('lp'+i, x===LAMP0?GAG_H:585)}</g>`).join('')}</g>
+  <g id="clock" transform="translate(${f1(CLOCKX)} 0)">${CLOCK}</g>
+  <g id="house2">${DOORM}</g>
+  <g id="ground" clip-path="url(#cpGround)">
+    ${[[XMIN,E0],[E1,XMAX]].map(([a,b])=>`<rect x="${f1(a)}" y="${BACK}" width="${f1(b-a)}" height="${BOT-BACK}" fill="${BG}"/>
+      <rect x="${f1(a)}" y="${BACK}" width="${f1(b-a)}" height="${FRONT-BACK}" fill="#0e2140"/><rect x="${f1(a)}" y="${BACK}" width="${f1(b-a)}" height="${FRONT-BACK}" fill="url(#seam)"/>
+      <rect x="${f1(a)}" y="${CURB}" width="${f1(b-a)}" height="${BOT-CURB}" fill="url(#hatch)"/>
+      <path d="M${f1(a)} ${BACK} L${f1(b)} ${BACK} M${f1(a)} ${FRONT} L${f1(b)} ${FRONT} M${f1(a)} ${CURB} L${f1(b)} ${CURB}" stroke="${LINE}" stroke-width="4"/>`).join('')}
+    ${FINDS}
+    <rect id="abyss" x="${f1(E0)}" y="${BACK}" width="${f1(E1-E0)}" height="${BOT-BACK}" fill="#02050b" opacity="0"/>
+    ${ABYSS_ART}
+    <path id="edges" d="M${f1(E0)} ${BACK} L${f1(E0)} ${BOT} M${f1(E1)} ${BACK} L${f1(E1)} ${BOT}" stroke="${LINE}" stroke-width="5" opacity="0"/>
+    <g id="gap"><rect x="${f1(E0)}" y="${BACK}" width="${f1(E1-E0)}" height="${BOT-BACK}" fill="${BG}"/>
+      <rect x="${f1(E0)}" y="${BACK}" width="${f1(E1-E0)}" height="${FRONT-BACK}" fill="#0e2140"/><rect x="${f1(E0)}" y="${BACK}" width="${f1(E1-E0)}" height="${FRONT-BACK}" fill="url(#seam)"/>
+      <rect x="${f1(E0)}" y="${CURB}" width="${f1(E1-E0)}" height="${BOT-CURB}" fill="url(#hatch)"/>
+      <path d="M${f1(E0)} ${BACK} L${f1(E1)} ${BACK} M${f1(E0)} ${FRONT} L${f1(E1)} ${FRONT} M${f1(E0)} ${CURB} L${f1(E1)} ${CURB}" stroke="${LINE}" stroke-width="4"/></g>
+  </g>
+  <g clip-path="url(#cpLamp)">${lampXs.map(x=>`<ellipse cx="${f1(x+70)}" cy="${GY}" rx="300" ry="46" fill="url(#lpool)"/>`).join('')}
+    <ellipse id="gagPool" cx="${f1(SH_X)}" cy="${GY}" rx="340" ry="56" fill="url(#lpoolC)" opacity="0"/></g>
+  <g id="handA">${HAND}</g>
+  <g id="deck"></g>
+  <g id="shadowG"></g>
+  <g id="manual"><rect x="-26" y="-34" width="52" height="68" stroke="${LINE}" stroke-width="4" fill="#eaf2ff"/><path d="M-16 -20 L16 -20 M-16 -8 L16 -8 M-16 4 L10 4 M-16 16 L14 16" stroke="${BG}" stroke-width="3"/></g>
+  <g id="mball" opacity="0"><path d="M-17 -6 L-11 -16 L-1 -18 L9 -15 L17 -7 L16 5 L10 15 L-2 18 L-12 13 L-18 3Z" fill="#eaf2ff" stroke="${LINE}" stroke-width="3"/><path d="M-10 -8 L-2 0 L8 -6 M-6 9 L2 2 L10 8 M-2 0 L-1 -14" stroke="${BG}" stroke-width="2.5" fill="none"/></g>
+  <g id="heroG"></g>
+</g>
+<g id="scr">
+  <g id="flyB" opacity="0"><g transform="translate(100 0)">${SIGN_TXT('',LAMP,1).replace('class=""','filter="GLOW"')}</g></g>
+  <path id="plTrail" fill="none" stroke="${LINE}" stroke-width="3" stroke-dasharray="10 10" opacity="0"/>
+  <path id="plBonk" fill="none" stroke="${LAMP}" stroke-width="5" stroke-linecap="round" opacity="0"/>
+  <path id="plSnip" fill="none" stroke="${LAMP}" stroke-width="3" stroke-linecap="round" opacity="0"/>
+  <text id="plLbl" font-family="Space Mono" font-weight="700" font-size="22" letter-spacing="2" fill="#7f9cc4" text-anchor="middle" opacity="0">PAPER PLANE (FOLDED)</text>
+  <g id="plane" opacity="0"><path d="M44 0 L-34 -20 L-18 0 L-34 16 Z" stroke="${LINE}" stroke-width="4" fill="#eaf2ff"/><path d="M44 0 L-18 0" stroke="${BG}" stroke-width="2"/></g>
+  <g id="introLbl"></g>
+</g>`, {blur:6});
+const $ = id => byId(W,id);
+const hero = stick($('heroG'),{h:300, color:LINE, width:8});
+/* the hero's shadow on the sidewalk, cast by the nearest lamp (fades out between lamps) */
+const SHC = '#01040b', SQ = .24, LIGHT_H = GY-(BACK-575);
+const shadow = stick($('shadowG'),{h:300, color:SHC, width:11}); shadow.head.setAttribute('fill',SHC); shadow.mouth.setAttribute('opacity',0);
+const LIGHTS = lampXs.map(x=>x+70);
+const mirrorP = P => { const r={...P}; ['lean','head','la1','la2','ra1','ra2','ll1','ll2','rl1','rl2'].forEach(k=>r[k]=-(P[k]||0)); r.face=-1; r.mouth=0; return r; };
+function shadowFrame(t, P, hx){
+  let x=hx, Q=P, crazy=0;
+  if(t>T_SH0 && t<T_SHB+.55){     // it runs ahead to the coral lamp, dances there (even after he has passed), comes back with the manual
+    const run = eOutBack(clamp((t-T_SH0)/.4));
+    const tt=Math.min(t,T_SHB), k=Math.max(0,mbIdx(tt)), w0=clamp((tt-MB[k])/.22), w=w0*w0*(3-2*w0);
+    const A=k%2?POSE.dance1:POSE.dance2, B=k%2?POSE.dance2:POSE.dance1;
+    const D = mixPose(P, mixPose(A,B,w), eInOut(clamp((tt-T_SH0-.35)/.25)));
+    const back = eOutBack(clamp((t-T_SHB)/.5));
+    x = lerp(lerp(hx, SH_X, run), hx, back); Q = mixPose(D, P, back); crazy = clamp(run)*(1-back);
+  }
+  let L=LIGHTS[0], bd=1e9; for(const l of LIGHTS){ const d=Math.abs(x-l); if(d<bd){ bd=d; L=l; } }
+  const d=x-L, k=d/LIGHT_H, op=Math.max(.85*clamp(1-Math.abs(d)/330), crazy*.8*clamp(1.4-Math.abs(d)/700));
+  stickPose(shadow, Q, x, GY);
+  const sq=lerp(SQ,.62,crazy), sc=1+.3*crazy;   // the runaway shadow stands up and grows so the dance reads
+  setT($('shadowG'),`matrix(${sc.toFixed(3)} 0 ${(-k*sc).toFixed(4)} ${(-sq*sc).toFixed(4)} ${f1(sc*k*GY+x*(1-sc))} ${f1(GY+sc*sq*GY)})`);
+  return op;
+}
+hero.head.setAttribute('fill',BG);
+
+/* ======================================================================== intro: the world is assembled like a manual (one part per main beat) */
+const IN = {ground:MB[1], sky:MB[3], lamps:MB[5], hero:MB[7]};   // one part every other main beat
+const T_LW = MB[12];                                  // then the windows of the city switch on
+const IND = {ground:.7, sky:.8, lamps:.6, hero:.12};   // drawing time; the label comes after it
+const introParts = [['1','ground',[930,1610],[930,1470]],['2','sky',[1030,700],[975,786]],['3','lamps',[lampXs[0]-80,860],[lampXs[0]+2,960]],['4','hero',[372,1068],[372,1180]]];
+$('introLbl').innerHTML = introParts.map(([n,k,[x,y],[x2,y2]])=>`<g id="il${k}" opacity="0"><path d="M${x} ${y} L${x2} ${y2}" stroke="${LINE}" stroke-width="2" stroke-dasharray="6 6"/><circle cx="${x2}" cy="${y2}" r="6" fill="${LINE}"/>${LBL('ilc'+k,n,30).replace('<g id=',`<g transform="translate(${x} ${y})" id=`)}</g>`).join('');
+const wipe = (rect,p) => { if(p>=1){ rect.setAttribute('x',-99999); rect.setAttribute('width',199999); return; }
+  rect.setAttribute('x',-200); rect.setAttribute('width',f1(Math.max(0,p)*1400)); };
+
+/* deck (neon B as a folding plank) */
+const GL = ['2','+','2','=','5'];
+$('deck').innerHTML = GL.map((g,i)=>`<g id="sg${i}" opacity="0">
+    <rect x="${f1(E0+i*SEG)}" y="${BACK}" width="${f1(SEG)}" height="${FRONT-BACK}" fill="#0d1b33" stroke="${LAMP}" stroke-width="4"/>
+    <rect x="${f1(E0+i*SEG)}" y="${FRONT}" width="${f1(SEG)}" height="${CURB-FRONT}" fill="${BG}" stroke="${LAMP}" stroke-width="4"/>
+    <g filter="GLOW"><text x="${f1(E0+(i+.5)*SEG)}" y="${f1((FRONT-10)/0.36)}" transform="scale(1 .36)" font-family="Anton" font-size="250" fill="none" stroke="${LAMP}" stroke-width="7" text-anchor="middle">${g}</text></g></g>
+  <path id="sf${i}" opacity="0" stroke="${LAMP}" stroke-width="4" fill="#0d1b33"/>`).join('') +
+  `<path id="stack" stroke="${LAMP}" stroke-width="4" fill="#0d1b33" opacity="0"/>`;
+
+
+/* thrown manual: from the hand to the sidewalk behind */
+const T_REL = TTHROW+.16;
+const MAN_LAND = [heroWX(T_REL)-300, BACK+30];
+/* the "THIS WAY" board: signpost -> flies over the hero -> stuck in the sidewalk (scrolls away) */
+const T_DET = CKD, T_STK = CKS;
+const STUCK = {x:XA_LAND, y:BACK+30, r:78, s:1};   // "THIS WAY", tip down: right above a buried find
+
+/* plane: in from the right, bonks the hero on the head on "speak" (he barely nods), climbs to the neon thread */
+const T_P0 = T(5,0)-.3, T_SPK = T(5,6), T_THR = T(6,5);
+const P_B = (()=>{ stickPose(pf, heroPose(T_SPK), heroWX(T_SPK), GY); const h=pf.pts.head, R=pf.pts.R; return toScr(camFollow(T_SPK), h[0]+R*.2, h[1]-R-4); })();
+/* the city sways on the kick from "day" (verses at 55 %), full strength from "Impossible?" to the end */
+const grooveAt = t => t<T(0,3)-.05 ? 0 : t<T(10,0) ? .55*clamp((t-T(0,3)+.05)/.25) : lerp(.55,1,clamp((t-T(10,0))/.3));
+const NEON_I = [...W.querySelectorAll('.bld')].findIndex(e=>e.classList.contains('neonB'));
+// the neon rides on the roof of its swaying building: shifted with the roof and slightly tilted, never skewed
+const neonSway = t => { const gp=grooveAt(t)*mbPulse(t,5), sk=(NEON_I%2?1:-1)*7*gp, h=NEON_ROOF-BACK;
+  return {dx:Math.tan(sk*Math.PI/180)*h, dy:h*.06*gp, r:-sk*.3}; };
+const P_N = (()=>{ const c=camFollow(T_THR), w=neonSway(T_THR); return farScr(c, NEON_FX+w.dx+260*NS_, NEON_FY+w.dy-106*NS_); })();
+const PL_S = 1.7, PL_LOOP = [.32,.62];             // bigger; a loop-the-loop on the way in
+function planeAt(t){
+  if(t>=T_P0 && t<T_SPK){ const p=(t-T_P0)/(T_SPK-T_P0); let x=lerp(1180,P_B[0],p), y=lerp(1020,P_B[1],p*p)+Math.sin(p*9)*28*(1-p), a=180-6+Math.cos(p*9)*10;
+    const k=clamp((p-PL_LOOP[0])/(PL_LOOP[1]-PL_LOOP[0])), kk=k*k*(3-2*k), R=110;
+    if(k>0 && k<1){ x += -R*Math.sin(kk*2*Math.PI)*0 + R*Math.sin(kk*2*Math.PI); y += -R*(1-Math.cos(kk*2*Math.PI)); a += kk*360; }
+    return {x,y,a,s:PL_S,flip:true}; }
+  if(t>=T_SPK && t<T_THR+.9){ const p=clamp((t-T_SPK)/(T_THR-T_SPK)), q=1-p;
+    const cx1=P_B[0]+120, cy1=P_B[1]-900;
+    let x=q*q*P_B[0]+2*q*p*cx1+p*p*P_N[0], y=q*q*P_B[1]+2*q*p*cy1+p*p*P_N[1];
+    const dx=2*q*(cx1-P_B[0])+2*p*(P_N[0]-cx1), dy=2*q*(cy1-P_B[1])+2*p*(P_N[1]-cy1);
+    let a=Math.atan2(dy,dx)*57.3, sc=lerp(PL_S,.5,p);
+    if(t>T_THR){ const u=t-T_THR; x+=u*260; y-=u*120; a=-25; }
+    return {x,y,a,s:sc,flip:false}; }
+  return null;
+}
+const burst = (cx,cy,r0,n=8) => Array.from({length:n},(_,i)=>{ const a=i/n*Math.PI*2+.3; return `M${f1(cx+Math.cos(a)*r0)} ${f1(cy+Math.sin(a)*r0)} L${f1(cx+Math.cos(a)*r0*1.9)} ${f1(cy+Math.sin(a)*r0*1.9)}`; }).join(' ');
+
+
+/* neon B timeline */
+const T_ON = T(2,0), T_FIVE = T(2,4), T_FLIP = T(7,0);
+const T_BL = Math.min(T(10,0), MB[KE]-.15), T_B0 = T_BL-.42;   // first piece lands under the foot on "Impossible?"
+const T_UN = [T_BL, T(10,1), T(10,2), T(10,3), T(10,4)];      // the rest unfolds one piece per word
+const FL = [1,0,1,.3,0,1,1,0,.8,1];
+const flick = lt => lt<0 ? 0 : lt<.5 ? FL[Math.floor(lt*20)%FL.length] : 1;
+
+/* ======================================================================== per frame */
+const finds = [...W.querySelectorAll('.find')];
+const LW = [...W.querySelectorAll('.lw')].map(e=>[e,+e.dataset.d]); let lwOn = null;
+const bld = [...W.querySelectorAll('.bld')], lampsG = [...W.querySelectorAll('.lamp')];
+const GAG_I = lampXs.indexOf(LAMP0);                  // the lamp of the dancing shadow: turns coral and leans over it
+let GAG_C = null;
+if(GAG_I>=0){ lampsG[GAG_I].insertAdjacentHTML('beforeend', `<g class="gagC" opacity="0">
+    <path d="M70 ${25-GAG_H} L-80 ${GY-BACK+50} L220 ${GY-BACK+50} Z" fill="${PAINT}" opacity=".16"/>
+    <circle cx="70" cy="${13-GAG_H}" r="30" fill="${PAINT}" filter="url(#mglow)" opacity=".9"/>
+    <path d="M48 ${-GAG_H} L92 ${-GAG_H} L84 ${20-GAG_H} L56 ${20-GAG_H} Z" stroke="${PAINT}" stroke-width="5" fill="${PAINT}"/></g>`);
+  GAG_C = lampsG[GAG_I].querySelector('.gagC'); }
+const setT = (e,v) => e.setAttribute('transform',v);
+const setO = (e,v) => e.setAttribute('opacity',(+v).toFixed(3));
+fx.push(t=>{
+  const c = cam(t);
+  const groove = grooveAt(t);
+  const gp = groove*mbPulse(t,5);
+  const zz = c.z*(1+.012*gp);
+  setT($('world'),`translate(540 960) scale(${zz.toFixed(4)}) translate(${f1(-c.cx)} ${f1(-c.cy)})`);
+  const fz = farZ(c), gs=(BACK-c.cy)*c.z+960;
+  setT($('far'),`translate(540 ${f1(gs)}) scale(${fz.toFixed(4)}) translate(${f1(-540-PF*(c.cx-540))} ${-BACK})`);
+  const fz2 = 1-(1-c.z)*.4;
+  setT($('far2'),`translate(540 ${f1(gs)}) scale(${fz2.toFixed(4)}) translate(${f1(-540-PF2*(c.cx-540))} ${-BACK})`);
+
+  /* ---- moon: the compass draws it, a caption, then a shooting star on "streak" */
+  const pfx = pageTurn(t);
+  { const fxm = pgX(pfx, MC[1]), cres = eOutBack(clamp((MC[0]+MR+20-fxm)/(2*MR+40)));
+    $('mshd').setAttribute('cx', f1(MC[0]+34+(1-cres)*2.6*MR)); }
+  { const u = clamp((t-M_D0)/(M_D1-M_D0)), ue = eInOut(u);
+    setO($('moon'), clamp((t-M_D0+.35)/.3));
+    $('moonArc').setAttribute('stroke-dashoffset', (1-ue).toFixed(4));
+    const fill = clamp((t-M_D1-.05)/.35);
+    setO($('moonFill'), fill); setO($('moonBack'), fill); setO($('moonArc'), 1-.55*fill);
+    const mp = 1+.05*gp; $('moonFill').setAttribute('transform', `translate(${MC[0]} ${MC[1]}) scale(${mp.toFixed(4)}) translate(${-MC[0]} ${-MC[1]})`);
+    const cin = clamp((t-M_D0+.35)/.3), cout = clamp((t-M_D1-.1)/.35);
+    setO($('compass'), cin*(1-cout));
+    if(cin>0 && cout<1){
+      const [px,py] = moonPt(ue), dx=px-MC[0], dy=py-MC[1], dl=Math.hypot(dx,dy), LEG=150;
+      const h = Math.sqrt(LEG*LEG-dl*dl/4), mx=(px+MC[0])/2, my=(py+MC[1])/2;
+      let hx = mx + dy/dl*h, hy = my - dx/dl*h;              // hinge on the outer side of the chord
+      const lift = eInOut(cout)*90 + (1-eOutBack(cin))*60;
+      hy -= lift; const nx=MC[0], ny=MC[1]-lift, qx=px, qy=py-lift;
+      $('cmpL').setAttribute('d', `M${f1(hx)} ${f1(hy)} L${f1(nx)} ${f1(ny)}`);
+      $('cmpR').setAttribute('d', `M${f1(hx)} ${f1(hy)} L${f1(qx)} ${f1(qy)}`);
+      const ax=hx-mx, ay=hy-my+lift, al=Math.hypot(ax,ay)||1;
+      $('cmpH').setAttribute('d', `M${f1(hx)} ${f1(hy)} L${f1(hx+ax/al*26)} ${f1(hy+ay/al*26)}`);
+      $('cmpJ').setAttribute('cx', f1(hx)); $('cmpJ').setAttribute('cy', f1(hy));
+      $('cmpTip').setAttribute('cx', f1(qx)); $('cmpTip').setAttribute('cy', f1(qy));
+    }
+    setO($('moonCap'), clamp((t-M_LB)/.25)*(1-clamp((t-M_LE)/.4)));
+    const sp = (t-ST0)/STD;
+    if(sp>-.05 && sp<3){
+      const e = clamp(sp), x=lerp(ST_A[0],ST_B[0],e*e*(2-e)), y=lerp(ST_A[1],ST_B[1],e*e*(2-e)), tl=.35;
+      const bx=lerp(x,ST_A[0],Math.min(1,tl/(e+1e-3)*.6)), by=lerp(y,ST_A[1],Math.min(1,tl/(e+1e-3)*.6));
+      $('stHead').setAttribute('d', `M${f1(bx)} ${f1(by)} L${f1(x)} ${f1(y)}`);
+      setT($('stDot'), `translate(${f1(x)} ${f1(y)}) rotate(${f1(t*400)}) scale(${(1+.4*Math.sin(t*40)).toFixed(3)})`);
+      $('stTrail').setAttribute('d', `M${ST_A[0]} ${ST_A[1]} L${f1(x)} ${f1(y)}`);
+      setO($('stTrail'), .55*clamp(e*3)*(1-clamp((sp-1)/2)));
+      setO($('stHead'), 1-clamp((sp-.95)/.15)); setO($('stDot'), 1-clamp((sp-1.1)/.3));
+      $('star').setAttribute('opacity', (clamp(sp/.05)*(1-clamp((sp-2.6)/.4))).toFixed(3));
+    } else setO($('star'),0);
+  }
+
+  /* ---- intro: the windows switch on in a quick cascade */
+  if(t < T_LW+1.4 || lwOn!==true){ LW.forEach(([e,d])=>setO(e, flick(t-T_LW-d))); lwOn = t >= T_LW+1.4; }
+  /* ---- intro assembly */
+  wipe($('cgr'), clamp((t-IN.ground)/.7));
+  wipe($('csk'), clamp((t-IN.sky)/.8));
+  wipe($('clp'), clamp((t-IN.lamps)/.6));
+  introParts.forEach(([n,k])=>{ const a=clamp((t-IN[k]-IND[k]-.15)/.15), b=clamp((LS(0)-.2-t)/.3); setO($('il'+k), a*b); });
+
+  /* ---- groove: far buildings sway, lamps hop, the neon rides along */
+  bld.forEach((e,i)=>{ if(groove<=0){ e.removeAttribute('transform'); return; }
+    const x=+e.dataset.x, sk=(i%2?1:-1)*7*gp; setT(e,`translate(${x} ${BACK}) skewX(${sk.toFixed(2)}) scale(1 ${(1+.06*gp).toFixed(3)}) translate(${-x} ${-BACK})`); });
+  const gag = t>T_GON ? flick(t-T_GON) : 0, tilt = clamp((t-T_SH0-.2)/.3), dance = 1-clamp((t-T_SHB)/.4);   // it stays coral and tilted for good
+  lampsG.forEach((e,i)=>{ let tr = groove>0 ? `translate(0 ${f1(-26*gp*(i%2?1:.7))})` : '';
+    if(i===GAG_I && gag>0){ const k=mbIdx(t), sw=k>=0?Math.sin((k%2?1:-1)*Math.PI/2)*eOutBack(clamp((t-MB[k])/.25)):0; tr += ` rotate(${f1(tilt*(9+4*sw*dance))} 0 0)`; }
+    setT(e, tr); });
+  if(GAG_I>=0){ setO(GAG_C, gag); setO($('gagPool'), gag*(.75+.25*mbPulse(t,5))); }
+
+  /* ---- buried finds: a tiny bob on the beat */
+  { const pu=mbPulse(t,7); finds.forEach((e,i)=>{ const b=e.firstElementChild.nextElementSibling;
+    setT(b,`translate(0 ${f1(-5*pu)}) rotate(${f1(+e.dataset.r+(i%2?3:-3)*pu)})`); }); }
+
+  /* ---- clock */
+  SP.forEach((b,i)=>{ const g=$('spB'+i);
+    if(i===0 && t>=T_DET){ setO(g,0); return; }
+    let c=Math.cos(spAng(i,t)*Math.PI/180), rot=0;
+    if(i===1 && t>CKD){ const v=t-CKD, c0=Math.cos(spAng(1,CKD)*Math.PI/180), sg=c0>=0?1:-1;   // loses a screw and hangs, swinging
+      c = lerp(c0, sg, clamp(v/.2)); rot = sg*(62+28*Math.cos(v*5)*Math.exp(-v*1.1))*clamp(v/.25); }
+    setT(g,`translate(0 ${SP_Y[i]}) rotate(${f1(rot)}) scale(${c.toFixed(3)} 1)`);
+    const tx=g.querySelector('.spTx'); setT(tx,`translate(${(SP_L-10)/2} 0) scale(${c<0?-1:1} 1)`); setO(tx, clamp((Math.abs(c)-.25)/.2)); });
+  const sv = t>CK0 && t<CKD+.4 ? clamp((t-CK0)/(CKD-CK0))*1.6*Math.sin(t*47) : 0;   // the face shivers while it spins
+  setT($('clock'),`translate(${f1(CLOCKX)} ${f1(groove>0?-18*gp:0)}) rotate(${sv.toFixed(2)} 0 ${CLOCKY})`);
+
+  /* ---- hand A */
+  let H;
+  if(t<T_DET) H = {x:0,y:0,r:0,s:1};
+  else if(t<T_STK){ const c0=Math.cos(spAng(0,T_DET)*Math.PI/180), a={x:CLOCKX+c0*SP_L, y:SP_Y[0], r:c0>=0?0:180}, p=(t-T_DET)/(T_STK-T_DET), e=eInOut(p);
+    H = {x:lerp(a.x,STUCK.x,e), y:lerp(a.y,STUCK.y,p)-Math.sin(p*Math.PI)*420, r:lerp(a.r,STUCK.r+720,e), s:1}; }
+  else H = STUCK;
+  const handVis = t<T_STK+0.01 || toScr(c,STUCK.x,0)[0]>-200;
+  setT($('handA'),`translate(${f1(H.x)} ${f1(H.y)}) rotate(${f1(H.r)}) scale(${H.s})`);
+  setO($('handA'), t>=T_DET && handVis ? 1 : 0);
+
+  /* ---- neon sign (far): lights up, the 4 wobbles, the thread is cut, the tile swings, flips to 5 */
+  const on = flick(t-T_ON) * (t>=T_FLIP ? flick(t-T_FLIP-.12)*.6+.4 : 1);
+  setO($('sOn'), on); setO($('tOn'), on);
+  let fxS = 1, th = 0;
+  const wv = t-T_FIVE; if(wv>0 && wv<.5){ fxS = 1-.55*Math.sin(Math.PI*wv/.5); th = 6*Math.sin(wv*30)*(1-wv/.5); }
+  const ct = t-T_THR;
+  if(ct>0){ th = 45-45*Math.cos(ct*4.2)*Math.exp(-ct*.9); }
+  const ft = t-T_FLIP;
+  if(ft>0){ const q=eInOut(clamp(ft/.4)); th = lerp(th,0,q); fxS = Math.cos(Math.PI*q); }
+  setT($('tile'),`rotate(${f1(th)} 120 -80) translate(190 0) scale(${fxS.toFixed(3)} 1) translate(-190 0)`);
+  W.querySelectorAll('#tile .d4').forEach(e=>setO(e, fxS>=0?1:0));
+  W.querySelectorAll('#tile .d5').forEach(e=>setO(e, fxS<0?1:0));
+  setO($('thrR'), ct>0?0:1);
+  setO($('neonAt'), t<T_B0 ? 1 : 0);
+  { const w=neonSway(t); setT($('neonAt'),`translate(${f1(NEON_FX+w.dx)} ${f1(NEON_FY+w.dy)}) rotate(${w.r.toFixed(2)}) scale(${NS_})`); }
+
+  /* ---- neon B flies to the bridge and lands as a plank under the foot; segments unfold */
+  const fb = (t-T_B0)/(T_BL-T_B0);
+  if(fb>=0 && fb<1){ const cc=cam(T_B0), w0=neonSway(T_B0), a=farScr(cc,NEON_FX+w0.dx,NEON_FY+w0.dy), e=eInOut(fb);
+    const b=toScr(c,E0+SEG/2,(BACK+FRONT)/2), sc=lerp(farZ(cc)*NS_, SEG*c.z/400, e);
+    setT($('flyB'),`translate(${f1(lerp(a[0],b[0],e))} ${f1(lerp(a[1],b[1],e)-Math.sin(fb*Math.PI)*260)}) rotate(${f1(360*e)}) scale(${sc.toFixed(3)} ${(sc*lerp(1,.42,e)).toFixed(3)})`);
+    setO($('flyB'),1);
+  } else setO($('flyB'),0);
+  GL.forEach((_,i)=>{
+    const tu = T_UN[i], p = clamp((t-tu)/.22);
+    setO($('sg'+i), t>=tu+.22 || (i===0 && t>=T_BL) ? 1 : 0);
+    const sf = $('sf'+i);
+    if(i>0 && p>0 && p<1){   // board rotating out of the stack around its hinge
+      const hx=E0+i*SEG, hy=BACK, a=Math.PI*(1-eInOut(p)), x2=hx+Math.cos(a)*SEG, y2=hy-Math.sin(a)*SEG;
+      const nx=Math.sin(a)*30, ny=Math.cos(a)*30;
+      sf.setAttribute('d',`M${f1(hx)} ${f1(hy)} L${f1(x2)} ${f1(y2)} L${f1(x2+nx)} ${f1(y2+ny)} L${f1(hx+nx)} ${f1(hy+ny)} Z`); setO(sf,1);
+    } else setO(sf,0);
+  });
+  const left = t<T_BL ? 0 : 4 - T_UN.slice(1).filter(u=>t>=u).length;
+  if(left>0){ const k=4-left, x0=E0+k*SEG;
+    $('stack').setAttribute('d',`M${f1(x0)} ${BACK} L${f1(x0+SEG)} ${BACK} L${f1(x0+SEG)} ${BACK-26*left} L${f1(x0)} ${BACK-26*left} Z`); setO($('stack'),1); }
+  else setO($('stack'),0);
+
+  /* ---- chaos: the sidewalk ahead falls away, the abyss opens */
+  const gt = t-T(9,3);
+  setT($('gap'), gt>0 ? `translate(0 ${f1(1400*gt*gt)})` : '');
+  setO($('gap'), gt>0 ? clamp(1-gt/.7) : 1);
+  if(gt>0){
+    // water: a falling arc from the pipe, the dashes flow along it
+    let d=''; for(let k=0;k<=24;k++){ const tau=k/24*1.3, x=WAT0[0]+400*tau+8*Math.sin(t*9+k)*tau, y=WAT0[1]+1300*tau*tau; d+=(k?'L':'M')+f1(x)+' '+f1(y)+' '; }
+    $('abWater').setAttribute('d',d); $('abWater2').setAttribute('d',d); $('abWater2').setAttribute('stroke-dashoffset', f1(-(t*900)%56));
+    // sparks: short bursts, stronger on the main beats
+    const sp = [...$('abSpark').children], pu = mbPulse(t,4); setO($('abFlash'), .25+.75*pu*(.6+.4*Math.abs(Math.sin(t*37))));
+    sp.forEach((e,i)=>{ const per=.55, ph=(t/per+i/sp.length), cyc=Math.floor(ph), a=ph-cyc;
+      const vx=(rnd(cyc*13.1+i*3.7)-.5)*520, vy=-180-rnd(cyc*7.7+i)*360, x=SPK0[0]+vx*a*per, y=SPK0[1]+vy*a*per+1600*(a*per)**2;
+      const on = rnd(cyc*5.3+i*1.9) < .45+.55*pu ? 1 : 0;
+      e.setAttribute('d',`M${f1(x)} ${f1(y)} L${f1(x-vx*.07)} ${f1(y-(vy+3200*a*per)*.07)}`);
+      e.setAttribute('opacity',(on*(1-a)).toFixed(3)); });
+  }
+  setO($('abyssArt'), clamp((gt-.1)/.5)); setO($('abDim'), clamp((gt-.8)/.4));
+  W.querySelectorAll('.abF').forEach((e,i)=>{ const per=AB_FALL[i][1]*3.6; e.setAttribute('stroke-dashoffset', f1(-((t*(260+60*(i%3)))%per))); });
+  setO($('abyss'), clamp(gt/.25)); setO($('edges'), clamp(gt/.25));
+
+  /* ---- houses */
+  setT($('house2'),`translate(${f1(DOORX)} 0)`);
+  { const up = clamp((t-MB[KEND-4])/(MB[KEND-3]-MB[KEND-4]+.25)),
+      op = eInOut(clamp((t-MB[KEND-1]-.1)/(MB[KEND]-MB[KEND-1]-.2))) * (1-eOutBounce(clamp((t-MB[KEND+1])/.3)));
+    const fold = clamp((t-MB[KEND+2])/.45);                // once shut, it folds flat and sinks into the sidewalk
+    doorAt($('door2'), 0, up, op, fold);
+    setO(W.querySelector('#door2 .dcap'), clamp((t-MB[KEND-3]-.1)/.3)*(1-clamp(fold/.4))); }
+
+  /* ---- hero */
+  const P = heroPose(t);
+  stickPose(hero, P, heroWX(t), GY);
+  setO($('shadowG'), shadowFrame(t, P, heroWX(t)) * clamp((t-IN.hero)/.12) * (1-clamp((t-MB[KEND]+.05)/.3)));
+  setO($('heroG'), clamp((t-IN.hero)/.12) * (1-clamp((t-MB[KEND]+.05)/.3)));
+  const sp=hero.pts;
+
+  /* ---- the manual: in his hand, thrown over the shoulder, lies on the sidewalk */
+  let m;
+  if(t<T_REL) m = {x:sp.rh[0]+6, y:sp.rh[1]-20, r:-8};
+  else { const u=t-T_REL, p=clamp(u/.95), r0=footAt(T_REL,'rh');
+    m = {x:lerp(r0[0],MAN_LAND[0],eOutCubic(p)), y:lerp(r0[1],MAN_LAND[1],p)-Math.sin(p*Math.PI)*260, r:-8-700*eOutCubic(p)+ (p>=1?0:0)};
+    if(p>=1) m.r = -8-700+20; }
+  let msx = t<T_REL?1:lerp(1,1.1,clamp((t-T_REL)/.95)), msy = t<T_REL?1:lerp(1,.35,clamp((t-T_REL-.7)/.25)), mop = clamp((t-IN.hero)/.12);
+  if(t>=R0){                                        // L8: it comes back on the wind, lands in his hand
+    const hand = [sp.rh[0]+6, sp.rh[1]-20];
+    if(t<TC){ const q=clamp((t-R0)/(TC-R0)), e=1-(1-q)*(1-q), st=toWorld(cam(t),-90,690);
+      m = {x:lerp(st[0],hand[0],e), y:lerp(st[1],hand[1],e)-Math.sin(q*Math.PI)*110+Math.sin(q*Math.PI*4)*45*(1-q), r:-8+50*Math.sin(q*9)*(1-q)};
+      msx = lerp(.3+.7*Math.abs(Math.cos(q*Math.PI*3.5)),1,e*e); msy = 1; }
+    else { m = {x:hand[0], y:hand[1], r:-8}; msy = 1;
+      msx = t<TW ? 1 : Math.cos(Math.PI*clamp((t-TW)/.18));          // turns the page
+      const cr = clamp((t-TW-.18)/(TPG-TW-.18));                       // crumples
+      msx *= lerp(1,.3,cr); msy = lerp(1,.3,cr); mop = 1-clamp((cr-.6)/.4); }
+  }
+  setT($('manual'),`translate(${f1(m.x)} ${f1(m.y)}) rotate(${f1(m.r)}) scale(${msx.toFixed(3)} ${msy.toFixed(3)})`);
+  setO($('manual'), mop);
+  { const cr = clamp((t-TW-.18)/(TPG-TW-.18));                        // the paper ball: thrown ahead, rolls to the gap, falls on "chaos"
+    let b;
+    const GB = BACK+44, h0 = footAt(TPG,'rh'), XL = Math.min(h0[0]+470, E0+100), XR = E0+170, TL = TPG+.55;
+    if(t<TPG) b = {x:sp.rh[0]+6, y:sp.rh[1]-20, r:0, s:lerp(.4,1,cr)};
+    else if(t<TL){ const q=(t-TPG)/(TL-TPG); b = {x:lerp(h0[0],XL,q), y:lerp(h0[1]-20,GB,q)-Math.sin(q*Math.PI)*230, r:q*540, s:1}; }
+    else { const q=clamp((t-TL)/1.1), x=lerp(XL,XR,eOutCubic(q)), hop=Math.abs(Math.sin(clamp((t-TL)/.5)*Math.PI*2))*28*(1-clamp((t-TL)/.5));
+      b = {x, y:GB-hop, r:540+(x-XL)/17*57.3, s:1}; }
+    const gt2 = t-T(9,3); if(gt2>0) b.y += 1400*gt2*gt2;
+    setT($('mball'),`translate(${f1(b.x)} ${f1(b.y)}) rotate(${f1(b.r)}) scale(${b.s.toFixed(3)})`);
+    setO($('mball'), t<TW+.18 ? 0 : clamp((cr-.4)/.3)*(gt2>0?clamp(1-gt2/.7):1)); }
+
+  /* ---- paper plane (screen coordinates) */
+  const pl = planeAt(t);
+  if(pl){ setT($('plane'),`translate(${f1(pl.x)} ${f1(pl.y)}) rotate(${f1(pl.a)}) scale(${pl.s.toFixed(3)} ${(pl.s*(pl.flip?-1:1)).toFixed(3)})`);
+    setO($('plane'), t>T_THR ? clamp(1-(t-T_THR)/.9) : 1); }
+  else setO($('plane'),0);
+  { // dashed flight path behind it (like a trajectory in a manual), a caption on the way in, a bonk and a snip
+    const pts=[]; for(let k=0;k<=16;k++){ const q=planeAt(t-k*.06); if(q && t-k*.06<T_THR+.05) pts.push(q); }
+    $('plTrail').setAttribute('d', pts.length>1 ? 'M'+pts.map(q=>f1(q.x)+' '+f1(q.y)).join(' L') : '');
+    setO($('plTrail'), pl ? .55*(t>T_THR ? clamp(1-(t-T_THR)/.5) : 1) : 0);
+    if(pl){ $('plLbl').setAttribute('x', f1(pl.x)); $('plLbl').setAttribute('y', f1(pl.y+78)); }
+    setO($('plLbl'), clamp((t-T_P0-.3)/.3)*(1-clamp((t-(T_SPK-.6))/.3)));
+    const bt=t-T_SPK; $('plBonk').setAttribute('d', bt>0&&bt<.5 ? burst(P_B[0],P_B[1]-6,26+bt*60) : ''); setO($('plBonk'), bt>0 ? clamp(1-bt/.45) : 0);
+    const st=t-T_THR; $('plSnip').setAttribute('d', st>0&&st<.5 ? burst(P_N[0],P_N[1],10+st*40,6) : ''); setO($('plSnip'), st>0 ? clamp(1-st/.45) : 0); }
+
+  /* ---- fade in / out */
+  fade.style.opacity = t<MB[0] ? 1 : t<MB[0]+.6 ? 1-(t-MB[0])/.6 : t>DUR-.75 ? clamp((t-(DUR-.75))/.6) : 0;
+});
+const fade = fxEl(s,'');
+fade.id='fade';
+
+/* ======================================================================== lyrics: instruction steps in the top band
+   kinds: B big Anton, Y big yellow, C big coral (paint), S small mono, H hollow (thin) */
+const KIND = {B:{font:'anton'}, Y:{font:'anton',cls:'y'}, C:{font:'anton',cls:'c'}, H:{font:'anton',cls:'hollow'}, S:{font:'sm'}, L:{font:'anton',cls:'lines'}};
+const TY = -140;                                   // the whole text band sits 140 px higher
+function lyric(l, rows, o={}){
+  const out = l+1<LN.length ? LS(l+1)-.2 : (o.out ?? MB[KX]+1.2);
+  word(s, LS(l)-.08, `STEP ${String(l+1).padStart(2,'0')} / ${LN.length}`, {font:'sm', cls:'step', size:30, y:300+TY, enter:'cut', maxw:9999, focus:false, exit:{type:'erase',at:out}});
+  rows.forEach(([y, ws, gap])=>{
+    row(y+TY, ws.map(([w,k,size,en])=>wd(s,l,w, LN[l].words[w].word.replace(/,$/,k==='S'?',':''),
+      {...KIND[k], size, enter: en || (k==='S'?'pop':'wipe'), focus:false, exit:{type:'erase', at:out}})), gap??24);
+  });
+}
+lyric(0,[[440,[[0,'B',200]]],[590,[[1,'S',58],[2,'S',58],[3,'S',58],[4,'S',58]]],[720,[[5,'S',58],[6,'S',58],[7,'Y',140],[8,'B',140]]]]);
+lyric(1,[[440,[[0,'B',190],[1,'B',190]]],[590,[[2,'S',58],[3,'S',58],[4,'S',58]]],[720,[[5,'B',130],[6,'S',58],[7,'S',58],[8,'Y',130]]]]);
+lyric(2,[[440,[[0,'B',190],[1,'S',70],[2,'B',190]]],[600,[[3,'S',70],[4,'Y',170,'slam']]],[740,[[5,'S',56],[6,'S',56],[7,'B',110],[8,'B',110]]]]);
+lyric(3,[[440,[[0,'S',70],[1,'B',180],[2,'B',180]]],[590,[[3,'S',58],[4,'S',58]]],[700,[[5,'Y',130]]]]);
+lyric(4,[[440,[[0,'B',150],[1,'B',150],[2,'B',150]]],[600,[[3,'S',58],[4,'S',58],[5,'B',140],[6,'Y',140]]]]);
+lyric(5,[[430,[[0,'S',62],[1,'S',62]]],[560,[[2,'B',200],[3,'B',200]]],[710,[[4,'S',58],[5,'S',58],[6,'Y',130]]]]);
+lyric(6,[[440,[[0,'B',150]]],[580,[[1,'B',150],[2,'S',58],[3,'S',58]]],[720,[[4,'H',120],[5,'Y',120]]]]);
+lyric(7,[[440,[[0,'B',200],[1,'S',58],[2,'S',58],[3,'S',58]]],[590,[[4,'B',150],[5,'S',58]]],[720,[[6,'S',58],[7,'S',58],[8,'Y',150,'slam']]]]);
+lyric(8,[[440,[[0,'S',58],[1,'S',58],[2,'B',170]]],[580,[[3,'S',58],[4,'Y',170]]],[720,[[5,'S',52],[6,'S',52],[7,'S',52],[8,'B',120],[9,'B',120]]]]);
+lyric(9,[[440,[[0,'B',150],[1,'S',58],[2,'S',58]]],[580,[[3,'C',200,'slam']]],[720,[[4,'S',56],[5,'S',56],[6,'S',56],[7,'B',130]]]]);
+lyric(10,[[440,[[0,'Y',170,'slam']]],[580,[[1,'S',64],[2,'S',64]]],[700,[[3,'B',110],[4,'B',110],[5,'B',110],[6,'B',110]],18]]);
+lyric(11,[[440,[[0,'S',62],[1,'S',62],[2,'S',62]]],[580,[[3,'B',180],[4,'S',62]]],[730,[[5,'L',110],[6,'L',110],[7,'L',110]],0]]);
+lyric(12,[[440,[[0,'B',170],[1,'S',58],[2,'S',58]]],[580,[[3,'B',170]]],[720,[[4,'S',58],[5,'S',58],[6,'B',120],[7,'Y',120],[8,'Y',120]]]]);
+lyric(13,[[440,[[0,'B',200]]],[590,[[1,'C',190,'slam']]],[730,[[2,'S',58],[3,'S',58],[4,'S',58],[5,'Y',130],[6,'Y',130,'slam']]]],{out:MB[KX]+1.8});
+
+/* intro title (the manual cover) and the end mark */
+const OUT0 = LS(0)-.3;
+word(s, MB[8], 'Assembly instructions · night edition', {font:'sm', size:34, y:330+TY, enter:'cut', maxw:9999, focus:false, exit:{type:'erase',at:OUT0}});
+word(s, MB[9], 'PURE', {size:200, y:470+TY, enter:'wipe', focus:false, exit:{type:'erase',at:OUT0}});
+word(s, MB[10], 'ABSURDITY', {size:200, cls:'c', y:650+TY, enter:'wipe', focus:false, exit:{type:'erase',at:OUT0}});
+word(s, MB[11], 'parts: city · lamps · you · logic not incl.', {font:'sm', size:34, y:790+TY, enter:'cut', maxw:9999, focus:false, exit:{type:'erase',at:OUT0}});
+word(s, TO1, 'PURE', {size:200, y:470+TY, enter:'wipe', focus:false});
+word(s, TO1+MB[1]-MB[0], 'ABSURDITY', {size:200, cls:'c', y:650+TY, enter:'wipe', focus:false});
+word(s, MB[KEND-3], 'step 15: go home', {font:'sm', size:40, y:800+TY, enter:'cut', maxw:9999, focus:false});
+word(s, MB[KLAST+1], '✓ assembly complete', {font:'sm', cls:'boxed', size:48, y:930+TY, enter:'stamp', maxw:9999, focus:false});
+
+kineticStart({ beatAmp: () => 0, hits: [[MB[firstMB(T(13,5)-.1)], 16], [T_BL, 6]] });
+</script>
+</body>
+</html>
