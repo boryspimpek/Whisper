@@ -1,127 +1,195 @@
-# Spacer po linii najmniejszego oporu — scenariusz teledysku (wersja 1, do akceptacji)
+# Spacer po linii najmniejszego oporu — scenariusz teledysku (wersja 2, zgodna z kinetic.html)
 #
 # POMYSŁ: bohater idzie spokojnie, równym krokiem w rytm bitu, przez nocne, lekko absurdalne miasto.
-# Nic nie robi, tylko idzie. Wokół niego dzieją się drobne, dziwne „przypadki”, które w refrenie
-# składają się w most nad przepaścią. Bohater przechodzi po nim i niczego nie zauważa.
+# Nic nie robi, tylko idzie. Wokół niego dzieją się drobne, dziwne „przypadki”. W refrenie neon z dachu
+# rozkłada się w kładkę nad przepaścią, bohater przechodzi po niej i niczego nie zauważa.
+# Na końcu "wraca do domu": z chodnika wyrasta same drzwi (dom nie jest w zestawie).
 #
-# STYL: "instrukcja montażu nocą". Całe miasto wygląda jak rysunek techniczny / instrukcja składania mebli
-# (którą bohater wyrzuca na początku, a która w finale i tak się sprawdza).
-# Granatowe tło z delikatną siatką, budynki i rekwizyty z cienkich linii, strzałki, linie wymiarowe,
-# opisy drobnym pismem technicznym. Bez neonowego świecenia (poza neonem na dachu i latarniami).
-# Paleta: tło #0b1a33, linie #cfe3ff, siatka #1d3a66, światło latarni i neonu #ffd166,
-# farba #ff4f6d (JEDYNY prawdziwy kolor w świecie: od kropli z latarni po pasy na moście).
-# Fonty: Space Mono (opisy, numery części, drobne słowa), Anton albo Archivo Black (główne słowa).
+# STYL: "instrukcja montażu nocą". Całe miasto wygląda jak rysunek techniczny / instrukcja składania mebli.
+# Granatowe tło z siatką (gruba co 160 px, cienka co 32 px), budynki i rekwizyty z cienkich linii,
+# numerowane kółka części, przerywane linie odnośników, podpisy drobnym pismem technicznym, z dopiskiem
+# "(APPROX.)" przy rzeczach, które są tylko z grubsza tym, czym są.
+# Paleta: tło #0b1a33, linie #cfe3ff, siatka #1d3a66, światło latarni, neonu i księżyca #ffd166,
+# koral #ff4f6d (rzadki akcent: tytuł ABSURDITY, pieczątka NOT INCLUDED, latarnia cienia, kabel w przepaści,
+# słowa "chaos" i "absurdity").
+# Fonty: Space Mono (opisy, numery kroków, drobne słowa), Anton (główne słowa, neon).
+# Nakładki: ziarno i winieta. Bez pełnoekranowych błysków.
 #
 # BOHATER: ludzik z instrukcji — ta sama postać z kresek co w "No Plan" (stick, walkPose), w kolorze linii,
-# bez świecenia. Usta otwierają się przy śpiewie. Idzie w prawo przez cały klip, nigdy nie zwalnia
-# ani się nie zatrzymuje; reaguje najwyżej lekkim ruchem głowy.
+# głowa wypełniona tłem. Usta otwierają się, gdy trwa śpiewane słowo. Idzie w prawo od L0 do drzwi w outro,
+# jeden krok na jedno główne uderzenie (76 BPM; co drugi beat z siatki 152), nigdy nie zwalnia.
+# Reaguje tylko głową: patrzy w górę na neon, kiwa się po uderzeniu samolotem, czyta instrukcję.
+# CIEŃ: pod bohaterem leży jego cień rzucany przez najbliższą latarnię (pochyla się zależnie od odległości
+# od lampy i zanika między latarniami). W L7 cień zaczyna żyć własnym życiem.
 #
-# CZĘŚCI: rekwizyty, które tworzą most, mają numery jak w instrukcji:
-# wskazówka zegara "A", neon "B", kształty (trójkąt, kółko, zębatka) "C1–C3".
+# ŚWIAT (warstwy od tyłu):
+# - niebo / "strona instrukcji" (w L8 przewraca się jak kartka),
+# - księżyc rysowany cyrklem (przypięty do ekranu, nad miastem),
+# - bardzo daleka panorama: blade, wysokie sylwetki, paralaksa 0.05 (żaden budynek nie zasłania księżyca),
+# - daleka panorama: budynki z linii z gzymsem, siatką okien (część się świeci) i rekwizytami na dachach
+#   (zbiornik wody na nóżkach, antena z lampką, nadbudówka), paralaksa 0.12; na jednym z nich neon,
+# - pierwszy plan: latarnie co 620 px z plamami światła, drogowskaz, chodnik (krawężnik, fugi),
+#   pod chodnikiem przekrój gruntu w kreskowaniu z zakopanymi "znaleziskami",
+# - bohater, instrukcja, samolot, napisy.
 #
 # ZASADY:
 # - Noc przez cały klip. To, że tekst śpiewa o "middle of the day", jest jeszcze jednym absurdem.
-# - Jeden ciągły świat, bez cięć, od wyjścia z domu do drugiego brzegu. Pozycja świata wynika z jednego
-#   wspólnego czasu (worldX), więc neon, wbita wskazówka i plama na bucie przechodzą między wersami.
-#   Zasada "jeden wers = jedna scena" tu NIE obowiązuje; silnik w razie potrzeby rozbudowujemy.
-# - Ujęcie z boku: bohater stoi w ok. 35% szerokości kadru, świat przesuwa się w lewo ze stałą prędkością,
-#   jeden krok na jedno uderzenie, stopa dotyka ziemi na uderzeniu.
-# - Rekwizyty, które wyjechały z kadru, w finale wlatują łukiem ZZA LEWEJ KRAWĘDZI i wskakują na miejsce
-#   dokładnie na uderzenie (z lekkim przestrzeleniem i małą strzałką montażu).
-# - Czytelność: każde zdarzenie w drodze trwa min. 2 uderzenia, żeby widz je zapamiętał przed finałem.
-# - Puls w refrenie delikatny (beatPulse), bez pełnoekranowych błysków. Ważny tekst w pasie y≈300–1650.
-# - TEKST PIOSENKI: rozmieszczenie słów w scenach ustalamy w projekcie, gdy będą timestampy.
-#   Naturalne miejsca: neon (L2), samolocik (L6–L7), pasy na moście (L11).
+# - Jeden ciągły świat bez cięć. Pozycja świata wynika z jednego wspólnego czasu (liczba kroków bohatera),
+#   więc wszystko, co wbite w chodnik albo zawieszone na dachu, przechodzi naturalnie między wersami.
+# - Kamera: na początku stoi, bohater wychodzi z lewej części kadru; od końca L0 do końca L1 kamera
+#   płynnie dogania go, aż stoi w ok. 35% szerokości kadru (ujęcie z boku, świat jedzie w lewo).
+#   W refrenie odjazd do szerokiego planu na cały most, w outro średni plan, na sam koniec najszerszy plan.
+# - Groove: od słowa "day" (L0) budynki kołyszą się na uderzenia (skew), latarnie i drogowskaz podskakują,
+#   neon jedzie razem z dachem, księżyc lekko pulsuje, znaleziska w ziemi podskakują. W zwrotkach 55% siły,
+#   od "Impossible?" 100%. Cały świat oddycha zoomem +1.2% na uderzenie.
+# - Mocne akcenty (shake/hit): pierwsze uderzenie intro, pieczątka NOT INCLUDED, przełączenie PURE → created by,
+#   lądowanie kładki pod stopą ("Impossible?"), najmocniejszy na "heavy" (L13).
 # Linijki numerowane od 0 jak w timings (L0 = "Logic took a day off...").
-# Zwrotka L0–L9 = droga, refren L10–L13 = most.
+# Zwrotka L0–L9 = droga, refren L10–L13 = most, potem outro z drzwiami.
 
-== INTRO (0 - L0) ==
-Ciemny ekran rozjaśnia się na pierwszy akcent. Nocne miasto, puste i ciche, pod lampami latarni.
-Bohater w domu (kartonowy domek z linii) przy drzwiach.
+== TEKST PIOSENKI (wszystkie linijki) ==
+Pas tekstu u góry kadru (y ≈ 160–600), stały układ "kroku instrukcji":
+- nad każdą linijką mały nagłówek "STEP 01 / 14", "STEP 02 / 14"... (Space Mono, szary, z kreskami po bokach),
+- pod nim 2–3 rzędy słów: duże Anton (wipe), małe Space Mono (pop), wybrane słowo-puenta na żółto
+  albo w koralu, czasem z wejściem "slam"; wszystko znika gumką (erase) tuż przed następną linijką.
+Wyróżnienia:
+  L0 MANUAL (żółte), L1 DAY (żółte), L2 FIVE (żółte, slam), L3 TONIGHT (żółte), L4 STREAK (żółte),
+  L5 SPEAK (żółte), L6 PAPER-THIN (konturowe, puste) + THREAD (żółte), L7 HEAD (żółte, slam),
+  L8 FATE (żółte), L9 CHAOS (koral, slam), L10 IMPOSSIBLE? (żółte, slam),
+  L11 "RIGHT BETWEEN THE LINES" (słowa dosłownie między dwiema liniami), L12 SO NEAT (żółte),
+  L13 ABSURDITY (koral, slam), HEAVY BEAT (żółte, BEAT ze slamem).
+
+== KLATKA 0 (miniatura) ==
+Okładka instrukcji na środku kadru: "ASSEMBLY INSTRUCTIONS · NIGHT EDITION", wielkie PURE,
+koralowe ABSURDITY, pod spodem "parts: city · lamps · you · logic not incl.".
+
+== INTRO (0 – L0): świat składa się jak z instrukcji ==
+Na pierwszy akcent okładka tnie się do góry: PURE / ABSURDITY (slam) w pasie tekstu, nad nimi
+"Assembly instructions · night edition". Potem, co drugie główne uderzenie, dochodzi jedna część,
+rysowana zasłonką od lewej, z numerowanym kółkiem i przerywanym odnośnikiem:
+- 1 = chodnik i grunt, 2 = niebo z miastem, 3 = latarnie, 4 = bohater (stoi i czyta instrukcję).
+- 5 = LOGIC: pusty, przerywany slot z pulsującym znakiem zapytania.
+- Na uderzenie pada koralowa pieczątka NOT INCLUDED na slot LOGIC (mocny akcent). Nad bohaterem
+  wyskakuje "!", bohater odchyla głowę i patrzy na pieczątkę, potem wraca do lektury.
+- Uderzenie później PURE "mruga" jak przełączany szyld (nierówne błyski, drżenie) i zamienia się
+  w "created by" — napis brzmi teraz "created by ABSURDITY".
+- Na kolejne uderzenie okna w mieście zapalają się szybką kaskadą (każde z migotaniem).
+Numery części i tytuł znikają tuż przed pierwszym słowem.
 
 == L0  Logic took a day off, threw the manual away ==
-- LOGIC TOOK A DAY OFF: bohater wychodzi z drzwi i zaczyna iść. Od tej chwili idzie do końca klipu.
-- THREW THE MANUAL AWAY: bohater wyrzuca za siebie kartkę instrukcji, a dom składa się jak kartonowe
-  pudełko i chowa pod chodnik (wersja 2D: ściany opadają na zawiasach, dach się zamyka, całość zjeżdża w dół).
+- LOGIC: bohater przestaje czytać (instrukcja zostaje w ręce) i rusza. Od tej chwili idzie aż do drzwi w outro.
+  Kamera jeszcze stoi, bohater idzie przez kadr.
+- DAY: miasto zaczyna się kołysać w rytm (groove 55%).
+- THREW: bohater wyrzuca instrukcję przez ramię do tyłu; kartka koziołkuje i ląduje płasko na chodniku
+  za nim, potem odjeżdża w lewo razem ze światem.
 
 == L1  Weird stuff happens in the middle of the day ==
-Latarnia zamiast światła kapie kolorową farbą (#ff4f6d).
-- DAY: kropla spada na but bohatera (f.pts.rf). Bohater nie zwalnia.
-  Kolorowa plama zostaje na bucie AŻ DO FINAŁU (doczepiana do stopy w każdej klatce).
+- WEIRD STUFF: z prawej wjeżdża drogowskaz "DIRECTIONS (APPROX.)" z czterema strzałkami:
+  THIS WAY, HOME, LOGIC, THAT WAY.
+- MIDDLE: strzałki zaczynają się kręcić wokół słupa jak wiatrowskazy, każda w inną stronę
+  i z inną prędkością, coraz szybciej; tarcza drży.
+Pod koniec wersu kamera dogania bohatera (35% kadru) i odtąd jedzie razem z nim.
 
 == L2  Two plus two is five when the timing's right ==
-- TWO PLUS TWO: w głębi, na dachu, zapala się wielki neon "2 + 2 = 4" (#ffd166).
-  Jest na dalszym planie i przesuwa się wolniej (paralaksa), więc wisi w kadrze od L2 do L8.
-  Cyfra "4" jest na osobnej tabliczce na jednym zawiasie, na odwrocie ma "5".
-- FIVE: czwórka drga na zawiasie, jakby chciała się obrócić, i wraca. Zapowiedź puenty.
+- TWO: na dachu dalekiego budynku zapala się (z migotaniem) żółty neon "2 + 2 = 4" z kratownicą
+  i dwiema nitkami, na których wisi tabliczka "4". Bohater podnosi głowę i patrzy na niego.
+- FIVE: tabliczka "4" drga, jakby chciała się obrócić, i wraca. Zapowiedź puenty.
+Neon jest na dalekim planie (paralaksa), więc wisi w kadrze aż do refrenu.
 
 == L3  Same wild trick keeps happenin' tonight ==
-Miejski zegar: wskazówki kręcą się do tyłu, coraz szybciej.
+- SAME: górna strzałka "THIS WAY" odrywa się od drogowskazu i przelatuje łukiem nad głową bohatera,
+  obracając się dwa razy. Strzałka HOME gubi śrubkę i zwisa, kołysząc się; reszta zwalnia
+  i zatrzymuje się, gdzie popadnie.
+- TONIGHT: strzałka wbija się ostrzem w chodnik przed bohaterem i wskazuje w dół, prosto na
+  zakopane znalezisko. Dalej przesuwa się razem ze światem.
+ZNALEZISKA W GRUNCIE (w przekroju pod chodnikiem, jak rysunki w instrukcji, podpisane):
+  FISH (FORMER), BONE · SPARE, BOOT, LEFT, KEY TO ???, TREASURE · NOT INCL. (skrzynia z żółtymi monetami),
+  a za przepaścią: DUCK (żółta), MISSING PIECE (puzzel ze znakiem zapytania), SOCK (THE OTHER ONE).
+  Każde w nieregularnej, przerywanej jamie, podskakuje lekko na uderzenia.
 
 == L4  No real reason, just a crazy streak ==
-- NO REAL REASON: duża wskazówka (część "A") odpada i przelatuje nad głową bohatera.
-- STREAK: wbija się ukosem w chodnik tuż za nim, jak skocznia. Dalej przesuwa się razem ze światem.
+- NO REAL REASON: na niebie pojawia się cyrkiel i rysuje okrąg; po dokończeniu okrąg wypełnia się
+  żółtym światłem z przerywanymi kraterami. Cyrkiel odjeżdża w górę.
+- REASON: podpis z odnośnikiem "MOON (APPROX.)", wisi do połowy L5.
+- STREAK: przez niebo przelatuje spadająca gwiazda (wirująca gwiazdka, żółta smuga, przerywany ślad).
 
 == L5  Stuff makes zero sense whenever we speak ==
-- Papierowy samolocik wlatuje z prawej i mija bohatera.
-- SPEAK: odbija się od wbitej wskazówki i wylatuje stromo w górę, w głąb kadru.
-  UWAGA techniczna: samolot przechodzi z pierwszego planu na daleki (do neonu); tor liczony od razu
-  we współrzędnych ekranu: od pozycji wskazówki w chwili "speak" do nitki neonu w chwili "thread",
-  samolot zmniejsza się po drodze.
+- STUFF: z prawej wlatuje duży papierowy samolocik z podpisem "PAPER PLANE (FOLDED)", z przerywanym
+  torem lotu za sobą, po drodze robi pętlę.
+- SPEAK: uderza bohatera w głowę (żółty rozprysk "bonk"); bohater tylko lekko kiwa głową i idzie dalej.
+  Samolot odbija się stromo w górę, w głąb kadru, i maleje po drodze do neonu.
 
 == L6  Everything's connected by a paper-thin thread ==
-- Samolocik dolatuje do neonu.
-- THREAD: przecina jedną z nitek. Tabliczka z "4" zawisa na zawiasie i kołysze się do końca wersu.
+- Samolot dolatuje do neonu.
+- THREAD: przecina prawą nitkę tabliczki (mały rozprysk). Tabliczka "4" opada na lewym zawiasie
+  i kołysze się do końca wersu. Samolot odlatuje i znika.
 
 == L7  Half of what is happenin' is inside your head ==
-- Na PIERWSZE UDERZENIE wersu: tabliczka obraca się na zawiasie (scaleX 1 → −1 wokół krawędzi,
-  podmiana treści w połowie) i odsłania "5". Neon błyska: "2 + 2 = 5".
-- Reszta wersu to oddech: nic nowego się nie dzieje, neon powoli przesuwa się w lewo.
+- HALF: tabliczka obraca się na zawiasie i odsłania "5". Neon mruga i świeci odtąd nierówno:
+  "2 + 2 = 5". Bohater znów patrzy w górę.
+- Chwilę później latarnia przed nim zapala się koralowo (koralowa plama światła na chodniku)
+  i przechyla się.
+- HAPPENIN': cień bohatera odrywa się od niego, biegnie do koralowej latarni, wstaje, rośnie i tańczy
+  pod nią (dwie figury taneczne na przemian, co uderzenie); latarnia kołysze się razem z nim.
+- HEAD: bohater dochodzi do tej latarni, mija ją, a cień dalej tańczy z tyłu.
 
 == L8  The other half's just fate readin' off the wrong page ==
-- WRONG PAGE: z góry sypią się trójkąt, kółko i zębatka (części "C1–C3"), jak z odwróconego pudełka.
-  Mijają bohatera o milimetry i koziołkują / toczą się przed nim.
-- Neon z "5" wyjeżdża z kadru w lewo.
+- THE: wyrzucona w L0 instrukcja przylatuje z wiatrem zza lewej krawędzi, trzepocząc.
+- FATE: bohater łapie ją w biegu i czyta (głowa w dół); cień wraca do niego w tej samej chwili.
+- WRONG: bohater przewraca kartkę — i razem z nią przewraca się całe niebo: przez kadr przechodzi
+  zagięcie strony z cieniem, a pod spodem jest nowa strona (kropkowana siatka z krzyżykami,
+  numer w rogu "PAGE 47 / 12"). Gdy zagięcie przechodzi przez księżyc, robi się z niego sierp.
+- PAGE: bohater zgniata instrukcję w kulkę i rzuca ją przed siebie; kulka odbija się i toczy
+  aż do miejsca, gdzie za chwilę skończy się chodnik.
 
 == L9  Funny how the chaos always steals the stage ==
-- CHAOS: z prawej wjeżdża koniec chodnika: przepaść, czarna pustka bez jednej linii (nawet bez siatki).
-- STAGE: kształty wpadają w przepaść i znikają.
-Krawędź jest ustawiona tak, żeby dojechała do stopy bohatera dokładnie na "Impossible?" (L10).
+- CHAOS: kawałek chodnika przed bohaterem odpada i spada w dół razem z papierową kulką.
+  Otwiera się przepaść narysowana jak przekrój techniczny: spadające kreski ruchu, ucięte rury
+  w ścianach (z jednej leje się woda), zwisające kable (koralowy kabel sypie iskrami na uderzenia),
+  wzdłuż lewej ściany miarka głębokości "−1 m, −10 m, −1 km, −???" i napis "DEPTH: ∞ (APPROX.)".
+Przepaść jest ustawiona tak, żeby jej krawędź doszła do stopy bohatera dokładnie na "Impossible?".
 
 == L10  REFREN: Impossible? Yeah, right, look how it aligns ==
-- IMPOSSIBLE?: chodnik się kończy, a bohater idzie dalej, prosto w powietrze. Robi 1–2 kroki nad przepaścią,
-  jak postać z kreskówki, i niczego nie zauważa. Żadnego spadania.
-- YEAH: most dogania jego stopy. Wskazówka "A" wlatuje zza lewej krawędzi i wbija się w krawędź jako wspornik.
-- RIGHT: neon "B" wlatuje z lewej, obraca się w locie i kładzie jako kładka dokładnie pod stopą,
-  która właśnie opada na uderzenie.
-  POMOST W LEKKIEJ PERSPEKTYWIE: kładka to nie płaska kreska z boku, tylko pas wysokości ok. 100 px
-  z widoczną górną powierzchnią, lekko pochylony do widza. Na nim czyta się "2 + 2 = 5", a potem pasy.
-  Bohater idzie po tej powierzchni.
-- LOOK HOW IT ALIGNS: kształty "C1–C3" wyskakują z przepaści pod kładkę i ustawiają się w jednej linii.
-Kamera na czas mostu odjeżdża do szerszego planu (ręczne sterowanie skalą treści), żeby cały most
-mieścił się w pionowym kadrze, a przejście trwało cały refren.
+- Tuż przed IMPOSSIBLE?: neon "2 + 2 = 5" znika z dachu, przelatuje przez kadr z obrotem
+  i ląduje jako pierwsza deska kładki dokładnie pod stopą, która opada na uderzenie (akcent).
+  Bohater idzie dalej nad przepaścią, jakby nic się nie stało; od tej chwili groove na 100%.
+- Na krawędzi leży stos złożonych desek; na YEAH, RIGHT, LOOK, HOW kolejne deski odkładają się
+  z zawiasu jedna po drugiej. Każda niesie jeden znak: "2", "+", "2", "=", "5".
+  Kładka jest w lekkiej perspektywie (widoczna górna powierzchnia, spłaszczony świecący napis).
+- LOOK HOW IT ALIGNS: kamera odjeżdża do szerokiego planu, w którym mieści się cały most
+  z oboma brzegami i głęboka przepaść.
 
 == L11  Readin' all the nonsense right between the lines ==
-- READIN': but z plamą farby zaczyna zostawiać ślady: każdy krok bohatera (każde uderzenie) to jeden
-  koralowy pas w poprzek kładki. Pasy przejścia dla pieszych rysuje sam chód, w rytm bitu.
-  (Pasy jako czysta funkcja czasu: pas i jest widoczny, gdy t > beat_i.)
+Szeroki plan bez nowych zdarzeń: bohater idzie po kładce "2 + 2 = 5", miasto kołysze się na 100%,
+w przepaści leje się woda i sypią iskry. Tekst "RIGHT BETWEEN THE LINES" stoi między dwiema liniami.
 
 == L12  Nothing has a reason, yet it fits so neat ==
-- FITS SO NEAT: kształty zazębiają się z głośnym kliknięciem i mechanizm pod mostem zaczyna się kręcić
-  w rytm bitu (obrót skokami na beatIdx(t), z wygładzeniem).
+Ciąg dalszy przejścia przez most w szerokim planie. Bohater dochodzi do drugiego brzegu.
 
 == L13  Pure absurdity dancin' to a heavy beat ==
-- DANCIN': całe miasto wchodzi w groove: budynki kołyszą się (skew na beatPulse), latarnie i zegar
-  podskakują na uderzenia, całość delikatnie pulsuje (bez błysków).
-- HEAVY BEAT: najmocniejszy puls w całym klipie.
+- DANCIN': całe miasto w pełnym groove.
+- HEAVY: najmocniejszy akcent w całym klipie.
+- BEAT: pierwsza stopa na drugim brzegu.
 
-== OUTRO (koniec L13 - koniec utworu) ==
-Bohater schodzi z mostu na drugi brzeg. Przed nim z chodnika wyrasta kartonowy dom i rozkłada się
-na cztery uderzenia (odwrócony ruch z L0). Bohater wchodzi do środka, drzwi zamykają się na ostatnie
-uderzenie. Ostatnie ujęcie: most z napisem "2 + 2 = 5" i powoli kręcąca się zębatka.
+== OUTRO (koniec L13 – koniec utworu) ==
+- Zaraz po zejściu z mostu kamera z szerokiego planu przechodzi w średni plan i znowu prowadzi bohatera;
+  w pasie tekstu wraca tytuł PURE / ABSURDITY (wipe, dwa uderzenia).
+- Na 4 kroki przed końcem marszu z chodnika przed bohaterem wyrasta same drzwi z numerem 47,
+  z podpisem "DOOR (HOUSE NOT INCL.)". Uderzenie później w pasie tekstu: "step 15: go home".
+- Ostatni krok przed drzwiami: drzwi otwierają się na zawiasie, ze środka pada żółte światło.
+  Bohater zatrzymuje się i znika w środku, drzwi zatrzaskują się z odbiciem na następne uderzenie,
+  a uderzenie później składają się płasko i chowają w chodnik.
+- Kamera odjeżdża do najszerszego planu: od krawędzi przepaści, przez most "2 + 2 = 5",
+  po miejsce, gdzie były drzwi. Na ostatnie uderzenie pieczątka "✓ assembly complete".
+- Wygaszenie do czerni w ostatnich 0,75 s.
 
-# OTWARTE PYTANIA (do rozstrzygnięcia po timestampach)
-# - Ile trwa intro przed pierwszym słowem? Jeśli dłużej niż 4–5 s, latarnię można przenieść do intro.
-# - Czy po refrenie jest instrumentalne outro, czy utwór kończy się na "heavy beat"? Od tego zależy outro.
-# - Ile czasu mija między "Impossible?" a "yeah"? Od tego zależy, czy bohater zrobi w powietrzu 1 czy 2 kroki.
-# - Końcówka: wygaszenie do czerni czy płynna pętla do intro?
+# ZMIANY WZGLĘDEM WERSJI 1 (dla porządku)
+# - Zamiast kartonowego domu na początku: intro "składania świata" z częściami 1–5 i pieczątką LOGIC
+#   NOT INCLUDED; w outro zamiast domu same drzwi "HOUSE NOT INCL.".
+# - Zamiast zegara z kręcącymi się wskazówkami: drogowskaz "DIRECTIONS (APPROX.)"; część "A" to
+#   strzałka THIS WAY, która wbija się w chodnik nad zakopanym znaleziskiem (nie wraca w finale).
+# - Nie ma kapiącej farby ani plamy na bucie; koral przeszedł na tańczący cień i jego latarnię (L7).
+# - Nowe: księżyc rysowany cyrklem i spadająca gwiazda (L4), znaleziska w gruncie, powrót instrukcji
+#   i przewrócenie strony nieba (L8), papierowa kulka wpadająca w przepaść (L8–L9), przepaść jako
+#   przekrój techniczny (L9).
+# - Most to sam neon "B" rozkładany w 5 desek; nie ma kształtów C1–C3, pasów przejścia ani zębatki.
