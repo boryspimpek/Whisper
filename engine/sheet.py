@@ -6,19 +6,19 @@ Contact sheet: several frames of a song page on one image, for a quick look at a
     python engine/sheet.py "songs/no plan/kinetic.html" --lines 3-5        # start / middle / end of lines 3..5
     python engine/sheet.py "songs/no plan/kinetic.html" --lines 4 --out c:/tmp/l4.png
 
-Frames are rendered with headless Chrome (?render=1&t=...), like regress.py, and tiled into
+Frames come from engine/shoot.js (one headless Chrome, the page loaded once, frames drawn with
+renderAt(t) like render.js) and are tiled into
 rows of up to --cols frames (default 6) with the time under each one. Default output: sheet.png
 next to the page (not tracked by git).
 What to look for: clipped descenders (g, p, y), masks that do not fully hide the text, wrong
 font (page shot before the font loaded), blur fringes, text outside the safe band, overlaps.
 """
 import argparse, json, subprocess, sys, tempfile
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-CHROME = r"C:/Program Files/Google/Chrome/Application/chrome.exe"
+SHOOT = Path(__file__).resolve().parent / "shoot.js"
 W, H = 360, 640          # one frame on the sheet (1080x1920 / 3)
 LABEL = 34
 
@@ -41,15 +41,16 @@ def line_times(tm, spec):
     return out
 
 
-SAFE = False
-
-
-def shot(page, t, out):
-    url = page.resolve().as_uri() + f"?render=1&t={t:.2f}" + ("&safe=1" if SAFE else "")
-    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1080,1920",
-                    "--virtual-time-budget=8000", f"--user-data-dir={out}.prof", f"--screenshot={out}", url],
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True)
-    return Image.open(out).convert("RGB").resize((W, H), Image.LANCZOS)
+def render(page, times, safe, tmp):
+    """all frames of the page in one Chrome run, scaled to W x H"""
+    frames = [{"t": t, "out": str(Path(tmp) / f"f{i}.png")} for i, t in enumerate(times)]
+    spec = Path(tmp) / "jobs.json"
+    spec.write_text(json.dumps({"tabs": 1, "jobs": [
+        {"page": str(page.resolve()), "query": "&safe=1" if safe else "", "frames": frames}]}), encoding="utf-8")
+    r = subprocess.run(["node", str(SHOOT), str(spec)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode:
+        sys.exit("Render strony nie wyszedl: " + r.stdout + r.stderr)
+    return [Image.open(f["out"]).convert("RGB").resize((W, H), Image.LANCZOS) for f in frames]
 
 
 def main():
@@ -61,8 +62,6 @@ def main():
     ap.add_argument("--out")
     ap.add_argument("--safe", action="store_true", help="draw the safe area (dashed) and the platform UI bands (red)")
     args = ap.parse_args()
-    global SAFE
-    SAFE = args.safe
     page = Path(args.page)
     if not page.exists():
         sys.exit(f"Brak strony: {page}")
@@ -72,8 +71,7 @@ def main():
     if not shots:
         sys.exit("Podaj czasy albo --lines.")
     with tempfile.TemporaryDirectory() as tmp:
-        with ThreadPoolExecutor(4) as ex:
-            frames = list(ex.map(lambda i: shot(page, shots[i][0], Path(tmp) / f"f{i}.png"), range(len(shots))))
+        frames = render(page, [t for t, _ in shots], args.safe, tmp)
     cols = min(args.cols, len(frames))
     rows = (len(frames) + cols - 1) // cols
     sheet = Image.new("RGB", (cols * (W + 8) + 8, rows * (H + LABEL + 8) + 8), "#202020")

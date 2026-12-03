@@ -253,6 +253,10 @@ Domyślnie zapisuje `sheet.png` obok strony (nie trafia do gita). Opcje: `--cols
    commit, w którym piosenki wyglądały dobrze, i uruchom `--update`.
    Jeśli zmiana wyglądu gotowej piosenki była zamierzona: `python engine/regress.py --update`.
    Tylko jedna piosenka (np. po poprawce w jej stronie): `--only <folder>`, np. `--update --only carbon_debs`.
+   Zrzuty robi `engine/shoot.js` (używa go też `sheet.py`): jeden Chrome na całe sprawdzenie, każda strona wczytana
+   raz, klatki rysowane przez `renderAt(t)`, kilka stron naraz (`--tabs 4`). Ok. 6–7 s na stronę; wynik jest
+   powtarzalny co do piksela (rysowanie programowe, pełne przerysowanie przed każdą klatką, zrzut w pełnej
+   rozdzielczości). Nie zmieniaj tego na zmniejszanie zrzutu w Chrome: taki zrzut różni się trochę między przebiegami.
 3. **Większa przebudowa,** która zmienia działanie istniejących rzeczy: nowy folder `engine/v2/`; stare piosenki
    zostają na `engine/` (v1).
 4. Nowa piosenka na silniku: po zaakceptowaniu przez autora uruchom `regress.py --update`, żeby dodać ją do wzorców.
